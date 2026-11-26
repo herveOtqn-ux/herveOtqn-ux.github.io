@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge Club Viry-Châtillon</title>
+<meta name="description" content="Club de bridge de Viry-Châtillon (Essonne), affilié à la Fédération Française de Bridge : tournois, cours, actualités et contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, accueillant, clair pour des joueurs de tous âges
+   IDEA: une table de bridge vue de dessus, tapis vert et cartes ivoire ; menu à onglets façon site de club
+   PICTURE: une levée de quatre cartes posée sur le tapis
+   COLOUR and TYPE: vert tapis dominant, ivoire de carte, rouge cœur en accent ; DM Serif Display + Nunito Sans
+   LAYOUT: en-tête + barre d'onglets à sous-menus, une rubrique affichée à la fois */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f1,#121a15);--ink:light-dark(#1b241e,#ece7db);--soft:light-dark(#55615a,#a9b3ac);
+--felt:light-dark(#1d5b3a,#173f2a);--felt2:light-dark(#2a7a4f,#1f5638);--card:light-dark(#ffffff,#1b2620);
+--line:light-dark(#e3ddd0,#2c3a32);--red:light-dark(#c3272b,#ff6b6b);--onfelt:#f7f3e8;--tabs:light-dark(#14432a,#0e2b1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(36px,6vw,58px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.note{font-size:13px;color:var(--soft);font-style:italic}
+.red{color:var(--red)}
+.crumb{font-size:14px;color:var(--soft);font-weight:700;margin-bottom:8px}
+/* En-tête */
+header{position:sticky;top:0;z-index:20;color:var(--onfelt);box-shadow:0 2px 12px #0003}
+.top{background:var(--felt)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"DM Serif Display",serif;font-size:21px;line-height:1.1}
+.logo svg{width:40px;height:40px;flex:none}
+.logo small{display:block;font:600 13px "Nunito Sans",sans-serif;opacity:.8}
+.droite{display:flex;align-items:center;gap:8px;flex:none}
+.admin svg{flex:none;width:18px;height:18px}
+.admin{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;background:#ffffff14;border:1px solid #ffffff33}
+.admin:hover,.admin:focus-visible{background:#ffffff2a;outline:none}
+@media(max-width:600px){.admin span{display:none}.admin{padding:0 11px}}
+#burger{display:none;background:#ffffff1f;color:var(--onfelt);border:0;border-radius:10px;min-height:44px;padding:0 16px;font:700 16px "Nunito Sans",sans-serif;cursor:pointer}
+/* Onglets */
+.tabs{background:var(--tabs)}
+.tabs>ul{list-style:none;margin:0 auto;padding:0 max(5vw,16px);max-width:1280px;display:flex;flex-wrap:wrap}
+.tabs li{position:relative}
+.tabs>ul>li>a{display:flex;align-items:center;gap:5px;min-height:48px;padding:0 11px;text-decoration:none;font-weight:800;font-size:15px;border-bottom:4px solid transparent}
+.tabs>ul>li>a:hover,.tabs>ul>li>a:focus-visible,.tabs li:focus-within>a{background:#ffffff14;outline:none}
+.tabs>ul>li>a.on{border-bottom-color:var(--red);background:#ffffff1a}
+.caret{font-size:11px;opacity:.8}
+.sub{list-style:none;margin:0;padding:6px;position:absolute;left:0;top:100%;min-width:230px;background:var(--card);color:var(--ink);border-radius:0 0 12px 12px;box-shadow:0 12px 28px #0004;display:none}
+.tabs li:hover>.sub,.tabs li:focus-within>.sub{display:block}
+.sub a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+.sub a:hover,.sub a:focus-visible{background:var(--bg);color:var(--red);outline:none}
+/* Pages */
+.page{display:none}.page.show{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:24px}
+.suit{font-size:34px;line-height:1;display:block;margin-bottom:10px}
+.sec{margin-top:clamp(36px,5vw,60px)}
+/* Accueil */
+.hero{background:radial-gradient(ellipse at 70% 40%,var(--felt2),var(--felt) 70%);color:var(--onfelt)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:19px;color:#e6eee6}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--onfelt)}
+.btn.pri{background:var(--onfelt);color:#173f2a}
+.btn.vert{background:var(--felt);color:var(--onfelt);border-color:var(--felt)}
+.btn:focus-visible{outline:3px solid #ffd479;outline-offset:3px}
+.fig{position:relative;aspect-ratio:1/0.82}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;font-size:14px}
+.chips span{background:#ffffff1a;border:1px solid #ffffff33;padding:6px 12px;border-radius:999px}
+.duo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+/* Calendrier */
+.felt{background:var(--felt);color:var(--onfelt)}
+.next{list-style:none;margin:0;padding:0;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.next li{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.next li:first-child{border-top:0}
+.day{font-family:"DM Serif Display",serif;font-size:30px;line-height:1;text-align:center}
+.day small{display:block;font:700 12px "Nunito Sans",sans-serif;color:var(--soft);margin-top:4px}
+.ev b{display:block;font-size:17px}.ev span{font-size:14px;color:var(--soft)}
+.time{font-weight:700;white-space:nowrap;font-size:17px}
+.week{background:#ffffff14;border:1px solid #ffffff2e;border-radius:16px;padding:22px}
+.week table{width:100%;border-collapse:collapse;font-size:16px}
+.week td{padding:10px 0;border-top:1px solid #ffffff26;vertical-align:top}
+.week tr:first-child td{border-top:0}
+.week td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+/* Actualités */
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin-top:24px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.art .pic{height:110px;display:flex;align-items:center;justify-content:center;font-size:56px;color:var(--onfelt);background:var(--felt2)}
+.art .pic.r{background:var(--red);color:#fff}
+.art .in{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.art time{font-size:14px;color:var(--soft);font-weight:700}
+.art p{font-size:16px}
+.more{margin-top:auto;background:none;border:0;padding:8px 0;font:700 15px "Nunito Sans",sans-serif;color:var(--red);cursor:pointer;text-align:left;min-height:44px}
+.full{display:none}.art.open .full{display:block}
+.art .chapo p,.art .full p{margin:0 0 12px;font-size:16px}
+.art .st{font-family:inherit;font-size:16px;font-weight:800;color:var(--felt);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.art .pic.photo{height:200px;background:#eee}.art .pic.photo a{display:block;width:100%;height:100%}
+/* Tableaux */
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.tbl th,.tbl td{padding:14px 18px;text-align:left;border-top:1px solid var(--line)}
+.tbl th{background:var(--felt);color:var(--onfelt);border-top:0;font-size:15px}
+.vide{color:var(--soft);font-style:italic}
+/* Agenda */
+.aghead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#moisTitre{text-transform:capitalize}
+.agnav{display:flex;gap:8px}
+.agnav button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Nunito Sans",sans-serif;cursor:pointer;padding:0 14px}
+.agnav button:hover,.agnav button:focus-visible{border-color:var(--felt2);outline:none}
+.legende{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin-bottom:14px}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pt.k-t,.e1.k-t{background:var(--felt2)}.pt.k-c,.e1.k-c{background:#2c6f9b}.pt.k-e,.e1.k-e{background:var(--red)}
+.agrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--line);gap:1px}
+.agrid .jn{background:var(--felt);color:var(--onfelt);font-weight:800;font-size:14px;text-align:center;padding:8px 0}
+.agrid .cell{background:var(--card);min-height:104px;padding:6px 6px 8px;display:flex;flex-direction:column;gap:3px}
+.agrid .cell.hors{background:var(--bg);opacity:.5}
+.agrid .cell{cursor:pointer;transition:background .15s}.agrid .cell:hover,.agrid .cell:focus-visible{background:light-dark(#f3efe3,#223029);outline:none}
+#mJour{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+#mJour li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#mJour .btn{min-height:44px;font-size:15px}
+.mini-insc{align-self:flex-start;margin-top:2px;background:var(--red);color:#fff;border:0;border-radius:999px;font:800 13px "Nunito Sans",sans-serif;padding:6px 12px;min-height:32px;cursor:pointer;box-shadow:0 2px 6px #c3272b44}
+.mini-insc:hover,.mini-insc:focus-visible{filter:brightness(1.1);outline:2px solid var(--ink);outline-offset:1px}
+.noms{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;color:var(--ink);padding:2px 2px 0}
+.noms span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noms .plus{color:var(--soft);font-style:italic}
+.nomsl{display:block;font-size:14px;color:var(--ink);margin-top:4px}
+.ev .nomsl b,.nomsl b{display:inline;font-size:14px;color:var(--felt2)}
+.ffb{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin-top:14px}
+.ffb iframe{display:block;width:100%;height:min(1100px,80vh);min-height:560px;border:0}
+.agrid .num{font-weight:800;font-size:14px;align-self:flex-start}
+.agrid .cell.today .num{background:var(--red);color:#fff;border-radius:999px;width:26px;height:26px;display:grid;place-items:center}
+.e1{color:#fff;border-radius:6px;font-size:12px;line-height:1.25;padding:3px 6px;font-weight:700}
+.aglist{display:none;margin-top:6px}
+.aglist li.vide{display:block}
+@media(max-width:700px){.agrid{display:none}.aglist{display:block}.tbl th,.tbl td{padding:10px;font-size:14px}}
+.annonce{background:var(--red);color:#fff;text-align:center;font-weight:700;padding:12px max(5vw,16px);font-size:16px}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:14px}.ph.img{padding:0;position:relative;overflow:hidden}.ph.img b{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:linear-gradient(transparent,#000a);text-align:left}
+.art .pic img{width:100%;height:100%;object-fit:cover}
+.encarts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px;margin-top:20px}
+.enc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.enc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.enc .in{padding:22px;display:flex;flex-direction:column;flex:1;border-top:5px solid var(--felt2)}
+.enc:nth-child(2n) .in{border-top-color:var(--red)}
+.enc p{font-size:16px}
+.enc .btn{align-self:flex-start;margin-top:auto;min-height:44px;font-size:15px}
+button.e1{border:0;font-family:inherit;text-align:left;cursor:pointer;width:100%}
+button.e1:hover,button.e1:focus-visible{filter:brightness(1.12);outline:2px solid var(--ink);outline-offset:1px}
+.e1 .nb{display:block;font-weight:600;opacity:.9}
+.insc-lien{margin-top:6px;background:none;border:1.5px solid var(--red);color:var(--red);border-radius:999px;font:800 13px "Nunito Sans",sans-serif;padding:6px 12px;cursor:pointer;min-height:36px}
+.insc-lien:hover,.insc-lien:focus-visible{background:var(--red);color:#fff;outline:none}
+.aglist button.insc{display:inline-flex;align-items:center;margin-top:6px;background:var(--red);color:#fff;border:0;border-radius:999px;font:800 14px "Nunito Sans",sans-serif;padding:0 14px;min-height:38px;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:50;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);color:var(--ink);border-radius:18px;max-width:780px;width:100%;max-height:92vh;overflow:auto;padding:24px;position:relative;border-top:8px solid var(--felt2)}
+.mclose{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:26px;cursor:pointer;line-height:1}
+.msous{color:var(--soft);font-weight:700;margin:0 0 14px}
+.mbox h4{font:800 15px "Nunito Sans",sans-serif;margin:16px 0 8px}
+.mliste{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mliste li{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.mliste li:first-child{border-top:0}
+.mliste li.vide{color:var(--soft);font-style:italic}
+.mliste .des{background:none;border:0;color:var(--red);font:700 14px "Nunito Sans",sans-serif;cursor:pointer;padding:6px 0;min-height:36px}
+#mForm{margin-top:0;align-content:start}
+.mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:6px}
+.mdroite{background:var(--bg);border-radius:14px;padding:14px}
+.mdroite h4{margin-top:0!important}
+.mdroite .mliste{background:var(--card)}
+@media(max-width:640px){.mcols{grid-template-columns:minmax(0,1fr)}}
+#mForm label span{font-weight:400;color:var(--soft)}
+#mMsg{margin:0;font-weight:700}
+#mMsg.err{color:var(--red)}#mMsg.ok{color:var(--felt2)}
+.taille{display:flex;border-radius:10px;overflow:hidden;border:1px solid #ffffff33}
+.taille button{background:#ffffff14;color:#fff;border:0;min-width:44px;min-height:44px;font:800 15px "Nunito Sans",sans-serif;cursor:pointer}
+.taille button+button{border-left:1px solid #ffffff33;font-size:18px}
+.taille button:hover,.taille button:focus-visible{background:#ffffff2e;outline:none}
+.btn.rouge{background:var(--red);color:#fff;border-color:var(--red);cursor:pointer;font-family:inherit;font-size:16px}
+.essai{background:light-dark(#fbeceb,#2a1a1a);padding-block:clamp(28px,4vw,48px)}
+.essai-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.essai h2{margin-bottom:.3em}
+.essai p{margin-bottom:16px}
+.essai-cartes{display:grid;grid-template-columns:repeat(2,64px);gap:8px}
+.essai-cartes span{width:64px;height:84px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:38px;color:#1b241e;box-shadow:0 4px 10px #0002}
+.essai-cartes span.r{color:#c3272b}
+.essai-cartes span:nth-child(1){transform:rotate(-6deg)}.essai-cartes span:nth-child(2){transform:rotate(5deg)}.essai-cartes span:nth-child(3){transform:rotate(4deg)}.essai-cartes span:nth-child(4){transform:rotate(-5deg)}
+@media(max-width:600px){.essai-in{grid-template-columns:minmax(0,1fr)}.essai-cartes{grid-template-columns:repeat(4,52px)}.essai-cartes span{width:52px;height:68px;font-size:30px}}
+.dform{display:grid;gap:14px}
+.dform label span{font-weight:400;color:var(--soft)}
+.d2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.d2{grid-template-columns:minmax(0,1fr)}}
+select{font:16px "Nunito Sans",sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+#dMsgEtat{margin:0;font-weight:700}#dMsgEtat.err{color:var(--red)}#dMsgEtat.ok{color:var(--felt2)}
+/* Donne */
+.donne{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:16px}
+.table-donne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:8px;background:radial-gradient(ellipse at 50% 50%,var(--felt2),var(--felt));border-radius:18px;padding:16px;color:#fff}
+.main{background:#fffdf7;color:#1b241e;border-radius:10px;padding:8px 10px;font:700 15px/1.5 "Nunito Sans",sans-serif;box-shadow:0 3px 8px #0003}
+.main .qui{display:block;font:800 12px "Nunito Sans",sans-serif;color:var(--soft);margin-bottom:2px}
+.main .r{color:#c3272b}
+.main .co{display:block;white-space:nowrap}
+.pos-n{grid-column:2;grid-row:1}.pos-o{grid-column:1;grid-row:2}.pos-e{grid-column:3;grid-row:2}.pos-s{grid-column:2;grid-row:3}
+.centre{grid-column:2;grid-row:2;display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;border:2px solid #ffffff55;border-radius:12px;padding:6px;line-height:1.35}
+.cache-main .main{display:none}
+.donne-txt dl{margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.donne-txt dt{font-weight:800;color:var(--soft)}.donne-txt dd{margin:0}
+.donne-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:10px;font-size:15px}
+.donne-nav button{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;color:var(--felt);cursor:pointer;min-height:40px}
+.donne-nav button:disabled{opacity:.35;cursor:default}
+.question{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.solution{background:light-dark(#eef6f0,#1d2c23);border-radius:12px;padding:14px 16px;margin-top:12px}
+@media(max-width:760px){.donne{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.table-donne{padding:10px;gap:6px}.main{font-size:13px;padding:6px 7px}.centre{font-size:11px}}
+.gc{background:var(--felt);color:var(--onfelt);border-radius:22px;padding:clamp(22px,4vw,44px);margin-top:clamp(36px,5vw,60px)}
+.gc-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.gc h2{color:#fff}.gc p{color:#e6eee6}.gc .note{color:#c5d6c9}
+.gc-sur{display:inline-block;background:#f6c950;color:#3b2a00!important;font-weight:800;font-size:14px;border-radius:999px;padding:5px 14px;margin-bottom:12px}
+.gc-liste{margin:0 0 14px;padding-left:20px;display:grid;gap:6px}
+.gc-ecran{background:#0b2c1c;border-radius:16px;box-shadow:0 18px 40px #0006;overflow:hidden;border:1px solid #ffffff22}
+.gc-barre{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0f3a25;font-size:13px}
+.gc-barre span{width:10px;height:10px;border-radius:50%;background:#ffffff44}.gc-barre b{margin-left:8px;color:#f6c950}
+.gc-table{display:grid;grid-template-columns:1fr 1.4fr 1fr;grid-template-rows:auto auto auto;gap:10px;padding:18px;background:radial-gradient(ellipse at 50% 45%,#23905c,#17734a);text-align:center;font-weight:800;font-size:13px}
+.gc-n{grid-column:2}.gc-o{grid-column:1;grid-row:2;align-self:center}.gc-e{grid-column:3;grid-row:2;align-self:center}
+.gc-boite{grid-column:2;grid-row:2;display:flex;gap:6px;justify-content:center}
+.gc-boite span{background:#fffdf6;color:#1d1d22;border-radius:6px;padding:6px 9px;font-size:15px}
+.gc-boite span:first-child{color:#c81f35}.gc-boite .sel{background:#f6c950}
+.gc-main{grid-column:1/4;display:flex;justify-content:center;gap:4px}
+.gc-main i{font-style:normal;background:#fffdf6;color:#1d1d22;width:30px;height:42px;border-radius:5px;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 4px #0004}
+.gc-main i.r{color:#c81f35}
+.gc-bulle{margin:0 14px 14px;background:#fffdf6;color:#1d1d22;border-radius:12px;padding:10px 12px;font-size:14px}
+.gc-bulle b{display:block;color:#17734a;font-size:13px}
+.btn.gc-autre{background:transparent;color:#fff;cursor:pointer;font-family:inherit;font-size:16px}
+.gc-fen{position:fixed;inset:0;z-index:200;background:#0b2c1c;display:flex;flex-direction:column}
+.gc-fen[hidden]{display:none}
+.gc-fen-barre{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#0f3a25;color:#fff}
+.gc-fen-barre button{background:#f6c950;color:#3b2a00;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
+.gc-fen iframe{flex:1;width:100%;border:0;background:#17734a}
+@media(max-width:760px){.gc-in{grid-template-columns:minmax(0,1fr)}}
+/* Photos : albums, vignettes, visionneuse */
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px;margin-top:24px}
+.album{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.album:hover,.album:focus-visible{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.12)}
+.album:focus-visible{outline:3px solid var(--felt2)}
+.album .couv{position:relative;aspect-ratio:4/3;background:var(--felt)}
+.album .couv img{width:100%;height:100%;object-fit:cover;display:block}
+.album .nb{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px}
+.album .tx{padding:14px 16px}.album b{display:block;font-size:18px}.album small{color:var(--soft);font-size:14px}
+.alb-haut{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px}
+.alb-haut h3{margin:0;font-size:24px;flex:1}
+.alb-haut button{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;color:var(--felt);cursor:pointer;min-height:44px}
+.alb-haut .btn-diapo{background:var(--felt);color:#fff;border-color:var(--felt)}
+.vignettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr));gap:10px;margin-top:18px}
+.vignette{all:unset;box-sizing:border-box;cursor:zoom-in;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line)}
+.vignette img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.vignette:hover img{transform:scale(1.05)}.vignette:focus-visible{outline:3px solid var(--felt2);outline-offset:2px}
+.visio{position:fixed;inset:0;z-index:300;background:rgba(10,14,12,.96);display:flex;align-items:center;justify-content:center;color:#fff}
+.visio[hidden]{display:none}
+.visio figure{margin:0;max-width:92vw;max-height:84vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.visio img{max-width:92vw;max-height:76vh;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.visio figcaption{font-size:17px;text-align:center;min-height:1.4em}
+.v-haut{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.v-haut span{flex:1;font-size:15px;opacity:.85}
+.v-haut button,.v-fl{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;min-width:44px;padding:0 16px}
+.v-haut button:hover,.v-fl:hover{background:rgba(255,255,255,.28)}
+.v-fl{position:absolute;top:50%;transform:translateY(-50%);font-size:24px;padding:0;width:52px;height:52px}
+.v-g{left:12px}.v-d{right:12px}
+@media(max-width:600px){.v-fl{top:auto;bottom:16px;transform:none}}
+.album-ph{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:16px;color:#fff;text-align:center;transition:transform .2s,box-shadow .2s}
+.album-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.album-ph .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.72))}
+.album-ph b,.album-ph small{position:relative;font-size:18px}.album-ph small{font-size:14px;opacity:.9}
+.album-ph:hover,.album-ph:focus-visible{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.18)}.album-ph:focus-visible{outline:3px solid var(--felt2)}
+/* Photos */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;margin-top:24px}
+.ph{aspect-ratio:4/3;border-radius:14px;background:radial-gradient(circle at 50% 40%,var(--felt2),var(--felt));color:var(--onfelt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700}
+.ph span{font-size:40px;line-height:1}
+/* Liens */
+.liens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:24px}
+.lien{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;transition:border-color .2s}
+.lien:hover,.lien:focus-visible{border-color:var(--felt2);outline:none}
+.lien b{display:block;font-size:18px;margin-bottom:4px}.lien span{font-size:15px;color:var(--soft)}
+/* Contact */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:24px}
+.info dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px}
+.info dt{font-weight:700;color:var(--soft)}.info dd{margin:0}
+.map{border-radius:16px;overflow:hidden;background:var(--felt);color:var(--onfelt);display:flex;flex-direction:column;justify-content:flex-end;min-height:320px;position:relative}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .lbl{position:relative;padding:20px;background:linear-gradient(transparent,#0009)}
+form{display:grid;gap:14px;margin-top:18px}
+label{font-weight:700;font-size:15px;display:grid;gap:6px}
+input,textarea{font:16px "Nunito Sans",sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--felt2);border-color:var(--felt2)}
+button.send{background:var(--felt);color:var(--onfelt);border:0;border-radius:999px;min-height:48px;font:700 16px "Nunito Sans",sans-serif;cursor:pointer;padding:0 24px;justify-self:start}
+#ok{display:none;background:var(--felt2);color:#fff;padding:12px 16px;border-radius:10px}
+footer{background:#10241a;color:#cdd9d0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:#fff}
+@media(max-width:1060px){
+  #burger{display:inline-flex;align-items:center}
+  .tabs{display:none;max-height:calc(100vh - 64px);overflow-y:auto}.tabs.open{display:block}
+  .tabs>ul{flex-direction:column;padding:6px max(5vw,16px) 14px}
+  .tabs>ul>li>a{border-bottom:0;border-left:4px solid transparent}
+  .tabs>ul>li>a.on{border-left-color:var(--red)}
+  .sub{display:block;position:static;background:none;color:var(--onfelt);box-shadow:none;padding:0 0 6px 18px;min-width:0}
+  .sub a{min-height:40px;font-weight:600;opacity:.85}.sub a:hover{background:#ffffff14;color:var(--onfelt)}
+  .hero .wrap,.duo,.contact{grid-template-columns:minmax(0,1fr)}.fig{max-width:520px;width:100%;margin:0 auto}}
+@media(max-width:600px){.logo small{display:none}.logo span{line-height:1.15}.bar{gap:8px;flex-wrap:wrap}.logo{flex:1 1 150px;min-width:150px}.droite{gap:6px;margin-left:auto}.taille button{min-width:38px}}
+@media(max-width:600px){.next li{grid-template-columns:4em minmax(0,1fr)}.time{grid-column:2}.logo{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.c{animation:drop .7s ease-out both}.c2{animation-delay:.15s}.c3{animation-delay:.3s}.c4{animation-delay:.45s}
+@keyframes drop{from{opacity:0;transform:translateY(-30px)}}.page.show{animation:fade .3s ease-out}@keyframes fade{from{opacity:0}}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="bar">
+      <a class="logo" href="#accueil">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#f7f3e8"/><text x="11" y="21" font-size="15" fill="#1b241e">&#9824;&#xFE0E;</text><text x="21" y="21" font-size="15" fill="#c3272b">&#9829;&#xFE0E;</text><text x="11" y="34" font-size="15" fill="#c3272b">&#9830;&#xFE0E;</text><text x="21" y="34" font-size="15" fill="#1b241e">&#9827;&#xFE0E;</text></svg>
+        <span>Bridge Club Viry-Châtillon<small>Affilié à la Fédération Française de Bridge</small></span>
+      </a>
+      <div class="droite">
+        <div class="taille" role="group" aria-label="Taille du texte"><button type="button" id="tMoins" aria-label="Réduire le texte">A−</button><button type="button" id="tPlus" aria-label="Agrandir le texte">A+</button></div>
+        <a class="admin" href="https://script.google.com/macros/s/AKfycbx6rq2SgVqNNbJj-3YkprowYbqRMm12RUpvwxqweM91hgDiq3DeeotApM3ZieSnyiYNYQ/exec" rel="nofollow" title="Modifier le contenu du site"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Administration</span></a>
+        <button id="burger" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs" id="menu" aria-label="Menu principal">
+    <ul>
+      <li><a href="#accueil" data-tab="accueil">Accueil</a></li>
+      <li><a href="#club" data-tab="club">Le club <span class="caret">&#9660;&#xFE0E;</span></a>
+        <ul class="sub"><li><a href="#presentation">Présentation</a></li><li><a href="#bureau">Le bureau</a></li><li><a href="#adhesion">Adhésion et tarifs</a></li></ul></li>
+      <li><a href="#tournois" data-tab="tournois">Tournois <span class="caret">&#9660;&#xFE0E;</span></a>
+        <ul class="sub"><li><a href="#programme">Programme de la semaine</a></li><li><a href="#calendrier">Prochains tournois</a></li><li><a href="#resultats">Résultats des tournois</a></li></ul></li>
+      <li><a href="#agenda" data-tab="agenda">Agenda</a></li>
+      <li><a href="#competitions" data-tab="competitions">Compétitions <span class="caret">&#9660;&#xFE0E;</span></a>
+        <ul class="sub"><li><a href="#a-venir">Compétitions à venir</a></li><li><a href="#resultats-club">Résultats du club</a></li><li><a href="#resultats-ffb">Résultats de la Fédération</a></li><li><a href="#inscriptions-comite">S'inscrire au comité</a></li></ul></li>
+      <li><a href="#ecole" data-tab="ecole">École de bridge <span class="caret">&#9660;&#xFE0E;</span></a>
+        <ul class="sub"><li><a href="#debutants">Cours débutants</a></li><li><a href="#confirmes">Cours confirmés</a></li><li><a href="#grand-chelem">Grand Chelem (logiciel)</a></li></ul></li>
+      <li><a href="#actualites" data-tab="actualites">Actualités</a></li>
+      <li><a href="#photos" data-tab="photos">Photos</a></li>
+      <li><a href="#liens" data-tab="liens">Liens utiles</a></li>
+      <li><a href="#contact" data-tab="contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+<div id="bandeau" class="annonce" role="status" hidden></div>
+
+<main>
+
+<!-- ============ ACCUEIL ============ -->
+<div class="page" id="accueil">
+  <section class="band hero">
+    <div class="wrap">
+      <div>
+        <h1 id="hTitre">Bienvenue au club de bridge de Viry-Châtillon</h1>
+        <p id="hTexte">Débutant curieux ou joueur confirmé, venez partager une partie dans une ambiance conviviale. Trois tournois par semaine, des cours pour apprendre ou progresser, et toujours une place à la table.</p>
+        <div class="btns"><a class="btn pri" href="#tournois">Voir les tournois</a><a class="btn" href="#ecole">Apprendre le bridge</a></div>
+        <div class="chips" id="hChips"><span>Affilié à la FFB</span><span>Comité du Hurepoix</span><span>Cours débutants et confirmés</span></div>
+      </div>
+      <div class="fig" aria-hidden="true">
+        <svg viewBox="0 0 500 410">
+          <defs>
+            <radialGradient id="tap" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2f8a59"/><stop offset="1" stop-color="#1a5034"/></radialGradient>
+            <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="3" dy="6" stdDeviation="5" flood-opacity=".35"/></filter>
+            <g id="carte"><rect width="96" height="136" rx="10" fill="#fffdf7" stroke="#d9d2c0"/></g>
+          </defs>
+          <rect x="30" y="20" width="440" height="370" rx="40" fill="#5b3a22"/>
+          <rect x="44" y="34" width="412" height="342" rx="30" fill="url(#tap)"/>
+          <rect x="44" y="34" width="412" height="342" rx="30" fill="none" stroke="#ffffff22" stroke-width="2"/>
+          <g font-family="Nunito Sans,sans-serif" font-weight="700" font-size="14" fill="#f7f3e8" opacity=".75" text-anchor="middle">
+            <text x="250" y="60">NORD</text><text x="250" y="364">SUD</text>
+            <text x="66" y="210" transform="rotate(-90 66 205)">OUEST</text><text x="434" y="210" transform="rotate(90 434 205)">EST</text>
+          </g>
+          <g filter="url(#sh)" font-family="DM Serif Display,Georgia,serif">
+            <g class="c c1" transform="translate(202 72)"><use href="#carte"/><text x="12" y="30" font-size="24" fill="#1b241e">A</text><text x="12" y="52" font-size="20" fill="#1b241e">&#9824;&#xFE0E;</text><text x="48" y="96" font-size="54" text-anchor="middle" fill="#1b241e">&#9824;&#xFE0E;</text></g>
+            <g class="c c2" transform="translate(318 178) rotate(12)"><use href="#carte"/><text x="12" y="30" font-size="24" fill="#c3272b">R</text><text x="12" y="52" font-size="20" fill="#c3272b">&#9829;&#xFE0E;</text><text x="48" y="96" font-size="54" text-anchor="middle" fill="#c3272b">&#9829;&#xFE0E;</text></g>
+            <g class="c c3" transform="translate(206 210) rotate(-4)"><use href="#carte"/><text x="12" y="30" font-size="24" fill="#c3272b">D</text><text x="12" y="52" font-size="20" fill="#c3272b">&#9830;&#xFE0E;</text><text x="48" y="96" font-size="54" text-anchor="middle" fill="#c3272b">&#9830;&#xFE0E;</text></g>
+            <g class="c c4" transform="translate(88 150) rotate(-14)"><use href="#carte"/><text x="12" y="30" font-size="24" fill="#1b241e">V</text><text x="12" y="52" font-size="20" fill="#1b241e">&#9827;&#xFE0E;</text><text x="48" y="96" font-size="54" text-anchor="middle" fill="#1b241e">&#9827;&#xFE0E;</text></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+  <section class="band essai" id="essayer">
+    <div class="wrap essai-in">
+      <div class="essai-cartes" aria-hidden="true"><span>&#9824;&#xFE0E;</span><span class="r">&#9829;&#xFE0E;</span><span class="r">&#9830;&#xFE0E;</span><span>&#9827;&#xFE0E;</span></div>
+      <div>
+        <h2>Envie de découvrir le bridge&nbsp;?</h2>
+        <p>Venez assister à un cours ou à un tournoi, sans engagement. Laissez-nous vos coordonnées : nous vous rappelons pour organiser votre venue.</p>
+        <button type="button" class="btn rouge decouv">Je veux découvrir le bridge</button>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="aLaUne" style="padding-bottom:0">
+    <div class="wrap"><h2>À la une</h2><div class="encarts" id="encarts"></div></div>
+  </section>
+  <section class="band" id="donneBloc" style="padding-bottom:0">
+    <div class="wrap">
+      <h2>La donne de la semaine</h2>
+      <div id="donne"></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap duo">
+      <div><h2>Cette semaine au club</h2><ul class="next" data-next="4"></ul><p style="margin-top:14px"><a href="#calendrier" style="color:var(--red);font-weight:700">Tout le calendrier</a></p></div>
+      <div><h2>Dernière actualité</h2><div class="news" data-news="1" style="margin-top:0"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ LE CLUB ============ -->
+<div class="page" id="club"><section class="band"><div class="wrap">
+  <div class="crumb">Le club</div>
+  <div id="presentation">
+    <h2>Présentation</h2>
+    <p>Le Club de Bridge de Viry-Châtillon réunit des passionnés de tous niveaux autour du plus beau des jeux de cartes. Affilié à la Fédération Française de Bridge et rattaché au Comité du Hurepoix, il propose des tournois chaque semaine et une école de bridge.</p>
+    <div class="grid3">
+      <div class="box"><span class="suit">&#9824;&#xFE0E;</span><h3>Des tournois chaque semaine</h3><p>Trois tournois par semaine, le lundi, le jeudi et le vendredi, de 14 h à 18 h.</p></div>
+      <div class="box"><span class="suit red">&#9829;&#xFE0E;</span><h3>Une école de bridge</h3><p>Cours pour les confirmés le mardi, et pour les débutants le mercredi, de 10 h à midi.</p></div>
+      <div class="box"><span class="suit red">&#9830;&#xFE0E;</span><h3>Une ambiance amicale</h3><p>On vient pour jouer, mais aussi pour se retrouver. Les nouveaux joueurs sont toujours accompagnés.</p></div>
+    </div>
+  </div>
+  <div class="sec" id="bureau">
+    <h2>Le bureau</h2>
+    <div class="grid3" id="bureauGrid">
+      <div class="box"><h3>Président</h3><p>Hervé</p></div>
+      <div class="box"><h3>Trésorier ou trésorière</h3><p class="vide">À compléter</p></div>
+      <div class="box"><h3>Secrétaire</h3><p class="vide">À compléter</p></div>
+    </div>
+  </div>
+  <div class="sec" id="adhesion">
+    <h2>Adhésion et tarifs</h2>
+    <p>Pour jouer au club, il faut être licencié à la Fédération Française de Bridge et adhérent du club. Vous pouvez venir faire un essai avant de vous inscrire.</p>
+    <table class="tbl"><thead><tr><th>Formule</th><th>Tarif</th></tr></thead><tbody id="tarifs">
+      <tr><td>Licence FFB</td><td class="vide">À compléter</td></tr>
+      <tr><td>Cotisation au club</td><td class="vide">À compléter</td></tr>
+      <tr><td>Droit de table (par tournoi)</td><td class="vide">À compléter</td></tr>
+      <tr><td>Cours (à l'année)</td><td class="vide">À compléter</td></tr>
+    </tbody></table>
+  </div>
+</div></section></div>
+
+<!-- ============ TOURNOIS ============ -->
+<div class="page" id="tournois">
+  <section class="band felt"><div class="wrap">
+    <div class="crumb" style="color:#c5d6c9">Tournois</div>
+    <div class="duo">
+      <div id="calendrier"><h2>Prochains tournois et cours</h2><p>Le calendrier se met à jour tout seul chaque jour.</p><ul class="next" data-next="8"></ul></div>
+      <div class="week" id="programme"><h3>Programme de la semaine</h3><table><tbody id="semaine"></tbody></table>
+        <p style="margin:14px 0 0;font-size:15px;opacity:.85">Pas de tournoi ni de cours le samedi et le dimanche.</p></div>
+    </div>
+  </div></section>
+  <section class="band" id="resultats"><div class="wrap">
+    <h2>Résultats des tournois</h2>
+    <p>Les classements officiels de chaque tournoi du club, journée par journée, sont dans la rubrique Compétitions.</p>
+    <p><a class="btn vert" href="#resultats-club">Voir les résultats du club</a></p>
+    <table class="tbl" id="resTournoisTbl"><thead><tr><th>Date</th><th>Tournoi</th><th>Vainqueurs</th></tr></thead>
+      <tbody id="resTournois"><tr><td colspan="3" class="vide">Aucun résultat publié pour l'instant.</td></tr></tbody></table>
+  </div></section>
+</div>
+
+<!-- ============ AGENDA ============ -->
+<div class="page" id="agenda"><section class="band"><div class="wrap">
+  <div class="crumb">Agenda</div>
+  <div class="aghead">
+    <h2 id="moisTitre" style="margin:0">Agenda</h2>
+    <div class="agnav">
+      <button type="button" id="prec" aria-label="Mois précédent">&#8249;</button>
+      <button type="button" id="auj">Aujourd'hui</button>
+      <button type="button" id="suiv" aria-label="Mois suivant">&#8250;</button>
+    </div>
+  </div>
+  <div class="legende"><span><i class="pt k-t"></i>Tournoi</span><span><i class="pt k-c"></i>Cours</span><span><i class="pt k-e"></i>Événement</span></div>
+  <div class="agrid" id="grille"></div>
+  <ul class="next aglist" id="agliste"></ul>
+  
+</div></section></div>
+
+<!-- ============ COMPÉTITIONS ============ -->
+<div class="page" id="competitions"><section class="band"><div class="wrap">
+  <div class="crumb">Compétitions</div>
+  <div id="a-venir">
+    <h2>Compétitions à venir</h2>
+    <p>Les compétitions fédérales et du Comité du Hurepoix auxquelles participent les joueurs du club.</p>
+    <table class="tbl"><thead><tr><th>Date</th><th>Compétition</th><th>Lieu</th></tr></thead><tbody id="compet"></tbody></table>
+  </div>
+  <div class="sec" id="resultats-club">
+    <h2>Résultats du club</h2>
+    <p>Tous les tournois du club, journée par journée : classements officiels de la FFB, mis à jour automatiquement dès leur publication. Cliquez sur une date pour voir le classement complet.</p>
+    <div class="ffb"><iframe src="https://script.google.com/macros/s/AKfycbwHqGvwMU2f7NROEnJUR37B2aJQuJzYR-zElOHl95wX7q57d6h75nrZJfJJuZr_Dipw/exec?outil=tournois&amp;club=701" title="Résultats des tournois du Bridge Club Viry-Châtillon (FFB)" loading="lazy"></iframe></div>
+    <p style="margin-top:10px"><a href="https://script.google.com/macros/s/AKfycbwHqGvwMU2f7NROEnJUR37B2aJQuJzYR-zElOHl95wX7q57d6h75nrZJfJJuZr_Dipw/exec?outil=tournois&amp;club=701" target="_blank" rel="noopener" style="color:var(--red);font-weight:700">Ouvrir les résultats en grand ↗</a> <span class="note">· outil du Comité du Hurepoix</span></p>
+    <div id="perfsBloc">
+      <h3 style="margin-top:28px">Nos belles performances en compétition</h3>
+      <table class="tbl"><thead><tr><th>Date</th><th>Compétition</th><th>Joueurs</th><th>Classement</th></tr></thead><tbody id="perfs"></tbody></table>
+    </div>
+  </div>
+  <div class="sec" id="inscriptions-comite">
+    <h2>S'inscrire auprès du Comité du Hurepoix</h2>
+    <p>Stages, formations, compétitions, recherche de partenaire : les inscriptions se font directement sur les pages du comité. <b>Pensez à indiquer « BC de Viry-Châtillon » dans la case Club.</b></p>
+    <div class="liens">
+      <a class="lien" href="https://script.google.com/macros/s/AKfycbzirog4Hk4qFN82fZS88EqTLYIuBut7gBd6AKmiTbsFIVcjDzMaZYZs7uhA_BpmZEssoQ/exec?mode=inscription" target="_blank" rel="noopener"><b>Stage d'arbitrage</b><span>Devenir arbitre de club, se perfectionner : inscription en ligne</span></a>
+      <a class="lien" href="https://script.google.com/macros/s/AKfycbzirog4Hk4qFN82fZS88EqTLYIuBut7gBd6AKmiTbsFIVcjDzMaZYZs7uhA_BpmZEssoQ/exec?mode=inscription&amp;voc=formation" target="_blank" rel="noopener"><b>Formation (enseignement)</b><span>Formations de moniteurs et d'animateurs : inscription en ligne</span></a>
+      <a class="lien" href="https://comite-du-hurepoix.club.ffbridge.fr/en-savoir-plus/calendrier-de-la-saison-179212" target="_blank" rel="noopener"><b>Compétitions de la saison</b><span>Calendrier, dates limites et modalités d'inscription des épreuves</span></a>
+      <a class="lien" href="https://comite-du-hurepoix.club.ffbridge.fr/en-savoir-plus/epreuves-regionales-liste-des-coupes-avec-reglements-179215" target="_blank" rel="noopener"><b>Épreuves régionales</b><span>Les coupes du comité et leurs règlements</span></a>
+      <a class="lien" href="https://comite-du-hurepoix.club.ffbridge.fr/en-savoir-plus/epreuves-federales-challenge-performance-expert-179216" target="_blank" rel="noopener"><b>Épreuves fédérales</b><span>Challenge, Performance, Expert</span></a>
+      <a class="lien" href="https://script.google.com/macros/s/AKfycbytME2l1ZsbJn_s3xbSggP1BevBGUHRhVEHYr8TU9Gb0dg9adgSSEPIn7GJlxZIsXtdbw/exec" target="_blank" rel="noopener"><b>Recherche de partenaire</b><span>Consulter les annonces ou déposer la vôtre</span></a>
+    </div>
+    <p class="note" style="margin-top:12px">Besoin de vous désinscrire d'un stage ou d'une formation ? <a href="https://script.google.com/macros/s/AKfycbzirog4Hk4qFN82fZS88EqTLYIuBut7gBd6AKmiTbsFIVcjDzMaZYZs7uhA_BpmZEssoQ/exec?mode=desinscription" target="_blank" rel="noopener">Désinscription d'un stage</a> · <a href="https://script.google.com/macros/s/AKfycbzirog4Hk4qFN82fZS88EqTLYIuBut7gBd6AKmiTbsFIVcjDzMaZYZs7uhA_BpmZEssoQ/exec?mode=desinscription&amp;voc=formation" target="_blank" rel="noopener">Désinscription d'une formation</a></p>
+  </div>
+  <div class="sec" id="resultats-ffb">
+    <h2>Résultats de la Fédération</h2>
+    <p>Tous les classements officiels sont publiés par la Fédération Française de Bridge et par le Comité du Hurepoix.</p>
+    <div class="liens">
+      <a class="lien" href="https://www.ffbridge.fr"><b>Fédération Française de Bridge</b><span>Résultats des compétitions nationales et classements des joueurs</span></a>
+      <a class="lien" href="https://comite-du-hurepoix.club.ffbridge.fr"><b>Comité du Hurepoix</b><span>Résultats des compétitions du comité</span></a>
+    </div>
+  </div>
+</div></section></div>
+
+<!-- ============ ÉCOLE DE BRIDGE ============ -->
+<div class="page" id="ecole"><section class="band"><div class="wrap">
+  <div class="crumb">École de bridge</div>
+  <h2>Apprendre et progresser au bridge</h2>
+  <p>Le club propose deux cours par semaine, en petit groupe, le matin de 10 h à midi.</p>
+  <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+    <div class="box" id="debutants"><span class="suit red">&#9829;&#xFE0E;</span><h3>Cours débutants</h3>
+      <p><b>Le mercredi, de 10 h à 12 h</b></p>
+      <p>Pour découvrir le bridge sans aucune connaissance préalable : le jeu de la carte, le compte des points, les premières enchères. On apprend en jouant, dans la bonne humeur.</p></div>
+    <div class="box" id="confirmes"><span class="suit">&#9824;&#xFE0E;</span><h3>Cours confirmés</h3>
+      <p><b>Le mardi, de 10 h à 12 h</b></p>
+      <p>Pour les joueurs qui connaissent les bases et veulent progresser : enchères plus fines, conventions, technique du jeu de la carte et de la défense.</p></div>
+  </div>
+  <div class="btns"><button type="button" class="btn rouge decouv">Je veux découvrir le bridge</button><a class="btn vert" href="#contact">Nous contacter</a></div>
+
+  <div class="sec gc" id="grand-chelem">
+    <div class="gc-in">
+      <div>
+        <p class="gc-sur">Logiciel à utiliser pour s'entraîner</p>
+        <h2>Grand Chelem, le bridge à la maison</h2>
+        <p>Un jeu de bridge gratuit, créé pour le club, qui s'ouvre directement dans le navigateur, sur Mac comme sur PC. Vous êtes Sud, les robots jouent les trois autres places en <b>SEF</b>, comme au club, et un professeur vous explique chaque enchère.</p>
+        <ul class="gc-liste">
+          <li><b>Trois niveaux</b> : débutant (avec l'enchère conseillée), intermédiaire et pro.</li>
+          <li><b>Le professeur</b> : « Demander un conseil » propose une annonce et explique pourquoi.</li>
+          <li><b>Le système du club</b> : Majeure cinquième, 1SA 15-17, Stayman, Texas, Spoutnik, Michaels, Multi-Landy, Blackwood 5 clés.</li>
+          <li><b>L'atelier des donnes</b> : séries par thème, impression, fichiers .dup et .pbn pour la machine à donnes.</li>
+        </ul>
+        <p class="note" style="font-style:normal">Essayez-le ici même, gratuitement : <b>3 donnes de découverte</b>, sans rien installer. Pour la version complète, écrivez au club.</p>
+        <div class="btns"><button type="button" class="btn rouge" id="gcJouer">&#9654; Essayer Grand Chelem (3 donnes)</button><button type="button" class="btn gc-autre decouv" data-mode="gc">Je veux la version complète</button></div>
+      </div>
+      <div class="gc-ecran" aria-hidden="true">
+        <div class="gc-barre"><span></span><span></span><span></span><b>Grand Chelem</b></div>
+        <div class="gc-table">
+          <div class="gc-n">Nord</div><div class="gc-o">Ouest</div><div class="gc-e">Est</div>
+          <div class="gc-boite"><span>1&#9830;&#xFE0E;</span><span>1&#9824;&#xFE0E;</span><span class="sel">X</span></div>
+          <div class="gc-main"><i>A</i><i class="r">R</i><i class="r">D</i><i>V</i><i class="r">10</i><i>9</i><i class="r">8</i></div>
+        </div>
+        <div class="gc-bulle"><b>Le professeur</b> Contre Spoutnik : 4 cartes à Cœur.</div>
+      </div>
+    </div>
+  </div>
+</div></section></div>
+
+<!-- ============ ACTUALITÉS ============ -->
+<div class="page" id="actualites"><section class="band"><div class="wrap">
+  <div class="crumb">Actualités</div>
+  <h2>Actualités du club</h2>
+  <div class="news" data-news="all"></div>
+  
+</div></section></div>
+
+<!-- ============ PHOTOS ============ -->
+<div class="page" id="photos"><section class="band"><div class="wrap">
+  <div class="crumb">Photos</div>
+  <h2>Le club en images</h2>
+  <p>Tournois, fêtes du club, remises de prix : retrouvez ici les photos de la vie du club.</p>
+  <div id="galerie"></div>
+</div></section></div>
+
+<!-- ============ LIENS UTILES ============ -->
+<div class="page" id="liens"><section class="band"><div class="wrap">
+  <div class="crumb">Liens utiles</div>
+  <h2>Liens utiles</h2>
+  <div class="liens">
+    <a class="lien" href="https://www.ffbridge.fr"><b>Fédération Française de Bridge</b><span>Licence, classement, résultats et actualités nationales</span></a>
+    <a class="lien" href="https://comite-du-hurepoix.club.ffbridge.fr"><b>Comité du Hurepoix</b><span>Compétitions, stages et clubs du comité</span></a>
+    <a class="lien" href="https://www.funbridge.com"><b>Funbridge</b><span>Jouer au bridge en ligne, à tout moment</span></a>
+    <a class="lien" href="https://realbridge.online"><b>RealBridge</b><span>Tournois en ligne en vidéo</span></a>
+  </div>
+</div></section></div>
+
+<!-- ============ CONTACT ============ -->
+<div class="page" id="contact"><section class="band"><div class="wrap">
+  <div class="crumb">Contact</div>
+  <h2>Contact et accès</h2>
+  <div class="contact">
+    <div class="box info">
+      <dl id="coord">
+        <dt>Adresse</dt><dd>9 avenue du Bellay<br>91170 Viry-Châtillon</dd>
+        <dt>Président</dt><dd>Hervé</dd>
+        <dt>Téléphone</dt><dd class="vide">à compléter</dd>
+        <dt>E-mail</dt><dd class="vide">à compléter</dd>
+      </dl>
+      <p class="note" style="margin-top:14px">Adresse du siège de l'association, à confirmer pour le lieu de jeu.</p>
+      <form id="form">
+        <label>Votre nom<input id="nom" required autocomplete="name"></label>
+        <label>Votre e-mail<input id="mail" type="email" required autocomplete="email"></label>
+        <label>Votre message<textarea id="msg" rows="4" required></textarea></label>
+        <button class="send" type="submit">Envoyer</button>
+        <div id="ok" role="status">Merci ! Le formulaire sera relié à une boîte e-mail lors de la mise en ligne.</div>
+      </form>
+    </div>
+    <div class="map">
+      <svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="360" fill="#1d5b3a"/>
+        <path d="M-10 250 C80 220 140 300 230 270 S360 200 420 230 L420 300 C340 270 260 340 180 320 S40 280 -10 310Z" fill="#2c6f9b" opacity=".85"/>
+        <g stroke="#f7f3e844" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0 120 H400"/><path d="M150 0 V360"/><path d="M40 0 L300 360"/></g>
+        <g stroke="#f7f3e822" stroke-width="4" fill="none"><path d="M0 60 H400"/><path d="M0 180 H400"/><path d="M260 0 V360"/><path d="M60 0 V360"/></g>
+        <circle cx="174" cy="132" r="34" fill="#c3272b33"/>
+        <path d="M174 152 C160 134 154 124 154 114 a20 20 0 0 1 40 0 c0 10 -6 20 -20 38Z" fill="#c3272b"/>
+        <circle cx="174" cy="114" r="7" fill="#fff"/>
+      </svg>
+      <div class="lbl">
+        <h3 style="margin:0 0 8px">Viry-Châtillon, Essonne</h3>
+        <a class="btn pri" href="https://www.openstreetmap.org/search?query=9%20avenue%20du%20Bellay%2091170%20Viry-Ch%C3%A2tillon">Voir le plan et l'itinéraire</a>
+      </div>
+    </div>
+  </div>
+</div></section></div>
+
+</main>
+
+<div id="mDecouv" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dTitre">
+  <div class="mbox">
+    <button type="button" class="mclose" id="dClose" aria-label="Fermer">&times;</button>
+    <h3 id="dTitre" style="padding-right:44px">Découvrir le bridge au club</h3>
+    <p class="msous">Remplissez ce petit formulaire : nous vous recontactons très vite.</p>
+    <form id="dForm" class="dform">
+      <label>Votre nom<input id="dNom" required maxlength="80" autocomplete="name"></label>
+      <div class="d2"><label>Téléphone<input id="dTel" type="tel" maxlength="30" autocomplete="tel"></label>
+      <label>E-mail<input id="dMail" type="email" maxlength="120" autocomplete="email"></label></div>
+      <div class="d2"><label>Votre niveau<select id="dNiv"><option>Je n'ai jamais joué</option><option>J'ai joué en famille ou entre amis</option><option>J'ai déjà pris des cours</option><option>Je joue déjà en club</option></select></label>
+      <label>Ce qui vous intéresse<select id="dPref"><option>Le cours débutants (mercredi matin)</option><option>Le cours confirmés (mardi matin)</option><option>Les tournois de l'après-midi</option><option>Je ne sais pas encore</option><option>Le logiciel Grand Chelem</option></select></label></div>
+      <label>Un message <span>(facultatif)</span><textarea id="dMsg" rows="3" maxlength="800"></textarea></label>
+      <input id="dPiege" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <button class="send" type="submit" id="dBtn">Envoyer ma demande</button>
+      <p id="dMsgEtat" role="status"></p>
+    </form>
+    <p class="note" style="margin:12px 0 0">Indiquez au moins un téléphone ou un e-mail. Vos coordonnées sont transmises uniquement au président du club.</p>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitre">
+  <div class="mbox">
+    <button type="button" class="mclose" id="mClose" aria-label="Fermer">&times;</button>
+    <h3 id="mTitre" style="padding-right:44px"></h3>
+    <p id="mSous" class="msous"></p>
+    <ul id="mJour" hidden></ul>
+    <div id="mSeance" class="mcols">
+      <form id="mForm">
+        <label>Votre nom<input id="mNom" required maxlength="60" autocomplete="name"></label>
+        <label>Votre partenaire <span>(facultatif)</span><input id="mPart" maxlength="60"></label>
+        <button class="send" type="submit" id="mBtn">Je m'inscris</button>
+        <p id="mMsg" role="status"></p>
+      </form>
+      <div class="mdroite">
+        <h4 id="mCompte">Inscrits</h4>
+        <ul id="mListe" class="mliste"></ul>
+      </div>
+    </div>
+    <p class="note" id="mNote" style="margin:14px 0 0">Les noms inscrits sont visibles par tous les visiteurs du site. Vous pourrez vous désinscrire depuis cet appareil.</p>
+  </div>
+</div>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <span>© <span id="an"></span> Club de Bridge de Viry-Châtillon</span>
+    <span><a href="#contact">Contact</a> · <a href="https://www.ffbridge.fr">Fédération Française de Bridge</a> · <a href="https://script.google.com/macros/s/AKfycbx6rq2SgVqNNbJj-3YkprowYbqRMm12RUpvwxqweM91hgDiq3DeeotApM3ZieSnyiYNYQ/exec" rel="nofollow">Administration</a></span>
+  </div>
+</footer>
+
+<div id="visio" class="visio" hidden role="dialog" aria-modal="true" aria-label="Photo en grand">
+  <div class="v-haut"><span id="vCompte"></span><button type="button" id="vDiapo">&#9654; Diaporama</button><button type="button" id="vFermer" aria-label="Fermer">&#10005;</button></div>
+  <button type="button" class="v-fl v-g" id="vPrec" aria-label="Photo précédente">&#10094;</button>
+  <figure><img id="vImg" alt=""><figcaption id="vLeg"></figcaption></figure>
+  <button type="button" class="v-fl v-d" id="vSuiv" aria-label="Photo suivante">&#10095;</button>
+</div>
+<script>
+{
+  /* =====================================================================
+     LIAISON AVEC LE CLASSEUR GOOGLE SHEETS (espace administrateur)
+     Le site lit chaque onglet du classeur. Si le classeur n'est pas
+     joignable, il affiche le contenu ci-dessous à la place.
+     ===================================================================== */
+  const CLASSEUR = "1tNczdvrG5UWEbkpcmxz7E_U5tyYYJXH5EJgmfhSBd2s";
+  /* Service d'inscription aux tournois (script Google public) */
+  const INSCRIPTIONS = "https://script.google.com/macros/s/AKfycbxh9p40PL2vA0z-GeYuGyp0C31lTZUn6tONQyDA6JWVJTyBBnUBxWHDE35SSG1ydCeM/exec";
+  let inscrits = [];
+
+  /* ----- Contenu de secours (identique au classeur au départ) ----- */
+  let accueil = {
+    titre: "Bienvenue au club de bridge de Viry-Châtillon",
+    texte: "Débutant curieux ou joueur confirmé, venez partager une partie dans une ambiance conviviale. Trois tournois par semaine, des cours pour apprendre ou progresser, et toujours une place à la table.",
+    bandeau: "",
+    pastilles: ["Affilié à la FFB", "Comité du Hurepoix", "Cours débutants et confirmés"]
+  };
+  let programme = [
+    {jour:1, heure:"14h – 18h", nom:"Tournoi", info:"Tournoi de l'après-midi", type:"Tournoi"},
+    {jour:2, heure:"10h – 12h", nom:"Cours de bridge confirmés", info:"Perfectionnement", type:"Cours"},
+    {jour:3, heure:"10h – 12h", nom:"Cours de bridge débutants", info:"Initiation", type:"Cours"},
+    {jour:4, heure:"14h – 18h", nom:"Tournoi", info:"Tournoi de l'après-midi", type:"Tournoi"},
+    {jour:5, heure:"14h – 18h", nom:"Tournoi", info:"Tournoi de l'après-midi", type:"Tournoi"}
+  ];
+  let agenda = [
+    {date:"2026-12-18", fin:"", heure:"14h00", nom:"Tournoi de Noël", type:"Événement"},
+    {date:"2026-12-25", fin:"", heure:"", nom:"Noël", type:"Fermeture"},
+    {date:"2027-01-01", fin:"", heure:"", nom:"Jour de l'an", type:"Fermeture"},
+    {date:"2027-01-15", fin:"", heure:"14h00", nom:"Galette des rois du club", type:"Événement"}
+  ];
+  let actus = [
+    {date:"2026-11-20", titre:"Tournoi de Noël", resume:"Le traditionnel tournoi de fin d'année approche, suivi du verre de l'amitié.", texte:"Inscriptions au club ou par e-mail. Toutes les paires sont les bienvenues, quel que soit leur niveau. Un petit buffet sera servi après la remise des prix.", photo:""},
+    {date:"2026-11-10", titre:"Reprise des cours d'initiation", resume:"Un nouveau groupe de débutants démarre le mercredi matin : il reste encore quelques places.", texte:"Les cours ont lieu le mercredi de 10 h à midi, en petit groupe. Aucune connaissance préalable n'est nécessaire : on commence par les bases du jeu de la carte, puis les premières enchères.", photo:""},
+    {date:"2026-11-01", titre:"Le club a son site internet", resume:"Retrouvez ici le calendrier des tournois, les résultats et toutes les informations pratiques.", texte:"Ce site sera enrichi au fil des semaines. N'hésitez pas à nous transmettre vos idées et vos photos des tournois.", photo:""}
+  ];
+  let encarts = [
+    {titre:"Apprendre le bridge", texte:"Cours pour les débutants le mercredi de 10 h à 12 h, et pour les confirmés le mardi à la même heure.", image:"", lien:"#ecole", bouton:"En savoir plus"},
+    {titre:"Trois tournois par semaine", texte:"Le lundi, le jeudi et le vendredi, de 14 h à 18 h. Venez avec votre partenaire ou trouvez-en un sur place.", image:"", lien:"#agenda", bouton:"Voir l'agenda"}
+  ];
+  /* Réserve de 52 donnes : une nouvelle chaque lundi, automatiquement. Une donne saisie dans l'administration pour la semaine passe en priorité. */
+  const RESERVE_DONNES = [{"theme":"Enchères","titre":"Ouvrir de 1SA","donneur":"Sud","vul":"Personne","n":"R5 / A1075 / AV107 / DV4","e":"V98 / D82 / R64 / R982","s":"AD4 / RV3 / D982 / A53","o":"107632 / 964 / 53 / 1076","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1SA. Vous avez 16 points d'honneur et une main régulière (4-3-3-3). L'ouverture de 1SA montre 15 à 17 points dans une main régulière : c'est la description la plus précise possible, votre partenaire saura tout de suite où il en est."},{"theme":"Enchères","titre":"Ouvrir d'une majeure","donneur":"Sud","vul":"Nord-Sud","n":"9862 / 62 / 652 / RD53","e":"V73 / R43 / V109 / AV107","s":"R4 / ADV85 / R73 / 962","o":"AD105 / 1097 / AD84 / 84","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1♥. Avec 13 points et 5 cartes à cœur, on ouvre de la majeure cinquième. Dans le système français (SEF), une ouverture de 1♥ ou 1♠ promet toujours au moins 5 cartes."},{"theme":"Jeu de la carte","titre":"Le coup à blanc","donneur":"Sud","vul":"Personne","n":"D75 / 864 / R10985 / A3","e":"V832 / 52 / A73 / R864","s":"AR4 / A73 / DV6 / DV52","o":"1096 / RDV109 / 42 / 1097","encheres":"Sud 1SA – Nord 3SA","entame":"Roi de cœur","question":"Vous êtes Sud et jouez 3SA. Ouest entame du Roi de cœur. Comment jouez-vous ?","solution":"Comptez vos levées : 3 piques, 1 cœur, 1 trèfle = 5. Il en faut 4 de plus : elles viendront des carreaux, une fois l'As chassé. Le danger, ce sont les cœurs. Si vous prenez tout de suite l'As de cœur, l'adversaire qui prendra l'As de carreau aura encore un cœur pour rejouer, et Ouest encaissera sa couleur. Laissez donc passer deux fois (c'est le « coup à blanc ») et ne prenez qu'au troisième tour. Quand Est prendra l'As de carreau, il n'aura plus de cœur : 9 levées."},{"theme":"Enchères","titre":"Ouvrir d'une mineure","donneur":"Sud","vul":"Est-Ouest","n":"1093 / DV1076 / 5 / A752","e":"D52 / 93 / AV94 / R983","s":"AV4 / R82 / RD73 / V64","o":"R876 / A54 / 10862 / D10","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1♦. Vous avez 14 points : trop peu pour 1SA (15-17) et pas de majeure cinquième. On ouvre alors de la mineure la plus longue : ici, les carreaux (4 cartes)."},{"theme":"Enchères","titre":"Mineures 3-3","donneur":"Sud","vul":"Tous","n":"V1096 / D109 / R54 / D82","e":"A2 / R765 / V107 / V743","s":"RD73 / A84 / D62 / R95","o":"854 / V32 / A983 / A106","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1♣. 14 points, régulier : pas 1SA. Pas de majeure cinquième (on n'ouvre pas 1♠ avec 4 cartes). Avec 3 cartes dans chaque mineure, on ouvre de 1♣."},{"theme":"Enchères","titre":"Le deux faible","donneur":"Sud","vul":"Personne","n":"965 / 105 / ADV64 / AR8","e":"RDV104 / 82 / R109 / 1092","s":"73 / RDV974 / 82 / V63","o":"A82 / A63 / 753 / D754","encheres":"Sud ?","entame":"","question":"Vous êtes donneur, personne n'est vulnérable. Que dites-vous ?","solution":"2♥. Pas assez pour ouvrir au niveau de 1 (8 points), mais une belle couleur de 6 cartes : c'est l'ouverture de « deux faible » (6 à 10 points, 6 cartes). Elle gêne les adversaires tout en décrivant votre main au partenaire."},{"theme":"Jeu de la carte","titre":"L'impasse simple","donneur":"Sud","vul":"Nord-Sud","n":"R1062 / A84 / 762 / AD5","e":"85 / DV92 / RDV / V1084","s":"ADV94 / R5 / A83 / 762","o":"73 / 10763 / 10954 / R93","encheres":"Sud 1♠ – Nord 2SA (fit à pique, force de manche) – Sud 4♠","entame":"Petit cœur","question":"Vous êtes Sud et jouez 4♠. Comptez vos perdantes : où trouverez-vous la dixième levée ?","solution":"Perdantes : 2 carreaux et 1 ou 2 trèfles. Pour ne perdre qu'un trèfle, il faut que la Dame de trèfle fasse une levée. Tirez d'abord les atouts, puis jouez petit trèfle de votre main vers l'As-Dame du mort, et fournissez la Dame si Ouest met petit. C'est l'impasse : elle réussit quand le Roi est en Ouest, devant la fourchette. Ici, c'est le cas : 10 levées."},{"theme":"Enchères","titre":"Le barrage","donneur":"Sud","vul":"Personne","n":"62 / ARV74 / R76 / D85","e":"A5 / 1083 / AV10953 / 109","s":"RDV9743 / 6 / 84 / V72","o":"108 / D952 / D2 / AR643","encheres":"Sud ?","entame":"","question":"Vous êtes donneur, non vulnérable. Que dites-vous ?","solution":"3♠. Avec 7 cartes et peu de points, on « barre » au niveau de 3. Les adversaires, qui ont sans doute la majorité des points, devront commencer leurs enchères très haut."},{"theme":"Enchères","titre":"Une main de chelem","donneur":"Sud","vul":"Nord-Sud","n":"V643 / V97652 / R / D7","e":"10982 / 10 / 10654 / V543","s":"ARD5 / AR / ADV7 / R82","o":"7 / D843 / 9832 / A1096","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"2♣. Avec 26 points, on ouvre de 2♣, l'ouverture forte et conventionnelle : elle annonce une main de manche (ou plus) quelle que soit la réponse du partenaire. Vous direz ensuite 2SA ou 3SA pour montrer votre main régulière."},{"theme":"Enchères","titre":"Ouvrir de 2SA","donneur":"Sud","vul":"Est-Ouest","n":"98764 / 1052 / V9 / 1085","e":"103 / V6 / R10865 / ADV7","s":"AR5 / RD4 / AD73 / R92","o":"DV2 / A9873 / 42 / 643","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"2SA. 21 points et une main régulière : l'ouverture de 2SA montre 20-21 points. Votre partenaire dira 3SA dès 4-5 points."},{"theme":"Jeu de la carte","titre":"Jouer vers l'honneur","donneur":"Sud","vul":"Est-Ouest","n":"754 / 1084 / RD2 / R863","e":"1098 / 32 / V1095 / DV109","s":"A62 / ARDV5 / A43 / 72","o":"RDV3 / 976 / 876 / A54","encheres":"Sud 1♥ – Nord 2♥ – Sud 4♥","entame":"Roi de pique","question":"Vous êtes Sud et jouez 4♥. Ouest entame du Roi de pique. Comment gagner votre contrat ?","solution":"Vous avez 2 perdantes à pique et 2 à trèfle : une de trop. Il faut que le Roi de trèfle du mort fasse une levée. Tirez les atouts, puis jouez petit trèfle de votre main VERS le Roi. Si Ouest a l'As, soit il le prend et le Roi devient maître, soit il laisse passer et le Roi gagne tout de suite. Ne jouez jamais le Roi en premier depuis le mort : l'As le prendrait à coup sûr."},{"theme":"Enchères","titre":"La règle des 20","donneur":"Sud","vul":"Personne","n":"A7 / RD / A86432 / V102","e":"V65 / 1054 / DV7 / R965","s":"RD1084 / AV862 / 5 / 73","o":"932 / 973 / R109 / AD84","encheres":"Sud ?","entame":"","question":"Vous êtes donneur avec seulement 10 points. Ouvrez-vous ?","solution":"Oui : 1♠. Règle des 20 : additionnez vos points d'honneur et la longueur de vos deux couleurs les plus longues : 10 + 5 + 5 = 20. À 20, on peut ouvrir. Avec deux couleurs de 5 cartes, on ouvre de la plus chère, ici pique."},{"theme":"Enchères","titre":"Bicolore 5-5","donneur":"Sud","vul":"Tous","n":"1053 / RV82 / AR107 / 54","e":"V62 / A9743 / V954 / 7","s":"AD974 / 5 / 82 / RDV63","o":"R8 / D106 / D63 / A10982","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1♠. Avec deux couleurs de 5 cartes, on ouvre de la plus chère. Vous pourrez ensuite nommer vos trèfles, et votre partenaire choisira la couleur sans que vous ayez à monter trop haut."},{"theme":"Enchères","titre":"5 cartes en mineure et 1SA","donneur":"Sud","vul":"Nord-Sud","n":"D875 / R9643 / 6 / RV5","e":"A10 / D102 / AV1042 / 963","s":"R4 / AV5 / RD973 / D82","o":"V9632 / 87 / 85 / A1074","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1SA. 15 points, une main régulière même avec 5 carreaux (5-3-3-2). L'ouverture de 1SA décrit mieux cette main que 1♦ : votre partenaire connaît aussitôt votre force."},{"theme":"Enchères","titre":"Pique cinquième","donneur":"Sud","vul":"Est-Ouest","n":"D9643 / ARV52 / V4 / 6","e":"2 / 10986 / AD9 / D8752","s":"ARV85 / D4 / R762 / 93","o":"107 / 73 / 10853 / ARV104","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1♠. 13 points et 5 piques : la majeure cinquième passe avant tout. Vous montrerez vos carreaux au tour suivant si nécessaire."},{"theme":"Jeu de la carte","titre":"Coupez au mort","donneur":"Sud","vul":"Personne","n":"V632 / 4 / A762 / V954","e":"109 / RDV3 / DV109 / 1073","s":"ARD54 / A752 / R3 / 82","o":"87 / 10986 / 854 / ARD6","encheres":"Sud 1♠ – Nord 2♠ – Sud 4♠","entame":"Roi de trèfle","question":"Vous êtes Sud et jouez 4♠. Les adversaires encaissent deux trèfles puis rejouent atout. Comment faire 10 levées ?","solution":"Comptez vos levées : 5 atouts dans votre main, l'As de cœur, l'As et le Roi de carreau = 8. Les deux levées qui manquent viendront de deux cœurs coupés au mort. Prenez l'atout, jouez As de cœur puis cœur coupé au mort, revenez en main par le Roi de carreau, et coupez un deuxième cœur (avec le Valet, pour ne pas être surcoupé). Ensuite seulement, tirez les atouts. Si vous les tirez d'abord, il n'en restera plus au mort pour couper."},{"theme":"Enchères","titre":"Bicolore rouge","donneur":"Sud","vul":"Personne","n":"RV10863 / D102 / — / AD73","e":"AD2 / 983 / V1095 / R42","s":"4 / ARV75 / RD832 / 95","o":"975 / 64 / A764 / V1086","encheres":"Sud ?","entame":"","question":"Vous êtes donneur. Que dites-vous ?","solution":"1♥. Avec deux couleurs de 5 cartes, on ouvre de la plus chère : cœur avant carreau. Au tour suivant, vous direz 2♦ et votre partenaire pourra choisir."},{"theme":"Enchères","titre":"Le deux faible à pique","donneur":"Sud","vul":"Personne","n":"D5 / 963 / R103 / ARD82","e":"82 / RV52 / A84 / 10654","s":"AV10973 / 84 / D62 / 73","o":"R64 / AD107 / V975 / V9","encheres":"Sud ?","entame":"","question":"Vous êtes donneur, non vulnérable. Que dites-vous ?","solution":"2♠. 7 points et 6 belles cartes à pique : c'est un deux faible typique (6 à 10 points)."},{"theme":"Enchères","titre":"Savoir passer","donneur":"Sud","vul":"Tous","n":"A2 / V62 / A1063 / V854","e":"R1094 / A / D975 / D1062","s":"DV5 / D73 / V842 / R93","o":"8763 / R109854 / R / A7","encheres":"Sud ?","entame":"","question":"Vous êtes donneur, vulnérable. Ouvrez-vous ?","solution":"Non, passe. 9 points, une main plate (3-3-4-3) avec des Dames et des Valets : règle des 20 : 9 + 4 + 3 = 16. Il faut savoir passer : votre partenaire ne comptera pas sur vous pour une ouverture."},{"theme":"Jeu de la carte","titre":"Huit jamais, neuf toujours","donneur":"Sud","vul":"Tous","n":"R84 / 8642 / D73 / 986","e":"DV93 / 109 / AV95 / 1075","s":"A7 / ARV53 / R82 / A43","o":"10652 / D7 / 1064 / RDV2","encheres":"Sud 1♥ – Nord 2♥ – Sud 4♥","entame":"Roi de trèfle","question":"Vous êtes Sud et jouez 4♥. Vous avez déjà 3 perdantes (2 trèfles et l'As de carreau). Comment jouez-vous l'atout ?","solution":"Vous ne pouvez pas perdre la Dame d'atout. Avec 9 cartes, il manque 4 atouts dont la Dame : jouez As et Roi en tête, la Dame tombe plus souvent qu'elle ne se prend en impasse. C'est la règle : « avec 8 cartes, l'impasse ; avec 9, en tête ». Ici, Ouest a Dame-7 : elle tombe au deuxième tour. Une impasse au Valet aurait coûté le contrat."},{"theme":"Enchères","titre":"Le Stayman","donneur":"Nord","vul":"Personne","n":"AD5 / R94 / RV72 / A83","e":"9832 / A6 / 854 / R1075","s":"RV74 / D852 / A93 / 62","o":"106 / V1073 / D106 / DV94","encheres":"Nord 1SA – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1SA. Que dites-vous ?","solution":"2♣, le Stayman. Vous avez 10 points et 4 cartes dans les deux majeures : vous demandez au partenaire s'il a lui aussi une majeure quatrième. Avec un fit 4-4, on joue souvent mieux à la couleur qu'à Sans-Atout."},{"theme":"Enchères","titre":"Après le Stayman","donneur":"Nord","vul":"Nord-Sud","n":"RD3 / A94 / D872 / AV5","e":"85 / 10873 / RV93 / 1032","s":"A974 / RV62 / 105 / D84","o":"V1062 / D5 / A64 / R976","encheres":"Nord 1SA – Est passe – Sud 2♣ – Ouest passe – Nord 2♦ – Est passe – Sud ?","entame":"","question":"Votre partenaire répond 2♦ à votre Stayman. Que dites-vous ?","solution":"3SA. 2♦ veut dire : « je n'ai pas de majeure quatrième ». Il n'y a donc pas de fit en majeure. Avec vos 10 points face à 15-17, la manche est là : 3SA."},{"theme":"Enchères","titre":"Le Texas","donneur":"Nord","vul":"Est-Ouest","n":"AR4 / D73 / RV62 / A95","e":"2 / R10942 / A103 / D864","s":"V97653 / 85 / D84 / 103","o":"D108 / AV6 / 975 / RV72","encheres":"Nord 1SA – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1SA. Avec ce jeu faible, que dites-vous ?","solution":"2♥, Texas pour les piques. Le Texas annonce la couleur juste au-dessus (2♥ = des piques). Votre partenaire dira 2♠ et vous passerez. Avantage : c'est l'ouvreur, avec la main forte, qui joue le contrat, et l'entame vient vers ses honneurs."},{"theme":"Jeu de la carte","titre":"Défaussez vite !","donneur":"Sud","vul":"Nord-Sud","n":"9864 / R73 / ARD3 / 42","e":"A73 / 854 / V1098 / 1095","s":"RDV105 / A62 / 75 / A83","o":"2 / DV109 / 642 / RDV76","encheres":"Sud 1♠ – Nord 3♠ – Sud 4♠","entame":"Roi de trèfle","question":"Vous êtes Sud et jouez 4♠. Vous prenez l'entame de l'As de trèfle. Quelle est votre première carte ?","solution":"Comptez vos perdantes : l'As d'atout, un cœur et deux trèfles. C'est une de trop. Si vous jouez atout tout de suite, l'adversaire prend l'As et encaisse ses deux trèfles. Jouez d'abord trois tours de carreau (As, Roi, Dame) et défaussez un trèfle sur la Dame. Ensuite seulement, jouez atout : vous ne perdez plus que l'As de pique, un cœur et un trèfle."},{"theme":"Enchères","titre":"Le Texas cœur","donneur":"Nord","vul":"Personne","n":"AD5 / R94 / RV72 / A83","e":"RV73 / 7 / 1084 / R10652","s":"84 / D108653 / D65 / V4","o":"10962 / AV2 / A93 / D97","encheres":"Nord 1SA – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1SA. Que dites-vous ?","solution":"2♦, Texas pour les cœurs. Votre partenaire dira 2♥ et vous passerez : avec 6 cœurs et 5 points, 2♥ sera bien meilleur que 1SA."},{"theme":"Enchères","titre":"Inviter à la manche","donneur":"Nord","vul":"Tous","n":"AD5 / R93 / RV64 / D72","e":"V6 / 10642 / A105 / R963","s":"R72 / DV5 / D93 / 10854","o":"109843 / A87 / 872 / AV","encheres":"Nord 1SA – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1SA. Que dites-vous ?","solution":"2SA. Avec 8 points et une main régulière sans majeure quatrième, vous invitez à la manche : votre partenaire dira 3SA avec 16-17 points et passera avec 15."},{"theme":"Enchères","titre":"Répondre 1SA","donneur":"Nord","vul":"Personne","n":"A5 / RV4 / AD873 / V64","e":"943 / 763 / RV652 / A10","s":"D76 / A82 / 104 / D9853","o":"RV1082 / D1095 / 9 / R72","encheres":"Nord 1♦ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♦. Que dites-vous ?","solution":"1SA. Vous avez 8 points, pas de majeure quatrième et pas assez (il faut 11 points) pour nommer vos trèfles au niveau de 2. 1SA montre 6 à 10 points sans majeure quatrième."},{"theme":"Enchères","titre":"Le soutien simple","donneur":"Nord","vul":"Nord-Sud","n":"AD963 / R5 / RV4 / D82","e":"V1052 / D10763 / 95 / A5","s":"R874 / 92 / D863 / V74","o":"— / AV84 / A1072 / R10963","encheres":"Nord 1♠ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♠. Que dites-vous ?","solution":"2♠. Le fit est trouvé (4 + 5 cartes) : soutenez tout de suite. 2♠ montre 6 à 10 points avec au moins 3 cartes à pique."},{"theme":"Jeu de la carte","titre":"Débloquez !","donneur":"Sud","vul":"Personne","n":"742 / 853 / RDV97 / 43","e":"DV83 / 74 / 10843 / A96","s":"AR5 / AR6 / A2 / DV1052","o":"1096 / DV1092 / 65 / R87","encheres":"Sud 2SA – Nord 3SA","entame":"Dame de cœur","question":"Vous êtes Sud et jouez 3SA. Le mort n'a aucune entrée en dehors des carreaux. Comment jouez-vous ?","solution":"Vous avez 2 piques, 2 cœurs, et les carreaux peuvent rapporter 5 levées : 9. Mais attention au blocage ! Jouez d'abord l'As de carreau de votre main (c'est la main courte qui doit jouer son gros honneur en premier), puis le 2 vers le Roi-Dame-Valet du mort. Si vous jouez d'abord petit vers le Roi, l'As restera seul dans votre main et coupera la couleur : les carreaux du mort ne seront plus jamais atteignables."},{"theme":"Enchères","titre":"Le soutien limite","donneur":"Nord","vul":"Est-Ouest","n":"AV1053 / D8 / RD5 / R94","e":"R7 / V10943 / 62 / 10653","s":"D964 / R5 / A873 / V82","o":"82 / A762 / V1094 / AD7","encheres":"Nord 1♠ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♠. Que dites-vous ?","solution":"3♠. 10 points d'honneur, plus 1 pour le doubleton avec le fit : 11 points. Le saut à 3♠ est « limite » : 4 atouts et 11-12 points. L'ouvreur ira à la manche avec un peu plus que le minimum."},{"theme":"Enchères","titre":"Le soutien barrage","donneur":"Nord","vul":"Personne","n":"ARV73 / D82 / A6 / R95","e":"105 / AR93 / 1085 / 10874","s":"D8642 / 5 / R9743 / 62","o":"9 / V10764 / DV2 / ADV3","encheres":"Nord 1♠ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♠. Que dites-vous ?","solution":"4♠. Seulement 5 points, mais 5 atouts et un singleton : le saut direct à la manche est un barrage. Il empêche les adversaires, qui ont sûrement un fit à cœur, de se trouver."},{"theme":"Enchères","titre":"Le soutien au palier de 2","donneur":"Nord","vul":"Tous","n":"AR5 / DV874 / R3 / D62","e":"1093 / A10 / 972 / R10873","s":"D72 / R932 / 8654 / V5","o":"V864 / 65 / ADV10 / A94","encheres":"Nord 1♥ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♥. Que dites-vous ?","solution":"2♥. 6 points et 4 cœurs : on soutient au plus vite. Le fit en majeure est la priorité absolue."},{"theme":"Entame","titre":"Entame contre 3SA","donneur":"Est","vul":"Personne","n":"DV542 / 532 / 1064 / R7","e":"1083 / AR97 / AR7 / V104","s":"R7 / DV1084 / 953 / 862","o":"A96 / 6 / DV82 / AD953","encheres":"Est 1SA – Ouest 3SA","entame":"","question":"Vous êtes Sud, c'est à vous d'entamer contre 3SA. Quelle carte choisissez-vous ?","solution":"La Dame de cœur. Contre un contrat à Sans-Atout, on entame dans sa couleur la plus longue pour l'affranchir. Avec une séquence de trois honneurs (Dame-Valet-10), on entame la carte de tête : elle ne coûte rien et donne une information précieuse au partenaire."},{"theme":"Enchères","titre":"Le deux sur un","donneur":"Nord","vul":"Personne","n":"RD864 / R72 / A3 / V95","e":"A1072 / V10963 / 102 / A6","s":"53 / AD5 / RV974 / D82","o":"V9 / 84 / D865 / R10743","encheres":"Nord 1♠ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♠. Que dites-vous ?","solution":"2♦. Avec 12 points, vous nommez votre couleur au niveau de 2 (il faut au moins 11 points). Vous montrerez plus tard votre arrêt et votre force."},{"theme":"Enchères","titre":"La majeure d'abord","donneur":"Nord","vul":"Nord-Sud","n":"RD6 / A85 / R5 / D10874","e":"V75 / D1092 / AV4 / V32","s":"84 / RV73 / D862 / A95","o":"A10932 / 64 / 10973 / R6","encheres":"Nord 1♣ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♣. Que dites-vous ?","solution":"1♥. Avec moins de 11 points, on nomme d'abord sa majeure quatrième plutôt qu'une mineure : la recherche du fit en majeure passe avant tout."},{"theme":"Enchères","titre":"Directement la manche","donneur":"Nord","vul":"Est-Ouest","n":"A93 / D85 / ARV64 / 73","e":"D1072 / A64 / 1052 / 985","s":"RV4 / R72 / D93 / RD62","o":"865 / V1093 / 87 / AV104","encheres":"Nord 1♦ – Est passe – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♦. Que dites-vous ?","solution":"3SA. 14 points, une main régulière sans majeure quatrième, des arrêts partout : 3SA montre 13 à 15 points réguliers."},{"theme":"Entame","titre":"La 4e meilleure","donneur":"Est","vul":"Est-Ouest","n":"D76 / R107 / 862 / V1032","e":"A103 / A93 / R109 / RD76","s":"R94 / D8642 / V73 / 85","o":"V852 / V5 / AD54 / A94","encheres":"Est 1SA – Ouest 3SA","entame":"","question":"Vous êtes Sud, à l'entame contre 3SA. Quelle carte entamez-vous ?","solution":"Le 4 de cœur. Sans séquence, on entame la « quatrième meilleure » de sa couleur longue : la quatrième carte en partant du haut (Dame, 8, 6, 4). Votre partenaire pourra compter : avec la règle de 11 (11 moins la valeur de l'entame = 7), il sait combien de cartes plus fortes que le 4 sont chez les trois autres joueurs."},{"theme":"Enchères","titre":"La redemande de l'ouvreur","donneur":"Sud","vul":"Personne","n":"D8763 / D4 / 84 / AR93","e":"V42 / 72 / A7 / DV10854","s":"5 / ARV86 / RD953 / 72","o":"AR109 / 10953 / V1062 / 6","encheres":"Sud 1♥ – Ouest passe – Nord 1♠ – Est passe – Sud ?","entame":"","question":"Vous avez ouvert de 1♥, votre partenaire répond 1♠. Que dites-vous ?","solution":"2♦. Vous montrez votre deuxième couleur : votre partenaire sait maintenant que vous avez au moins 5 cœurs et 4 carreaux. Avec 13 points, inutile de sauter."},{"theme":"Enchères","titre":"Redemande à Sans-Atout","donneur":"Sud","vul":"Tous","n":"RV84 / D72 / 63 / RD85","e":"107652 / A964 / V52 / 6","s":"D3 / RV5 / AD84 / V972","o":"A9 / 1083 / R1097 / A1043","encheres":"Sud 1♦ – Ouest passe – Nord 1♠ – Est passe – Sud ?","entame":"","question":"Vous avez ouvert de 1♦, votre partenaire répond 1♠. Que dites-vous ?","solution":"1SA. Main régulière de 12 à 14 points (vous en avez 13), sans fit à pique : la redemande à 1SA décrit parfaitement votre jeu."},{"theme":"Enchères","titre":"Le Blackwood","donneur":"Nord","vul":"Nord-Sud","n":"AV953 / R84 / 84 / RD3","e":"10 / DV9763 / A62 / 1065","s":"RD84 / A / RDV75 / A92","o":"762 / 1052 / 1093 / V874","encheres":"Nord 1♠ – Est passe – Sud 2♦ – Ouest passe – Nord 2♠ – Est passe – Sud 4SA – Ouest passe – Nord 5♦ – Est passe – Sud ?","entame":"","question":"Vous avez demandé les clés par 4SA (Blackwood 5 clés, atout pique). Votre partenaire répond 5♦. Que dites-vous ?","solution":"6♠. Au Blackwood 5 clés, les clés sont les 4 As et le Roi d'atout. 5♦ montre 1 ou 4 clés : ici forcément 1. Vous en avez 3 (As de cœur, As de trèfle, Roi de pique) : il en manque une seule. Le petit chelem est sur table, le grand serait de trop."},{"theme":"Enchères","titre":"L'intervention à 1","donneur":"Est","vul":"Personne","n":"653 / RV9 / 1063 / AD95","e":"R / AD52 / RV84 / 10843","s":"ADV84 / 73 / 952 / R62","o":"10972 / 10864 / AD7 / V7","encheres":"Est 1♦ – Sud ?","entame":"","question":"Est ouvre de 1♦. Que dites-vous ?","solution":"1♠. Une belle couleur de 5 cartes et 10 points : l'intervention à 1 (de 8 à 16 points environ) indique aussi une entame à votre partenaire."},{"theme":"Entame","titre":"Entame contre une manche à la couleur","donneur":"Est","vul":"Nord-Sud","n":"92 / RD1042 / 108 / R973","e":"RDV64 / V53 / 92 / AV10","s":"73 / A96 / RDV4 / 8642","o":"A1085 / 87 / A7653 / D5","encheres":"Est 1♠ – Ouest 3♠ – Est 4♠","entame":"","question":"Vous êtes Sud, à l'entame contre 4♠. Quelle carte entamez-vous ?","solution":"Le Roi de carreau. La séquence Roi-Dame-Valet est l'entame idéale : elle ne donne rien et prépare deux levées dès que l'As sera parti. Évitez d'entamer cœur : contre un contrat à la couleur, on n'entame jamais sous un As (le déclarant ferait son Roi sans combat)."},{"theme":"Enchères","titre":"Le contre d'appel","donneur":"Est","vul":"Est-Ouest","n":"6532 / V1096 / — / A8754","e":"A10 / AD432 / 9864 / D9","s":"RV84 / 5 / AD73 / RV62","o":"D97 / R87 / RV1052 / 103","encheres":"Est 1♥ – Sud ?","entame":"","question":"Est ouvre de 1♥. Que dites-vous ?","solution":"Contre. 14 points, une courte à cœur et des cartes dans les trois autres couleurs : c'est le contre d'appel. Il demande au partenaire de nommer sa meilleure couleur."},{"theme":"Enchères","titre":"L'intervention à 1SA","donneur":"Est","vul":"Nord-Sud","n":"R8762 / 9 / R7 / 87643","e":"5 / D1054 / AV42 / AD102","s":"AD4 / RV7 / D863 / RV5","o":"V1093 / A8632 / 1095 / 9","encheres":"Est 1♣ – Sud ?","entame":"","question":"Est ouvre de 1♣. Que dites-vous ?","solution":"1SA. 16 points, une main régulière et un arrêt à trèfle (Roi-Valet) : l'intervention à 1SA montre 15 à 18 points avec l'arrêt dans la couleur adverse."},{"theme":"Enchères","titre":"Le Michaels","donneur":"Est","vul":"Personne","n":"62 / DV73 / V974 / 832","e":"A104 / A108542 / AR62 / —","s":"RDV75 / 6 / 83 / AD974","o":"983 / R9 / D105 / RV1065","encheres":"Est 1♥ – Sud ?","entame":"","question":"Est ouvre de 1♥. Que dites-vous ?","solution":"2♥, le cue-bid Michaels : il montre un bicolore 5-5 avec les piques et une mineure. Votre partenaire choisira : 2♠, ou 2SA pour demander votre mineure."},{"theme":"Entame","titre":"L'entame du singleton","donneur":"Est","vul":"Personne","n":"V2 / RV853 / RDV6 / 106","e":"ARD86 / A974 / 109 / D2","s":"954 / 6 / A8532 / V874","o":"1073 / D102 / 74 / AR953","encheres":"Est 1♠ – Ouest 2♠ – Est 4♠","entame":"","question":"Vous êtes Sud, à l'entame contre 4♠. Que choisissez-vous ?","solution":"Le 6 de cœur, votre singleton. Votre partenaire a peut-être l'As de cœur, ou une autre reprise de main : il vous rejouera cœur et vous couperez. Et votre As de carreau vous servira de reprise pour vous faire rejouer cœur une seconde fois. Une coupe, c'est souvent la levée de chute !"},{"theme":"Enchères","titre":"L'intervention au palier de 2","donneur":"Est","vul":"Est-Ouest","n":"R982 / 109 / R1065 / DV4","e":"ADV105 / D6 / 72 / A753","s":"73 / R5 / ADV984 / R62","o":"64 / AV87432 / 3 / 1098","encheres":"Est 1♠ – Sud ?","entame":"","question":"Est ouvre de 1♠. Que dites-vous ?","solution":"2♦. Au palier de 2, il faut une bonne couleur et une ouverture : 13 points et 6 carreaux solides, c'est parfait."},{"theme":"Enchères","titre":"Le contre Spoutnik","donneur":"Nord","vul":"Nord-Sud","n":"AD5 / D6 / RD874 / R94","e":"109842 / A5 / V105 / AV10","s":"73 / RV84 / A962 / D83","o":"RV6 / 109732 / 3 / 7652","encheres":"Nord 1♦ – Est 1♠ – Sud ?","entame":"","question":"Votre partenaire ouvre de 1♦, Est intervient à 1♠. Que dites-vous ?","solution":"Contre (Spoutnik). Ce contre n'est pas punitif : il montre 4 cartes à cœur et au moins 8 points. C'est la façon de nommer les cœurs quand l'intervention vous a pris la place de 1♥."},{"theme":"Enchères","titre":"Répondre au contre d'appel","donneur":"Est","vul":"Personne","n":"AD73 / 4 / RV85 / AD92","e":"V2 / ARV1063 / A9 / R63","s":"R964 / 852 / D73 / V84","o":"1085 / D97 / 10642 / 1075","encheres":"Est 1♥ – Sud passe – Ouest passe – Nord contre – Est passe – Sud ?","entame":"","question":"Votre partenaire contre l'ouverture de 1♥. Que dites-vous ?","solution":"1♠. Le contre d'appel vous oblige à parler, même avec peu de points. Nommez votre meilleure couleur au plus bas niveau : 1♠ (0 à 8 points)."},{"theme":"Défense","titre":"Troisième joue fort… mais pas trop","donneur":"Ouest","vul":"Personne","n":"843 / R10753 / R94 / V5","e":"DV6 / 842 / AD3 / R942","s":"10975 / DV6 / 1086 / D73","o":"AR2 / A9 / V752 / A1086","encheres":"Ouest 1SA – Est 3SA","entame":"5 de cœur (Nord)","question":"Vous êtes Sud. Votre partenaire Nord entame du 5 de cœur, le mort fournit le 2. Quelle carte jouez-vous ?","solution":"Le Valet. En troisième position, on joue fort pour empêcher le déclarant de faire une levée bon marché. Mais avec des honneurs qui se suivent (Dame-Valet), on fournit le plus petit des deux. Si le déclarant prend de l'As, votre partenaire saura que vous avez la Dame : il pourra rejouer cœur sans crainte dès qu'il reprendra la main."},{"theme":"Enchères","titre":"Soutenir l'intervention","donneur":"Est","vul":"Nord-Sud","n":"AD963 / R72 / V4 / RV5","e":"1082 / AV109 / ARD5 / D4","s":"RV75 / 84 / 973 / A862","o":"4 / D653 / 10862 / 10973","encheres":"Est 1♦ – Sud passe – Ouest passe – Nord 1♠ – Est passe – Sud ?","entame":"","question":"Votre partenaire intervient à 1♠. Que dites-vous ?","solution":"2♠. Avec 4 atouts et 8 points, soutenez tout de suite. Avec plus de jeu (11 points ou plus), vous auriez dit 2♦, le cue-bid, pour montrer un soutien fort."},{"theme":"Enchères","titre":"Le réveil","donneur":"Ouest","vul":"Personne","n":"RV9762 / R62 / 6 / RV7","e":"A103 / V10 / 743 / 108532","s":"D84 / 73 / RV952 / A64","o":"5 / AD9854 / AD108 / D9","encheres":"Ouest 1♥ – Nord passe – Est passe – Sud ?","entame":"","question":"Ouest ouvre de 1♥, suivi de deux passes. Que dites-vous ?","solution":"2♦. En position de réveil, Est n'a pas pu répondre : votre partenaire a donc sûrement des points. On peut réveiller avec un peu moins qu'en intervention directe : 5 carreaux et 10 points, c'est suffisant."}];
+  let decalDonne = 0;
+  let donnes = [{date:"2026-11-25", titre:"Comptez vos levées !", donneur:"Sud", vul:"Personne",
+    n:"DV109 / 65 / R743 / A62", e:"R762 / 1098 / D106 / 987", s:"A83 / AR4 / A82 / RD54", o:"54 / DV732 / V95 / V103",
+    encheres:"Sud 2SA – Nord 3SA", entame:"Valet de trèfle",
+    question:"Vous êtes Sud et jouez 3SA. Ouest entame du Valet de trèfle. Combien avez-vous de levées sûres, et quelle couleur allez-vous travailler ?",
+    solution:"Comptez d'abord : l'As de pique, As-Roi de cœur, As-Roi de carreau et As-Roi-Dame de trèfle font 8 levées sûres. La 9e viendra des piques : avec Dame-Valet-10-9 au mort face à l'As, vous ferez au moins 3 levées de pique même si le Roi est mal placé. Présentez la Dame de pique du mort pour faire l'impasse : ici le Roi est en Est, l'impasse réussit et les piques rapportent 4 levées. Avec les trèfles partagés 3-3, vous terminez à 12 levées."}];
+  let resTournois = [], competitions = [], performances = [];
+  let photos = [], albumsListe = [], albumsCaches = [];
+  let bureau = [{fonction:"Président", nom:"Hervé"}, {fonction:"Trésorier ou trésorière", nom:""}, {fonction:"Secrétaire", nom:""}];
+  let tarifs = [{nom:"Licence FFB", prix:""}, {nom:"Cotisation au club", prix:""}, {nom:"Droit de table (par tournoi)", prix:""}, {nom:"Cours (à l'année)", prix:""}];
+  let contact = {"Adresse":"9 avenue du Bellay", "Code postal et ville":"91170 Viry-Châtillon", "Président":"Hervé", "Téléphone":"", "E-mail":""};
+
+  /* ----- Outils ----- */
+  const jours = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  const mois = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  const moisLong = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const symboles = ["♠︎","♥︎","♦︎","♣︎"];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const $ = id => document.getElementById(id);
+  const ordre = d => (d + 6) % 7;
+  const iso = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+  /* accepte 18/12/2026, 18/12/26 ou 2026-12-18 */
+  const lireDate = v => {
+    v = String(v || "").trim(); let m;
+    if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+    if ((m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) { const a = m[3].length === 2 ? "20" + m[3] : m[3]; return `${a}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
+    return "";
+  };
+  const fmt = s => { if (!s) return ""; const [a,m,j] = s.split("-").map(Number); return `${j} ${mois[m-1]} ${a}`; };
+  /* lien Google Drive -> image affichable */
+  const image = u => {
+    u = String(u || "").trim(); if (!/^https:\/\//.test(u)) return "";
+    const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+    return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1200` : u;
+  };
+  const lienSur = u => /^https?:\/\//.test(String(u || "").trim()) ? String(u).trim() : "";
+  const vide = (n, t) => `<tr><td colspan="${n}" class="vide">${t}</td></tr>`;
+  const parDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "");
+
+  /* ----- Affichage de tout le site ----- */
+  const avenirDe = n => {
+    const res = [], d = new Date(); d.setHours(0,0,0,0);
+    for (let i = 0; i < 60 && res.length < n; i++) {
+      const jour = new Date(d); jour.setDate(d.getDate() + i);
+      duJour(jour).forEach(e => res.push({...e, jour}));
+    }
+    return res.slice(0, n);
+  };
+  const ferme = k => agenda.some(e => e.type === "Fermeture" && e.date && k >= e.date && k <= (e.fin || e.date));
+  const duJour = x => {
+    const k = iso(x);
+    const liste = ferme(k) ? [] : programme.filter(p => p.jour === x.getDay())
+      .map(p => ({heure:p.heure, nom:p.nom, info:p.info, type:p.type === "Cours" ? "k-c" : "k-t"}));
+    agenda.filter(e => e.type !== "Fermeture" && e.date && k >= e.date && k <= (e.fin || e.date))
+      .forEach(e => liste.push({heure:e.heure, nom:e.nom, info:"Événement du club", type:"k-e"}));
+    return liste;
+  };
+
+  const rendre = () => {
+    /* Accueil et bandeau */
+    $("hTitre").textContent = accueil.titre;
+    $("hTexte").textContent = accueil.texte;
+    $("hChips").innerHTML = accueil.pastilles.map(p => `<span>${esc(p)}</span>`).join("");
+    $("bandeau").textContent = accueil.bandeau; $("bandeau").hidden = !accueil.bandeau;
+
+    /* Encarts « À la une » */
+    $("aLaUne").hidden = !encarts.length;
+    $("encarts").innerHTML = encarts.map(e => {
+      const img = image(e.image);
+      const l = String(e.lien || "").trim();
+      const ok = /^https?:\/\//.test(l) || /^#[\w-]+$/.test(l);
+      return `<article class="enc">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="in"><h3>${esc(e.titre)}</h3>${e.texte ? `<p>${esc(e.texte)}</p>` : ""}${ok ? `<a class="btn vert" href="${esc(l)}">${esc(e.bouton || "En savoir plus")}</a>` : ""}</div></article>`;
+    }).join("");
+
+    /* Donne de la semaine */
+    const lundiDe = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+    const donneDeLaSemaine = decal => {
+      const lundi = lundiDe(new Date()); lundi.setDate(lundi.getDate() + 7 * decal);
+      const dim = new Date(lundi); dim.setDate(dim.getDate() + 6);
+      const a = iso(lundi), b = iso(dim);
+      const perso = [...donnes].filter(x => x.date && x.date >= a && x.date <= b).sort(parDateDesc)[0];
+      if (perso) return {dn: perso, lundi};
+      const n = Math.round((lundi - new Date(2026, 10, 23)) / 6048e5), L = RESERVE_DONNES.length;
+      return {dn: RESERVE_DONNES[((n % L) + L) % L], lundi};
+    };
+    const afficherDonne = () => {
+    const {dn, lundi} = donneDeLaSemaine(decalDonne);
+    $("donneBloc").hidden = !dn;
+    if (dn) {
+      const couleurs = [["\u2660\uFE0E",""],["\u2665\uFE0E","r"],["\u2666\uFE0E","r"],["\u2663\uFE0E",""]];
+      const main = (qui, txt, cls) => { const p = String(txt || "").split("/").map(x => x.trim());
+        return `<div class="main ${cls}"><span class="qui">${qui}</span>${couleurs.map((c, i) => `<span class="co"><span class="${c[1]}">${c[0]}</span> ${esc(p[i] || "—").replace(/(\S)(?=\S)/g, (m, a, off, str) => (a === "1" && str[off+1] === "0") ? a : a + " ")}</span>`).join("")}</div>`; };
+      const quand = lundi.toLocaleDateString("fr-FR", {day: "numeric", month: "long"});
+      $("donne").innerHTML = `<div class="donne-nav"><button type="button" id="dPrec" ${decalDonne <= -8 ? "disabled" : ""}>&#9664; Semaine précédente</button>
+        <span>Semaine du lundi ${quand}${dn.theme ? ` · <b>${esc(dn.theme)}</b>` : ""}</span>
+        <button type="button" id="dSuiv" ${decalDonne >= 0 ? "hidden" : ""}>Semaine suivante &#9654;</button></div>
+        <div class="donne"><div class="table-donne">${main("Nord", dn.n, "pos-n")}${main("Ouest", dn.o, "pos-o")}<div class="centre">Donneur<br>${esc(dn.donneur || "—")}<br>Vuln.<br>${esc(dn.vul || "—")}</div>${main("Est", dn.e, "pos-e")}${main("Sud", dn.s, "pos-s")}</div>
+        <div class="donne-txt"><h3>${esc(dn.titre || "")}</h3><dl>${dn.encheres ? `<dt>Enchères</dt><dd>${esc(dn.encheres)}</dd>` : ""}${dn.entame ? `<dt>Entame</dt><dd>${esc(dn.entame)}</dd>` : ""}</dl>
+        ${dn.question ? `<div class="question">${esc(dn.question)}</div>` : ""}
+        ${dn.solution ? `<button type="button" class="btn vert" id="voirSol" aria-expanded="false">Voir la solution</button><div class="solution" id="sol" hidden>${esc(dn.solution)}</div>` : ""}</div></div>`;
+      const vs = $("voirSol"); if (vs) vs.onclick = () => { const o = $("sol").hidden; $("sol").hidden = !o; vs.textContent = o ? "Cacher la solution" : "Voir la solution"; vs.setAttribute("aria-expanded", o); };
+      $("dPrec").onclick = () => { decalDonne--; afficherDonne(); };
+      $("dSuiv").onclick = () => { decalDonne++; afficherDonne(); };
+    }
+    };
+    afficherDonne();
+
+    /* Programme de la semaine */
+    $("semaine").innerHTML = [...programme].sort((a,b) => ordre(a.jour) - ordre(b.jour))
+      .map(p => `<tr><td><b style="text-transform:capitalize">${jours[p.jour]}</b><br><span style="font-size:14px;opacity:.8">${esc(p.nom)}</span></td><td>${esc(p.heure)}</td></tr>`).join("");
+
+    /* Prochains rendez-vous */
+    const av = avenirDe(12);
+    document.querySelectorAll("[data-next]").forEach(ul => {
+      ul.innerHTML = av.slice(0, +ul.dataset.next).map(p =>
+        `<li><div class="day">${p.jour.getDate()}<small>${jours[p.jour.getDay()]} ${mois[p.jour.getMonth()]}</small></div>
+         <div class="ev"><b>${esc(p.nom)}</b><span>${esc(p.info)}</span>${inscriptible(iso(p.jour), p) ? nomsLigne(iso(p.jour), p.nom) : ""}${inscriptible(iso(p.jour), p) ? `<br><button type="button" class="insc insc-lien" data-d="${iso(p.jour)}" data-s="${esc(p.nom)}" data-h="${esc(p.heure)}">S'inscrire${txtNb(iso(p.jour), p.nom)}</button>` : ""}</div><div class="time">${esc(p.heure)}</div></li>`).join("")
+        || `<li class="vide" style="display:block">Rien de prévu pour le moment.</li>`;
+    });
+
+    /* Actualités */
+    /* Mise en forme d'un texte tapé dans l'administration : paragraphes, retours à la ligne, petits titres */
+    const miseEnForme = t => String(t || "").replace(/\r/g, "").trim().split(/\n\s*\n/).map(bloc => {
+      const l = bloc.split("\n").map(x => x.trim()).filter(Boolean);
+      if (l.length === 1 && l[0].length <= 40 && !/[.:;,!?]$/.test(l[0])) return `<h4 class="st">${esc(l[0])}</h4>`;
+      return `<p>${l.map(esc).join("<br>")}</p>`;
+    }).join("");
+    const carte = (a,i) => {
+      const img = image(a.photo);
+      let resume = String(a.resume || "").trim(), texte = String(a.texte || "").trim();
+      if (!resume && texte) { const p = texte.split(/\n\s*\n/); resume = p.shift(); texte = p.join("\n\n"); }
+      return `<article class="art"><div class="pic${img ? " photo" : ""}${i % 2 === 0 ? " r" : ""}">${img ? `<a href="${esc(img)}" target="_blank" rel="noopener" title="Voir l'image en grand"><img src="${esc(img)}" alt="" loading="lazy"></a>` : symboles[i % 4]}</div><div class="in">
+        <time datetime="${esc(a.date)}">${fmt(a.date)}</time><h3>${esc(a.titre)}</h3><div class="chapo">${miseEnForme(resume)}</div>
+        ${texte ? `<div class="full">${miseEnForme(texte)}</div><button class="more" type="button" aria-expanded="false">Lire la suite</button>` : ""}</div></article>`;
+    };
+    const tri = [...actus].sort(parDateDesc);
+    document.querySelectorAll("[data-news]").forEach(box => {
+      const n = box.dataset.news === "all" ? tri.length : +box.dataset.news;
+      box.innerHTML = tri.slice(0, n).map(carte).join("") || `<p class="vide">Aucune actualité pour le moment.</p>`;
+    });
+
+    /* Résultats et compétitions */
+    $("resTournois").innerHTML = resTournois.length ? [...resTournois].sort(parDateDesc).map(r => {
+      const l = lienSur(r.lien);
+      return `<tr><td style="white-space:nowrap">${fmt(r.date)}</td><td>${esc(r.nom)}${l ? ` · <a href="${esc(l)}">classement</a>` : ""}</td><td>${esc(r.vainqueurs)}</td></tr>`;
+    }).join("") : vide(3, "Aucun résultat publié pour l'instant.");
+    const auj = iso(new Date());
+    const aVenir = competitions.filter(c => !c.date || c.date >= auj).sort((a,b) => (a.date||"").localeCompare(b.date||""));
+    $("compet").innerHTML = aVenir.length
+      ? aVenir.map(c => `<tr><td style="white-space:nowrap">${fmt(c.date)}</td><td>${esc(c.nom)}</td><td>${esc(c.lieu)}</td></tr>`).join("")
+      : vide(3, "Aucune compétition annoncée pour l'instant.");
+    $("perfsBloc").hidden = !performances.length;
+    $("resTournoisTbl").hidden = !resTournois.length;
+    $("perfs").innerHTML = performances.length
+      ? [...performances].sort(parDateDesc).map(c => `<tr><td style="white-space:nowrap">${fmt(c.date)}</td><td>${esc(c.nom)}</td><td>${esc(c.joueurs)}</td><td>${esc(c.classement)}</td></tr>`).join("")
+      : vide(4, "Aucun résultat publié pour l'instant.");
+
+    /* Photos */
+    afficherPhotos();
+
+    /* Bureau, tarifs, contact */
+    $("bureauGrid").innerHTML = bureau.map(b => `<div class="box"><h3>${esc(b.fonction)}</h3><p${b.nom ? "" : ' class="vide"'}>${esc(b.nom || "À compléter")}</p></div>`).join("");
+    $("tarifs").innerHTML = tarifs.map(t => `<tr><td>${esc(t.nom)}</td><td${t.prix ? ' style="white-space:nowrap"' : ' class="vide"'}>${esc(t.prix || "À compléter")}</td></tr>`).join("");
+    $("coord").innerHTML = Object.entries(contact).filter(([k]) => k !== "Code postal et ville").map(([k,v]) => {
+      let val = k === "Adresse" ? `${esc(v)}<br>${esc(contact["Code postal et ville"] || "")}` : esc(v);
+      if (v && k === "E-mail") val = `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
+      if (v && k === "Téléphone") val = `<a href="tel:${esc(v.replace(/\s/g,""))}">${esc(v)}</a>`;
+      return `<dt>${esc(k)}</dt><dd${v ? "" : ' class="vide"'}>${v ? val : "à compléter"}</dd>`;
+    }).join("");
+    const adr = `${contact["Adresse"] || ""} ${contact["Code postal et ville"] || ""}`.trim();
+    document.querySelectorAll(".map .btn").forEach(a => a.href = "https://www.openstreetmap.org/search?query=" + encodeURIComponent(adr));
+
+    dessine();
+  };
+
+  /* ----- Agenda mensuel ----- */
+  let vue = new Date(); vue.setDate(1);
+  const dessine = () => {
+    const an = vue.getFullYear(), m = vue.getMonth(), auj = iso(new Date());
+    $("moisTitre").textContent = `${moisLong[m]} ${an}`;
+    const debut = new Date(an, m, 1); debut.setDate(1 - ordre(debut.getDay()));
+    let h = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(j => `<div class="jn">${j}</div>`).join("");
+    for (let i = 0; i < 42; i++) {
+      const x = new Date(debut); x.setDate(debut.getDate() + i);
+      if (i >= 35 && x.getMonth() !== m) break;
+      const cls = (x.getMonth() !== m ? " hors" : "") + (iso(x) === auj ? " today" : "");
+      h += `<div class="cell${cls}" data-jour="${iso(x)}" role="button" tabindex="0" aria-label="${x.getDate()} ${moisLong[x.getMonth()]}"><span class="num">${x.getDate()}</span>${duJour(x).map(e => { const k = iso(x), t = `${esc(e.heure)} ${esc(e.nom)}`;
+        const n = nbJoueurs(k, e.nom);
+        return inscriptible(k, e) ? `<span class="e1 ${e.type}">${t}${n ? `<span class="nb">${txtPaires(n)}</span>` : ""}</span><button type="button" class="mini-insc insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire</button>` : `<span class="e1 ${e.type}">${t}</span>`; }).join("")}</div>`;
+    }
+    $("grille").innerHTML = h;
+    let l = "";
+    for (let j = 1; j <= new Date(an, m + 1, 0).getDate(); j++) {
+      const x = new Date(an, m, j);
+      duJour(x).forEach(e => { const k = iso(x); l += `<li><div class="day">${j}<small>${jours[x.getDay()]}</small></div><div class="ev"><b><i class="pt ${e.type}"></i>${esc(e.nom)}</b>${inscriptible(k, e) ? `<button type="button" class="insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire${txtNb(k, e.nom)}</button>` : ""}</div><div class="time">${esc(e.heure)}</div></li>`; });
+    }
+    $("agliste").innerHTML = l || `<li class="vide">Rien de prévu ce mois-ci.</li>`;
+  };
+  $("prec").addEventListener("click", () => { vue.setMonth(vue.getMonth() - 1); dessine(); });
+  $("suiv").addEventListener("click", () => { vue.setMonth(vue.getMonth() + 1); dessine(); });
+  $("auj").addEventListener("click", () => { vue = new Date(); vue.setDate(1); dessine(); });
+
+  /* ----- Inscriptions aux tournois ----- */
+  const inscriptible = (k, e) => (e.type === "k-t" || e.type === "k-e" || e.type === "Tournoi") && k >= iso(new Date());
+  const deLaSeance = (k, s) => inscrits.filter(i => i.date === k && i.seance === s);
+  const nbJoueurs = (k, s) => deLaSeance(k, s).length;
+  const txtPaires = n => n + (n > 1 ? " paires inscrites" : " paire inscrite");
+  const paires = (k, s) => deLaSeance(k, s).map(i => i.partenaire ? `${i.joueur} & ${i.partenaire}` : `${i.joueur} (cherche partenaire)`);
+  const nomsCase = (k, s) => { const p = paires(k, s); if (!p.length) return "";
+    return `<span class="noms">${p.slice(0, 4).map(x => `<span>${esc(x)}</span>`).join("")}${p.length > 4 ? `<span class="plus">+ ${p.length - 4} autre${p.length > 5 ? "s" : ""}</span>` : ""}</span>`; };
+  const nomsLigne = (k, s) => { const p = paires(k, s); return p.length ? `<span class="nomsl"><b>Paires inscrites :</b> ${p.map(esc).join(" · ")}</span>` : ""; };
+  const txtNb = (k, s) => { const n = nbJoueurs(k, s); return n ? ` · ${txtPaires(n)}` : ""; };
+  const memo = { lire(){ try { return JSON.parse(localStorage.getItem("bridgeViryInscr") || "{}"); } catch(e) { return {}; } },
+                 ecrire(o){ try { localStorage.setItem("bridgeViryInscr", JSON.stringify(o)); } catch(e) {} } };
+  const cleMemo = (k, s, j) => `${k}|${s}|${String(j).toLowerCase()}`;
+  let seanceOuverte = null;
+  const appelInscr = async (corps) => {
+    const r = await fetch(INSCRIPTIONS, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(corps)});
+    const j = await r.json(); if (!j.ok) throw new Error(j.erreur || "Erreur"); return j;
+  };
+  const chargerInscrits = async () => {
+    if (!/^https:/.test(INSCRIPTIONS) || !/^https?:$/.test(location.protocol)) return;
+    const r = await fetch(INSCRIPTIONS + "?action=liste", {cache:"no-store"}); const j = await r.json();
+    if (j.ok) { inscrits = j.inscriptions || []; rendre(); if (seanceOuverte) remplirModal(); }
+  };
+  const msg = (t, c) => { $("mMsg").textContent = t; $("mMsg").className = c || ""; };
+  const remplirModal = () => {
+    const {k, s} = seanceOuverte, liste = deLaSeance(k, s), m = memo.lire(), n = nbJoueurs(k, s);
+    $("mCompte").textContent = n ? txtPaires(n) : "Paires inscrites";
+    $("mListe").innerHTML = liste.length ? liste.map(i => `<li><span><b>${esc(i.joueur)}</b>${i.partenaire ? ` avec ${esc(i.partenaire)}` : ` <span style="color:var(--soft)">(cherche un partenaire)</span>`}</span>${m[cleMemo(k, s, i.joueur)] ? `<button type="button" class="des" data-j="${esc(i.joueur)}">Me désinscrire</button>` : ""}</li>`).join("")
+      : `<li class="vide">Aucune paire pour l'instant. Soyez les premiers !</li>`;
+  };
+  const ouvrirJour = k => {
+    const [a, mo, j] = k.split("-").map(Number), d = new Date(a, mo - 1, j), ev = duJour(d);
+    const ouverts = ev.filter(e => inscriptible(k, e));
+    if (ouverts.length === 1 && ev.length === 1) { ouvrirModal(k, ouverts[0].nom, ouverts[0].heure); return; }
+    seanceOuverte = null;
+    $("mTitre").textContent = `${jours[d.getDay()]} ${j} ${moisLong[mo - 1]} ${a}`.replace(/^./, c => c.toUpperCase());
+    $("mSous").textContent = ev.length ? "Au programme ce jour-là :" : "";
+    $("mJour").innerHTML = ev.length ? ev.map(e => `<li><span><b>${esc(e.nom)}</b><br><span style="color:var(--soft)">${esc(e.heure)}${inscriptible(k, e) && nbJoueurs(k, e.nom) ? " · " + txtPaires(nbJoueurs(k, e.nom)) : ""}</span></span>${inscriptible(k, e) ? `<button type="button" class="btn vert insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">Voir les inscrits / S'inscrire</button>` : (e.type === "k-c" ? `<a class="btn vert" href="#ecole">Le cours</a>` : "")}</li>`).join("")
+      : `<li>Pas de tournoi ni de cours ce jour-là.</li>`;
+    $("mJour").hidden = false; $("mSeance").hidden = true; $("mNote").hidden = true;
+    $("modal").hidden = false; setTimeout(() => $("mClose").focus(), 50);
+  };
+  const ouvrirModal = (k, s, h) => {
+    $("mJour").hidden = true; $("mSeance").hidden = false; $("mNote").hidden = false;
+    seanceOuverte = {k, s};
+    const [a, mo, j] = k.split("-").map(Number), d = new Date(a, mo - 1, j);
+    $("mTitre").textContent = `${s} du ${jours[d.getDay()]} ${j} ${moisLong[mo - 1]}`;
+    $("mSous").textContent = h ? `${h} · Club de bridge de Viry-Châtillon` : "Club de bridge de Viry-Châtillon";
+    let nom = ""; try { nom = localStorage.getItem("bridgeViryNom") || ""; } catch(e) {}
+    $("mNom").value = nom; $("mPart").value = ""; msg("");
+    remplirModal(); $("modal").hidden = false; setTimeout(() => (nom ? $("mPart") : $("mNom")).focus(), 50);
+    chargerInscrits().catch(() => {});
+  };
+  const fermerModal = () => { $("modal").hidden = true; seanceOuverte = null; };
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".insc"); if (b) { e.preventDefault(); ouvrirModal(b.dataset.d, b.dataset.s, b.dataset.h); return; }
+    if (e.target.closest("#mJour a")) { fermerModal(); return; }
+    const c = e.target.closest(".cell[data-jour]"); if (c) { ouvrirJour(c.dataset.jour); return; }
+    const d = e.target.closest(".des"); if (d && seanceOuverte) {
+      const {k, s} = seanceOuverte, j = d.dataset.j, m = memo.lire(), code = m[cleMemo(k, s, j)];
+      d.disabled = true; msg("Désinscription…");
+      appelInscr({action:"desinscrire", date:k, seance:s, code}).then(() => {
+        delete m[cleMemo(k, s, j)]; memo.ecrire(m);
+        inscrits = inscrits.filter(i => !(i.date === k && i.seance === s && i.joueur === j));
+        rendre(); remplirModal(); msg("Vous êtes désinscrit(e).", "ok");
+      }).catch(er => { d.disabled = false; msg(er.message, "err"); });
+    }
+  });
+  $("mClose").addEventListener("click", fermerModal);
+  $("modal").addEventListener("click", e => { if (e.target === $("modal")) fermerModal(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !$("modal").hidden) fermerModal();
+    const c = e.target.closest && e.target.closest(".cell[data-jour]");
+    if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ouvrirJour(c.dataset.jour); }
+  });
+  $("mForm").addEventListener("submit", e => {
+    e.preventDefault(); if (!seanceOuverte) return;
+    const {k, s} = seanceOuverte, joueur = $("mNom").value.trim(), partenaire = $("mPart").value.trim();
+    if (joueur.length < 2) { msg("Merci d'indiquer votre nom.", "err"); $("mNom").focus(); return; }
+    if (!/^https:/.test(INSCRIPTIONS)) { msg("Les inscriptions en ligne seront bientôt ouvertes.", "err"); return; }
+    $("mBtn").disabled = true; msg("Inscription en cours…");
+    appelInscr({action:"inscrire", date:k, seance:s, joueur, partenaire}).then(r => {
+      const m = memo.lire(); m[cleMemo(k, s, joueur)] = r.code; memo.ecrire(m);
+      try { localStorage.setItem("bridgeViryNom", joueur); } catch(er) {}
+      inscrits.push({date:k, seance:s, joueur, partenaire});
+      rendre(); remplirModal(); $("mPart").value = ""; msg("C'est noté, vous êtes inscrit(e) !", "ok");
+    }).catch(er => msg(er.message, "err")).finally(() => { $("mBtn").disabled = false; });
+  });
+
+  /* ----- Lecture du classeur ----- */
+  const csv = t => {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && t[i+1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(r => r.map(v => v.trim()));
+  };
+  const onglet = async nom => {
+    const url = `https://docs.google.com/spreadsheets/d/${CLASSEUR}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nom)}&t=${Date.now()}`;
+    const r = await fetch(url, {cache:"no-store"});
+    if (!r.ok) throw new Error(nom);
+    const t = await r.text();
+    empreinte += nom + t.length + t.slice(0, 60) + t.slice(-200);
+    if (t.trim().startsWith("<")) throw new Error(nom); /* classeur non partagé */
+    return csv(t).slice(1).filter(l => l.some(v => v !== ""));
+  };
+  const jourNum = v => jours.indexOf(String(v).trim().toLowerCase());
+  let empreinte = "", derniere = null;
+  const charger = async () => {
+    if (!/^https?:$/.test(location.protocol)) return;
+    empreinte = "";
+    const noms = ["Accueil","Encarts","Programme","Agenda","Actualités","Résultats tournois","Compétitions","Résultats club","Photos","Bureau","Tarifs","Contact","Donnes","Albums"];
+    const res = await Promise.allSettled(noms.map(onglet));
+    const ok = i => res[i].status === "fulfilled" ? res[i].value : null;
+    let d;
+    if ((d = ok(0))) {
+      const cle = Object.fromEntries(d.map(l => [l[0].toLowerCase(), l[1] || ""]));
+      const get = deb => Object.entries(cle).find(([k]) => k.startsWith(deb))?.[1];
+      if (get("titre")) accueil.titre = get("titre");
+      if (get("texte")) accueil.texte = get("texte");
+      accueil.bandeau = get("bandeau") || "";
+      const p = get("pastilles"); if (p !== undefined) accueil.pastilles = p.split(";").map(x => x.trim()).filter(Boolean);
+    }
+    if ((d = ok(1))) encarts = d.filter(l => (l[5] || "Oui").toLowerCase() !== "non").map(l => ({titre:l[0], texte:l[1], image:l[2], lien:l[3], bouton:l[4]})).filter(e => e.titre);
+    if ((d = ok(2))) programme = d.map(l => ({jour:jourNum(l[0]), heure:l[1], nom:l[2], info:l[3], type:l[4] || "Tournoi"})).filter(p => p.jour >= 0 && p.nom);
+    if ((d = ok(3))) agenda = d.map(l => ({date:lireDate(l[0]), fin:lireDate(l[1]), heure:l[2], nom:l[3], type:l[4] || "Événement"})).filter(e => e.date);
+    if ((d = ok(4))) actus = d.filter(l => (l[5] || "Oui").toLowerCase() !== "non").map(l => ({date:lireDate(l[0]), titre:l[1], resume:l[2], texte:l[3], photo:l[4]})).filter(a => a.titre);
+    if ((d = ok(5))) resTournois = d.map(l => ({date:lireDate(l[0]), nom:l[1], vainqueurs:l[2], lien:l[3]})).filter(r => r.nom || r.vainqueurs);
+    if ((d = ok(6))) competitions = d.map(l => ({date:lireDate(l[0]), nom:l[1], lieu:l[2]})).filter(c => c.nom);
+    if ((d = ok(7))) performances = d.map(l => ({date:lireDate(l[0]), nom:l[1], joueurs:l[2], classement:l[3]})).filter(c => c.nom);
+    if ((d = ok(13))) albumsCaches = d.filter(l => String(l[1] || "").toLowerCase() === "non").map(l => String(l[0]).trim());
+    if ((d = ok(13))) albumsListe = d.filter(l => l[0] && String(l[1] || "").toLowerCase() !== "non").map(l => String(l[0]).trim());
+    if ((d = ok(8))) photos = d.map(l => ({titre:l[0] || "", lien:l[1], date:lireDate(l[2]), album:String(l[3] || "").trim()})).filter(p => image(p.lien));
+    if ((d = ok(9))) bureau = d.map(l => ({fonction:l[0], nom:l[1]})).filter(b => b.fonction);
+    if ((d = ok(10))) tarifs = d.map(l => ({nom:l[0], prix:l[1]})).filter(t => t.nom);
+    if ((d = ok(12))) donnes = d.filter(l => (l[12] || "Oui").toLowerCase() !== "non").map(l => ({date:lireDate(l[0]), titre:l[1], donneur:l[2], vul:l[3], n:l[4], e:l[5], s:l[6], o:l[7], encheres:l[8], entame:l[9], question:l[10], solution:l[11]})).filter(x => x.n || x.s);
+    if ((d = ok(11))) { const c = {}; d.forEach(l => { if (l[0]) c[l[0]] = l[1] || ""; }); contact = c; }
+    if (empreinte === derniere) return; /* rien n'a changé : on ne touche à rien */
+    derniere = empreinte;
+    rendre();
+  };
+
+  /* ----- Actualités : lire la suite ----- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".more"); if (!b) return;
+    const art = b.closest(".art"); const open = art.classList.toggle("open");
+    b.textContent = open ? "Réduire" : "Lire la suite"; b.setAttribute("aria-expanded", open);
+  });
+
+  /* ----- Navigation par onglets ----- */
+  const pages = [...document.querySelectorAll(".page")];
+  const menu = $("menu"), burger = $("burger");
+  /* ---------- Module photos ---------- */
+  let albumOuvert = null;
+  const visio = {liste: [], i: 0, minuteur: null};
+  const grande = u => image(u).replace(/=w\d+$/, "=w2000"), petite = u => image(u).replace(/=w\d+$/, "=w600");
+  const ALBUMS_FIXES = ["Tournoi du lundi","Remise des prix","Cours débutants","Fête du club","Tournoi de Noël","Assemblée générale"];
+  const lesAlbums = () => {
+    const m = new Map((albumsListe.length ? albumsListe : ALBUMS_FIXES).map(n => [n, []]));
+    photos.forEach(p => { const n = p.album || "Photos du club"; if (albumsCaches.includes(n)) return; if (!m.has(n)) m.set(n, []); m.get(n).push(p); });
+    return [...m.entries()].map(([nom, l]) => ({nom, photos: l, date: l.map(p => p.date || "").sort().pop() || ""}))
+      .map((a, k) => ({...a, rang: k}));
+  };
+  function afficherPhotos() {
+    const g = $("galerie");
+    const albums = lesAlbums();
+    const a = albums.find(x => x.nom === albumOuvert && x.photos.length);
+    if (!a) {
+      g.innerHTML = `<div class="photos">${albums.map((x, k) => x.photos.length
+        ? `<button type="button" class="album-ph" data-alb="${k}"><img src="${esc(petite(x.photos[0].lien))}" alt="" loading="lazy"><span class="voile"></span><b>${esc(x.nom)}</b><small>${x.photos.length} photo${x.photos.length > 1 ? "s" : ""}${x.date ? " · " + fmt(x.date) : ""}</small></button>`
+        : `<div class="ph"><span>${symboles[k % 4]}</span>${esc(x.nom)}<small style="font-weight:400;opacity:.75">Photo à venir</small></div>`).join("")}</div>`;
+      g.querySelectorAll("[data-alb]").forEach(b => b.onclick = () => { albumOuvert = albums[+b.dataset.alb].nom; afficherPhotos(); g.scrollIntoView({behavior: "smooth", block: "start"}); });
+      return;
+    }
+    g.innerHTML = `<div class="alb-haut"><button type="button" id="albRetour">&#9664; Tous les albums</button>
+      <h3>${esc(a.nom)} <small style="font-size:16px;color:var(--soft);font-weight:400">· ${a.photos.length} photo${a.photos.length > 1 ? "s" : ""}</small></h3>
+      <button type="button" class="btn-diapo" id="albDiapo">&#9654; Diaporama</button></div>
+      <div class="vignettes">${a.photos.map((p, k) => `<button type="button" class="vignette" data-ph="${k}" aria-label="Agrandir ${esc(p.titre || "la photo " + (k + 1))}"><img src="${esc(petite(p.lien))}" alt="${esc(p.titre)}" loading="lazy"></button>`).join("")}</div>`;
+    $("albRetour").onclick = () => { albumOuvert = null; afficherPhotos(); };
+    g.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => ouvrirVisio(a.photos, +b.dataset.ph, false));
+    $("albDiapo").onclick = () => ouvrirVisio(a.photos, 0, true);
+  }
+  const montrer = () => {
+    const p = visio.liste[visio.i];
+    $("vImg").src = grande(p.lien); $("vImg").alt = p.titre || "";
+    $("vLeg").textContent = p.titre || "";
+    $("vCompte").textContent = `${visio.i + 1} / ${visio.liste.length}`;
+    const suiv = visio.liste[(visio.i + 1) % visio.liste.length]; if (suiv) new Image().src = grande(suiv.lien);
+  };
+  const avancer = n => { visio.i = (visio.i + n + visio.liste.length) % visio.liste.length; montrer(); };
+  const diapo = on => {
+    clearInterval(visio.minuteur); visio.minuteur = null;
+    if (on) visio.minuteur = setInterval(() => avancer(1), 4000);
+    $("vDiapo").innerHTML = on ? "&#10074;&#10074; Pause" : "&#9654; Diaporama";
+  };
+  const ouvrirVisio = (liste, i, auto) => {
+    visio.liste = liste; visio.i = i; montrer();
+    $("visio").hidden = false; document.documentElement.style.overflow = "hidden"; $("vFermer").focus();
+    diapo(auto);
+  };
+  const fermerVisio = () => { diapo(false); $("visio").hidden = true; document.documentElement.style.overflow = ""; };
+  $("vFermer").onclick = fermerVisio;
+  $("vPrec").onclick = () => { diapo(false); avancer(-1); };
+  $("vSuiv").onclick = () => { diapo(false); avancer(1); };
+  $("vDiapo").onclick = () => diapo(!visio.minuteur);
+  $("visio").addEventListener("click", e => { if (e.target.id === "visio") fermerVisio(); });
+  document.addEventListener("keydown", e => {
+    if ($("visio").hidden) return;
+    if (e.key === "Escape") fermerVisio();
+    if (e.key === "ArrowLeft") { diapo(false); avancer(-1); }
+    if (e.key === "ArrowRight") { diapo(false); avancer(1); }
+  });
+  let xDepart = null;
+  $("visio").addEventListener("touchstart", e => { xDepart = e.touches[0].clientX; }, {passive: true});
+  $("visio").addEventListener("touchend", e => { if (xDepart == null) return; const dx = e.changedTouches[0].clientX - xDepart; xDepart = null;
+    if (Math.abs(dx) > 50) { diapo(false); avancer(dx < 0 ? 1 : -1); } });
+
+  const route = () => {
+    const id = decodeURIComponent(location.hash.slice(1)) || "accueil";
+    const cible = document.getElementById(id);
+    const page = (cible && cible.closest(".page")) || $("accueil");
+    pages.forEach(p => p.classList.toggle("show", p === page));
+    document.querySelectorAll("[data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === page.id));
+    menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false");
+    if (document.activeElement && menu.contains(document.activeElement)) document.activeElement.blur();
+    if (cible && cible !== page) cible.scrollIntoView({behavior:"smooth"}); else window.scrollTo(0, 0);
+  };
+  window.addEventListener("hashchange", route);
+  burger.addEventListener("click", () => { const open = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", open); });
+
+  /* ----- Formulaire de contact ----- */
+  $("form").addEventListener("submit", e => { e.preventDefault(); $("ok").style.display = "block"; e.target.reset(); });
+
+  /* Taille du texte */
+  const tailles = [0.9, 1, 1.15, 1.3, 1.45];
+  let ti = 1; try { const v = +localStorage.getItem("bridgeViryTaille"); if (tailles.includes(v)) ti = tailles.indexOf(v); } catch(e) {}
+  const appliquerTaille = () => { document.body.style.zoom = tailles[ti]; $("tMoins").disabled = ti === 0; $("tPlus").disabled = ti === tailles.length - 1;
+    try { localStorage.setItem("bridgeViryTaille", tailles[ti]); } catch(e) {} };
+  $("tPlus").addEventListener("click", () => { if (ti < tailles.length - 1) { ti++; appliquerTaille(); } });
+  $("tMoins").addEventListener("click", () => { if (ti > 0) { ti--; appliquerTaille(); } });
+  appliquerTaille();
+
+  /* Demande de découverte */
+  const dEtat = (t, c) => { $("dMsgEtat").textContent = t; $("dMsgEtat").className = c || ""; };
+  const ouvrirDecouv = mode => {
+    const gc = mode === "gc";
+    $("dTitre").textContent = gc ? "Le logiciel Grand Chelem vous intéresse" : "Découvrir le bridge au club";
+    $("dPref").value = gc ? "Le logiciel Grand Chelem" : $("dPref").options[0].value;
+    $("mDecouv").hidden = false; dEtat(""); setTimeout(() => $("dNom").focus(), 50); };
+  const fermerDecouv = () => { $("mDecouv").hidden = true; };
+  document.addEventListener("click", e => { const dc = e.target.closest(".decouv"); if (dc) { e.preventDefault(); ouvrirDecouv(dc.dataset.mode); } });
+  $("dClose").addEventListener("click", fermerDecouv);
+  $("mDecouv").addEventListener("click", e => { if (e.target === $("mDecouv")) fermerDecouv(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("mDecouv").hidden) fermerDecouv(); });
+  $("dForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const nom = $("dNom").value.trim(), tel = $("dTel").value.trim(), email = $("dMail").value.trim();
+    if (nom.length < 2) { dEtat("Merci d'indiquer votre nom.", "err"); return; }
+    if (!tel && !email) { dEtat("Indiquez au moins un téléphone ou un e-mail.", "err"); return; }
+    if (!/^https:/.test(INSCRIPTIONS)) { dEtat("Le formulaire sera bientôt disponible.", "err"); return; }
+    $("dBtn").disabled = true; dEtat("Envoi en cours…");
+    appelInscr({action:"decouverte", nom, tel, email, niveau:$("dNiv").value, preference:$("dPref").value, message:$("dMsg").value.trim(), piege:$("dPiege").value})
+      .then(() => { $("dForm").reset(); dEtat("Merci ! Votre demande est bien partie. Nous vous recontactons très vite.", "ok"); })
+      .catch(er => dEtat(er.message, "err")).finally(() => { $("dBtn").disabled = false; });
+  });
+
+  $("an").textContent = new Date().getFullYear();
+  rendre();
+  route();
+  charger().catch(() => {});
+  chargerInscrits().catch(() => {});
+  /* Rafraîchissement automatique : toutes les minutes, et dès qu'on revient sur l'onglet du site.
+     On attend si le visiteur est en train de remplir un formulaire. */
+  const occupe = () => !!document.querySelector(".modal:not([hidden])") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
+  const rafraichir = () => { if (document.hidden || occupe()) return; charger().catch(() => {}); chargerInscrits().catch(() => {}); };
+  setInterval(rafraichir, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) rafraichir(); });
+}
+</script>
+<div id="gcFen" class="gc-fen" hidden><div class="gc-fen-barre"><b>Grand Chelem · version d'essai (3 donnes)</b><button type="button" id="gcFermer">&#10005; Fermer</button></div><iframe id="gcCadre" title="Grand Chelem, version d'essai"></iframe></div>
+<script>
+(function(){var f=document.getElementById('gcFen'),c=document.getElementById('gcCadre');
+document.getElementById('gcJouer').onclick=function(){if(!c.src)c.src='grand-chelem-essai.html';f.hidden=false;document.documentElement.style.overflow='hidden';};
+document.getElementById('gcFermer').onclick=function(){f.hidden=true;document.documentElement.style.overflow='';};})();
+</script>
+</body>
+</html>

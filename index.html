@@ -311,6 +311,16 @@ footer a{color:#fff}
 @media(max-width:600px){.next li{grid-template-columns:4em minmax(0,1fr)}.time{grid-column:2}.logo{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.c{animation:drop .7s ease-out both}.c2{animation-delay:.15s}.c3{animation-delay:.3s}.c4{animation-delay:.45s}
 @keyframes drop{from{opacity:0;transform:translateY(-30px)}}.page.show{animation:fade .3s ease-out}@keyframes fade{from{opacity:0}}}
+/* ===== Flash info du Comité du Hurepoix (pop-up ovale en bas à droite) ===== */
+#flashHp{position:fixed;right:18px;bottom:18px;z-index:9999;width:230px;height:130px;border-radius:50%;color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 26px;box-shadow:0 10px 24px rgba(0,0,0,.3);font-family:"Nunito Sans",Arial,sans-serif;animation:flashIn .7s cubic-bezier(.2,1.4,.4,1) both;cursor:pointer}
+#flashHp[hidden]{display:none}
+#flashHp .fl-pas{background:#fff;color:#1b241e;font-weight:800;font-size:11px;border-radius:999px;padding:2px 10px;letter-spacing:.4px}
+#flashHp .fl-titre{font-weight:800;font-size:17px;line-height:1.15;margin:6px 0 5px}
+#flashHp .fl-lire{font-size:11px;font-weight:700;background:#ffffff40;border-radius:999px;padding:2px 10px}
+#flashHp .fl-x{position:absolute;top:6px;right:16px;width:26px;height:26px;border-radius:50%;border:0;background:#fff;color:#1b241e;font-size:16px;line-height:26px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#flashHp:hover{transform:scale(1.04)}
+@keyframes flashIn{0%{transform:translate(120%,30%) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media (max-width:600px){#flashHp{width:200px;height:113px;right:10px;bottom:10px}#flashHp .fl-titre{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1231,6 +1241,28 @@ footer a{color:#fff}
 (function(){var f=document.getElementById('gcFen'),c=document.getElementById('gcCadre');
 document.getElementById('gcJouer').onclick=function(){if(!c.src)c.src='grand-chelem-essai.html';f.hidden=false;document.documentElement.style.overflow='hidden';};
 document.getElementById('gcFermer').onclick=function(){f.hidden=true;document.documentElement.style.overflow='';};})();
+</script>
+<script>
+/* Flash info du Comité du Hurepoix : s'affiche tant qu'un flash est en cours (géré par 🔒 Administration > Flash info sur le site du comité) */
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbwHqGvwMU2f7NROEnJUR37B2aJQuJzYR-zElOHl95wX7q57d6h75nrZJfJJuZr_Dipw/exec";
+  fetch(API + "?outil=flashjson&t=" + Date.now()).then(function (r) { return r.json(); }).then(function (f) {
+    if (!f || !f.actif) return;
+    var vu = ""; try { vu = localStorage.getItem("flashHpFerme") || ""; } catch (e) {}
+    if (vu === f.cle) return;
+    var a = document.createElement("a");
+    a.id = "flashHp"; a.href = API + "?outil=flashinfo"; a.target = "_blank"; a.rel = "noopener";
+    a.style.background = "linear-gradient(120deg," + f.degrade[0] + "," + f.degrade[1] + ")";
+    var pas = document.createElement("span"); pas.className = "fl-pas"; pas.textContent = "⚡ FLASH INFO";
+    var t = document.createElement("span"); t.className = "fl-titre"; t.textContent = f.titre;
+    var l = document.createElement("span"); l.className = "fl-lire"; l.textContent = "👆 Cliquez pour lire";
+    var x = document.createElement("button"); x.type = "button"; x.className = "fl-x"; x.setAttribute("aria-label", "Fermer le flash info"); x.textContent = "×";
+    x.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); a.hidden = true; try { localStorage.setItem("flashHpFerme", f.cle); } catch (err) {} });
+    a.title = f.titre + (f.message ? " – " + f.message : "");
+    a.appendChild(x); a.appendChild(pas); a.appendChild(t); a.appendChild(l);
+    document.body.appendChild(a);
+  }).catch(function () {});
+})();
 </script>
 </body>
 </html>

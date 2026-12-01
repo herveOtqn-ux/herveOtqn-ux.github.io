@@ -169,6 +169,7 @@ button.e1:hover,button.e1:focus-visible{filter:brightness(1.12);outline:2px soli
 #mForm{margin-top:0;align-content:start}
 .mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:6px}
 .mdroite{background:var(--bg);border-radius:14px;padding:14px}
+.cherche{display:inline-block;background:#fff3cd;color:#7a5a00;font-weight:700;font-size:14px;padding:2px 8px;border-radius:999px;margin-left:4px}
 .mdroite h4{margin-top:0!important}
 .mdroite .mliste{background:var(--card)}
 @media(max-width:640px){.mcols{grid-template-columns:minmax(0,1fr)}}
@@ -680,7 +681,7 @@ footer a{color:#fff}
     <div id="mSeance" class="mcols">
       <form id="mForm">
         <label>Votre nom<input id="mNom" required maxlength="60" autocomplete="name"></label>
-        <label>Votre partenaire <span>(facultatif)</span><input id="mPart" maxlength="60"></label>
+        <label>Votre partenaire <span>(laissez vide si vous cherchez un partenaire)</span><input id="mPart" maxlength="60"></label>
         <button class="send" type="submit" id="mBtn">Je m'inscris</button>
         <p id="mMsg" role="status"></p>
       </form>
@@ -937,7 +938,7 @@ footer a{color:#fff}
       const cls = (x.getMonth() !== m ? " hors" : "") + (iso(x) === auj ? " today" : "");
       h += `<div class="cell${cls}" data-jour="${iso(x)}" role="button" tabindex="0" aria-label="${x.getDate()} ${moisLong[x.getMonth()]}"><span class="num">${x.getDate()}</span>${duJour(x).map(e => { const k = iso(x), t = `${esc(e.heure)} ${esc(e.nom)}`;
         const n = nbJoueurs(k, e.nom);
-        return inscriptible(k, e) ? `<span class="e1 ${e.type}">${t}${n ? `<span class="nb">${txtPaires(n)}</span>` : ""}</span><button type="button" class="mini-insc insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire</button>` : `<span class="e1 ${e.type}">${t}</span>`; }).join("")}</div>`;
+        return inscriptible(k, e) ? `<span class="e1 ${e.type}">${t}${n ? `<span class="nb">${txtCompte(k, e.nom, true)}</span>` : ""}</span><button type="button" class="mini-insc insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire</button>` : `<span class="e1 ${e.type}">${t}</span>`; }).join("")}</div>`;
     }
     $("grille").innerHTML = h;
     let l = "";
@@ -956,11 +957,17 @@ footer a{color:#fff}
   const deLaSeance = (k, s) => inscrits.filter(i => i.date === k && i.seance === s);
   const nbJoueurs = (k, s) => deLaSeance(k, s).length;
   const txtPaires = n => n + (n > 1 ? " paires inscrites" : " paire inscrite");
-  const paires = (k, s) => deLaSeance(k, s).map(i => i.partenaire ? `${i.joueur} & ${i.partenaire}` : `${i.joueur} (cherche partenaire)`);
+  /* Paires complètes et joueurs seuls qui cherchent un partenaire (une « demi-paire ») */
+  const compte = (k, s) => { const l = deLaSeance(k, s); return {p: l.filter(i => i.partenaire).length, s: l.filter(i => !i.partenaire).length}; };
+  const txtCompte = (k, s, court) => { const c = compte(k, s), t = [];
+    if (c.p) t.push(txtPaires(c.p));
+    if (c.s) t.push(court ? `${c.s} cherche${c.s > 1 ? "nt" : ""} partenaire` : `${c.s} joueur${c.s > 1 ? "s" : ""} cherche${c.s > 1 ? "nt" : ""} un partenaire`);
+    return t.join(" + "); };
+  const paires = (k, s) => deLaSeance(k, s).map(i => i.partenaire ? `${i.joueur} & ${i.partenaire}` : `🔎 ${i.joueur} cherche un partenaire`);
   const nomsCase = (k, s) => { const p = paires(k, s); if (!p.length) return "";
     return `<span class="noms">${p.slice(0, 4).map(x => `<span>${esc(x)}</span>`).join("")}${p.length > 4 ? `<span class="plus">+ ${p.length - 4} autre${p.length > 5 ? "s" : ""}</span>` : ""}</span>`; };
   const nomsLigne = (k, s) => { const p = paires(k, s); return p.length ? `<span class="nomsl"><b>Paires inscrites :</b> ${p.map(esc).join(" · ")}</span>` : ""; };
-  const txtNb = (k, s) => { const n = nbJoueurs(k, s); return n ? ` · ${txtPaires(n)}` : ""; };
+  const txtNb = (k, s) => { const n = nbJoueurs(k, s); return n ? ` · ${txtCompte(k, s)}` : ""; };
   const memo = { lire(){ try { return JSON.parse(localStorage.getItem("bridgeViryInscr") || "{}"); } catch(e) { return {}; } },
                  ecrire(o){ try { localStorage.setItem("bridgeViryInscr", JSON.stringify(o)); } catch(e) {} } };
   const cleMemo = (k, s, j) => `${k}|${s}|${String(j).toLowerCase()}`;
@@ -977,8 +984,8 @@ footer a{color:#fff}
   const msg = (t, c) => { $("mMsg").textContent = t; $("mMsg").className = c || ""; };
   const remplirModal = () => {
     const {k, s} = seanceOuverte, liste = deLaSeance(k, s), m = memo.lire(), n = nbJoueurs(k, s);
-    $("mCompte").textContent = n ? txtPaires(n) : "Paires inscrites";
-    $("mListe").innerHTML = liste.length ? liste.map(i => `<li><span><b>${esc(i.joueur)}</b>${i.partenaire ? ` avec ${esc(i.partenaire)}` : ` <span style="color:var(--soft)">(cherche un partenaire)</span>`}</span>${m[cleMemo(k, s, i.joueur)] ? `<button type="button" class="des" data-j="${esc(i.joueur)}">Me désinscrire</button>` : ""}</li>`).join("")
+    $("mCompte").textContent = n ? txtCompte(k, s) : "Paires inscrites";
+    $("mListe").innerHTML = liste.length ? liste.map(i => `<li><span><b>${esc(i.joueur)}</b>${i.partenaire ? ` avec ${esc(i.partenaire)}` : ` <span class="cherche">🔎 cherche un partenaire</span>`}</span>${m[cleMemo(k, s, i.joueur)] ? `<button type="button" class="des" data-j="${esc(i.joueur)}">Me désinscrire</button>` : ""}</li>`).join("")
       : `<li class="vide">Aucune paire pour l'instant. Soyez les premiers !</li>`;
   };
   const ouvrirJour = k => {
@@ -988,7 +995,7 @@ footer a{color:#fff}
     seanceOuverte = null;
     $("mTitre").textContent = `${jours[d.getDay()]} ${j} ${moisLong[mo - 1]} ${a}`.replace(/^./, c => c.toUpperCase());
     $("mSous").textContent = ev.length ? "Au programme ce jour-là :" : "";
-    $("mJour").innerHTML = ev.length ? ev.map(e => `<li><span><b>${esc(e.nom)}</b><br><span style="color:var(--soft)">${esc(e.heure)}${inscriptible(k, e) && nbJoueurs(k, e.nom) ? " · " + txtPaires(nbJoueurs(k, e.nom)) : ""}</span></span>${inscriptible(k, e) ? `<button type="button" class="btn vert insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">Voir les inscrits / S'inscrire</button>` : (e.type === "k-c" ? `<a class="btn vert" href="#ecole">Le cours</a>` : "")}</li>`).join("")
+    $("mJour").innerHTML = ev.length ? ev.map(e => `<li><span><b>${esc(e.nom)}</b><br><span style="color:var(--soft)">${esc(e.heure)}${inscriptible(k, e) && nbJoueurs(k, e.nom) ? " · " + txtCompte(k, e.nom) : ""}</span></span>${inscriptible(k, e) ? `<button type="button" class="btn vert insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">Voir les inscrits / S'inscrire</button>` : (e.type === "k-c" ? `<a class="btn vert" href="#ecole">Le cours</a>` : "")}</li>`).join("")
       : `<li>Pas de tournoi ni de cours ce jour-là.</li>`;
     $("mJour").hidden = false; $("mSeance").hidden = true; $("mNote").hidden = true;
     $("modal").hidden = false; setTimeout(() => $("mClose").focus(), 50);
@@ -1036,7 +1043,7 @@ footer a{color:#fff}
       const m = memo.lire(); m[cleMemo(k, s, joueur)] = r.code; memo.ecrire(m);
       try { localStorage.setItem("bridgeViryNom", joueur); } catch(er) {}
       inscrits.push({date:k, seance:s, joueur, partenaire});
-      rendre(); remplirModal(); $("mPart").value = ""; msg("C'est noté, vous êtes inscrit(e) !", "ok");
+      rendre(); remplirModal(); $("mPart").value = ""; msg(partenaire ? "C'est noté, vous êtes inscrit(e) !" : "C'est noté ! Vous apparaissez comme cherchant un partenaire.", "ok");
     }).catch(er => msg(er.message, "err")).finally(() => { $("mBtn").disabled = false; });
   });
 

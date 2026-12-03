@@ -139,17 +139,24 @@ header{position:sticky;top:0;z-index:20;color:var(--onfelt);box-shadow:0 2px 12p
 .aglist{display:none;margin-top:6px}
 .aglist li.vide{display:block}
 @media(max-width:700px){.agrid{display:none}.aglist{display:block}.tbl th,.tbl td{padding:10px;font-size:14px}}
-.fil{display:flex;align-items:stretch;background:#fff8e6;border-bottom:1px solid #ecdcb0;font-size:15px;overflow:hidden}
+.fil{display:flex;align-items:stretch;background:linear-gradient(90deg,#1b4d34,#22603f 50%,#1b4d34);border-top:2px solid #f6c950;border-bottom:2px solid #f6c950;font-size:17px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .fil[hidden]{display:none}
-.fil-tag{flex:none;display:flex;align-items:center;background:var(--red);color:#fff;font-weight:800;padding:9px 16px;text-decoration:none;z-index:1}
+.fil-tag{flex:none;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e0313d,#b3141f);color:#fff;font-weight:900;letter-spacing:.5px;text-transform:uppercase;font-size:15px;padding:10px 20px 10px 16px;text-decoration:none;z-index:1;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.fil-tag::before{content:"";width:10px;height:10px;border-radius:50%;background:#f6c950;box-shadow:0 0 0 0 rgba(246,201,80,.8);animation:filPouls 1.6s infinite}
+@keyframes filPouls{70%{box-shadow:0 0 0 9px rgba(246,201,80,0)}100%{box-shadow:0 0 0 0 rgba(246,201,80,0)}}
 .fil-piste{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-.fil-rail{display:inline-flex;white-space:nowrap;animation:filDefile var(--duree,40s) linear infinite;padding:9px 0}
+.fil-rail{display:inline-flex;align-items:center;white-space:nowrap;animation:filDefile var(--duree,40s) linear infinite;padding:10px 0}
 .fil:hover .fil-rail,.fil:focus-within .fil-rail{animation-play-state:paused}
-.fil-rail a{color:var(--ink);text-decoration:none;padding:0 26px;border-right:1px solid #e2cf96}
-.fil-rail a:hover,.fil-rail a:focus-visible{color:var(--red);text-decoration:underline}
-.fil-rail time{color:var(--red);font-weight:800;margin-right:8px}
+.fil-rail a{color:#fff;text-decoration:none;padding:0 8px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.fil-rail a:hover,.fil-rail a:focus-visible{color:#f6c950}
+.fil-rail time{background:#f6c950;color:#1b241e;font-weight:900;font-size:14px;padding:2px 10px;border-radius:999px}
+.fil-rail .neuf{background:#e0313d;color:#fff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;animation:filClin 1.2s ease-in-out infinite alternate}
+@keyframes filClin{from{transform:scale(1)}to{transform:scale(1.12)}}
+.fil-rail .sep{font-size:20px;padding:0 18px}
+.fil-rail .sep.r{color:#ff6b74}.fil-rail .sep.n{color:#fff}
 @keyframes filDefile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.fil-piste{overflow-x:auto}.fil-rail{animation:none}}
+@media (prefers-reduced-motion:reduce){.fil-piste{overflow-x:auto}.fil-rail,.fil-rail .neuf,.fil-tag::before{animation:none}}
+@media (max-width:600px){.fil{font-size:15px}.fil-tag{font-size:12px;padding:9px 14px 9px 10px}}
 .news-mini{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .news-mini a{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
 .news-mini a:hover,.news-mini a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
@@ -381,7 +388,7 @@ footer a{color:#fff}
   </nav>
 </header>
 <div id="bandeau" class="annonce" role="status" hidden></div>
-<div id="filActus" class="fil" hidden><a class="fil-tag" href="#actualites">📰 Actualités</a><div class="fil-piste"><div class="fil-rail" id="filRail"></div></div></div>
+<div id="filActus" class="fil" hidden><a class="fil-tag" href="#actualites">Actualités</a><div class="fil-piste"><div class="fil-rail" id="filRail"></div></div></div>
 
 <main>
 
@@ -911,7 +918,8 @@ footer a{color:#fff}
     const resumeDe = a => String(a.resume || a.texte || "").replace(/\s+/g, " ").trim();
     /* Bandeau défilant de toutes les actualités */
     if (tri.length) {
-      const items = tri.map(a => `<a href="#actualites" data-actu="${a.cle}"><time>${fmt(a.date)}</time>${esc(a.titre)}</a>`).join("");
+      const seps = ["♠","♥","♦","♣"], recent = d => d && (new Date() - new Date(d)) < 14 * 864e5;
+      const items = tri.map((a, k) => `<a href="#actualites" data-actu="${a.cle}">${recent(a.date) ? '<span class="neuf">NOUVEAU</span>' : ""}<time>${fmt(a.date)}</time>${esc(a.titre)}</a><span class="sep ${k % 4 === 1 || k % 4 === 2 ? "r" : "n"}" aria-hidden="true">${seps[k % 4]}\uFE0E</span>`).join("");
       $("filRail").innerHTML = items + items.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
       $("filRail").style.setProperty("--duree", Math.max(25, tri.length * 9) + "s");
       $("filActus").hidden = false;

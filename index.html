@@ -139,6 +139,27 @@ header{position:sticky;top:0;z-index:20;color:var(--onfelt);box-shadow:0 2px 12p
 .aglist{display:none;margin-top:6px}
 .aglist li.vide{display:block}
 @media(max-width:700px){.agrid{display:none}.aglist{display:block}.tbl th,.tbl td{padding:10px;font-size:14px}}
+.fil{display:flex;align-items:stretch;background:#fff8e6;border-bottom:1px solid #ecdcb0;font-size:15px;overflow:hidden}
+.fil[hidden]{display:none}
+.fil-tag{flex:none;display:flex;align-items:center;background:var(--red);color:#fff;font-weight:800;padding:9px 16px;text-decoration:none;z-index:1}
+.fil-piste{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.fil-rail{display:inline-flex;white-space:nowrap;animation:filDefile var(--duree,40s) linear infinite;padding:9px 0}
+.fil:hover .fil-rail,.fil:focus-within .fil-rail{animation-play-state:paused}
+.fil-rail a{color:var(--ink);text-decoration:none;padding:0 26px;border-right:1px solid #e2cf96}
+.fil-rail a:hover,.fil-rail a:focus-visible{color:var(--red);text-decoration:underline}
+.fil-rail time{color:var(--red);font-weight:800;margin-right:8px}
+@keyframes filDefile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.fil-piste{overflow-x:auto}.fil-rail{animation:none}}
+.news-mini{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.news-mini a{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.news-mini a:hover,.news-mini a:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.news-mini .mi{flex:none;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--felt);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.news-mini .mi img{width:100%;height:100%;object-fit:cover}
+.news-mini time{display:block;color:var(--red);font-weight:800;font-size:14px}
+.news-mini b{display:block;font-size:17px;line-height:1.25}
+.news-mini small{display:block;color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.news-mini .tx{min-width:0}
+.art.flash{box-shadow:0 0 0 4px var(--red)}
 .annonce{background:var(--red);color:#fff;text-align:center;font-weight:700;padding:12px max(5vw,16px);font-size:16px}
 .ph img{width:100%;height:100%;object-fit:cover;border-radius:14px}.ph.img{padding:0;position:relative;overflow:hidden}.ph.img b{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:linear-gradient(transparent,#000a);text-align:left}
 .art .pic img{width:100%;height:100%;object-fit:cover}
@@ -360,6 +381,7 @@ footer a{color:#fff}
   </nav>
 </header>
 <div id="bandeau" class="annonce" role="status" hidden></div>
+<div id="filActus" class="fil" hidden><a class="fil-tag" href="#actualites">📰 Actualités</a><div class="fil-piste"><div class="fil-rail" id="filRail"></div></div></div>
 
 <main>
 
@@ -419,7 +441,7 @@ footer a{color:#fff}
   <section class="band">
     <div class="wrap duo">
       <div><h2>Cette semaine au club</h2><ul class="next" data-next="4"></ul><p style="margin-top:14px"><a href="#calendrier" style="color:var(--red);font-weight:700">Tout le calendrier</a> · <a href="#covoiturage" style="color:var(--red);font-weight:700">🚗 Covoiturage</a></p></div>
-      <div><h2>Dernière actualité</h2><div class="news" data-news="1" style="margin-top:0"></div></div>
+      <div><h2>Les dernières actualités</h2><ul class="news-mini" id="newsMini"></ul><p style="margin-top:14px"><a href="#actualites" style="color:var(--red);font-weight:700">Toutes les actualités</a></p></div>
     </div>
   </section>
 </div>
@@ -881,11 +903,23 @@ footer a{color:#fff}
       const img = image(a.photo);
       let resume = String(a.resume || "").trim(), texte = String(a.texte || "").trim();
       if (!resume && texte) { const p = texte.split(/\n\s*\n/); resume = p.shift(); texte = p.join("\n\n"); }
-      return `<article class="art"><div class="pic${img ? " photo" : ""}${i % 2 === 0 ? " r" : ""}">${img ? `<a href="${esc(img)}" target="_blank" rel="noopener" title="Voir l'image en grand"><img src="${esc(img)}" alt="" loading="lazy"></a>` : symboles[i % 4]}</div><div class="in">
+      return `<article class="art" id="actu-${esc(a.cle)}"><div class="pic${img ? " photo" : ""}${i % 2 === 0 ? " r" : ""}">${img ? `<a href="${esc(img)}" target="_blank" rel="noopener" title="Voir l'image en grand"><img src="${esc(img)}" alt="" loading="lazy"></a>` : symboles[i % 4]}</div><div class="in">
         <time datetime="${esc(a.date)}">${fmt(a.date)}</time><h3>${esc(a.titre)}</h3><div class="chapo">${miseEnForme(resume)}</div>
         ${texte ? `<div class="full">${miseEnForme(texte)}</div><button class="more" type="button" aria-expanded="false">Lire la suite</button>` : ""}</div></article>`;
     };
-    const tri = [...actus].sort(parDateDesc);
+    const tri = [...actus].sort(parDateDesc).map((a, k) => ({...a, cle: k}));
+    const resumeDe = a => String(a.resume || a.texte || "").replace(/\s+/g, " ").trim();
+    /* Bandeau défilant de toutes les actualités */
+    if (tri.length) {
+      const items = tri.map(a => `<a href="#actualites" data-actu="${a.cle}"><time>${fmt(a.date)}</time>${esc(a.titre)}</a>`).join("");
+      $("filRail").innerHTML = items + items.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
+      $("filRail").style.setProperty("--duree", Math.max(25, tri.length * 9) + "s");
+      $("filActus").hidden = false;
+    } else $("filActus").hidden = true;
+    /* Accueil : les 4 dernières actualités */
+    $("newsMini").innerHTML = tri.slice(0, 4).map((a, i) => { const img = image(a.photo);
+      return `<li><a href="#actualites" data-actu="${a.cle}"><span class="mi">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : symboles[i % 4]}</span><span class="tx"><time>${fmt(a.date)}</time><b>${esc(a.titre)}</b>${resumeDe(a) ? `<small>${esc(resumeDe(a))}</small>` : ""}</span></a></li>`; }).join("")
+      || `<li class="vide">Aucune actualité pour le moment.</li>`;
     document.querySelectorAll("[data-news]").forEach(box => {
       const n = box.dataset.news === "all" ? tri.length : +box.dataset.news;
       box.innerHTML = tri.slice(0, n).map(carte).join("") || `<p class="vide">Aucune actualité pour le moment.</p>`;
@@ -1108,6 +1142,10 @@ footer a{color:#fff}
 
   /* ----- Actualités : lire la suite ----- */
   document.addEventListener("click", e => {
+    const lien = e.target.closest("[data-actu]");
+    if (lien) { setTimeout(() => { const art = document.getElementById("actu-" + lien.dataset.actu); if (!art) return;
+      if (art.querySelector(".more") && !art.classList.contains("open")) art.querySelector(".more").click();
+      art.scrollIntoView({behavior: "smooth", block: "start"}); art.classList.add("flash"); setTimeout(() => art.classList.remove("flash"), 1800); }, 120); return; }
     const b = e.target.closest(".more"); if (!b) return;
     const art = b.closest(".art"); const open = art.classList.toggle("open");
     b.textContent = open ? "Réduire" : "Lire la suite"; b.setAttribute("aria-expanded", open);

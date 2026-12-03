@@ -101,7 +101,9 @@ header{position:sticky;top:0;z-index:20;color:var(--onfelt);box-shadow:0 2px 12p
 .full{display:none}.art.open .full{display:block}
 .art .chapo p,.art .full p{margin:0 0 12px;font-size:16px}
 .art .st{font-family:inherit;font-size:16px;font-weight:800;color:var(--felt);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.5px}
-.art .pic.photo{height:200px;background:#eee}.art .pic.photo a{display:block;width:100%;height:100%}
+.art .pic.photo{height:auto;background:#f3efe6;padding:12px;border-bottom:1px solid var(--line)}
+.art .pic.photo a{display:block;width:100%;cursor:zoom-in}
+.art .pic.photo img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 /* Tableaux */
 .tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 .tbl th,.tbl td{padding:14px 18px;text-align:left;border-top:1px solid var(--line)}

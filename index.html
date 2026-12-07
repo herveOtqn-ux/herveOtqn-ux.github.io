@@ -924,11 +924,15 @@ footer a{color:#fff}
     const tri = [...actus].sort(parDateDesc).map((a, k) => ({...a, cle: k}));
     const resumeDe = a => String(a.resume || a.texte || "").replace(/\s+/g, " ").trim();
     /* Bandeau défilant de toutes les actualités */
-    if (tri.length) {
+    /* Bandeau : seulement les actualités dont la date n'est pas passée (à défaut, les 3 plus récentes) */
+    const aujBandeau = iso(new Date());
+    let pourBandeau = tri.filter(a => a.date && a.date >= aujBandeau);
+    if (!pourBandeau.length) pourBandeau = tri.slice(0, 3);
+    if (pourBandeau.length) {
       const seps = ["♠","♥","♦","♣"], recent = d => d && (new Date() - new Date(d)) < 14 * 864e5;
-      const items = tri.map((a, k) => `<a href="#actualites" data-actu="${a.cle}">${recent(a.date) ? '<span class="neuf">NOUVEAU</span>' : ""}<time>${fmt(a.date)}</time>${esc(a.titre)}</a><span class="sep ${k % 4 === 1 || k % 4 === 2 ? "r" : "n"}" aria-hidden="true">${seps[k % 4]}\uFE0E</span>`).join("");
+      const items = pourBandeau.sort((x, y) => (x.date || "").localeCompare(y.date || "")).map((a, k) => `<a href="#actualites" data-actu="${a.cle}">${recent(a.date) ? '<span class="neuf">NOUVEAU</span>' : ""}<time>${fmt(a.date)}</time>${esc(a.titre)}</a><span class="sep ${k % 4 === 1 || k % 4 === 2 ? "r" : "n"}" aria-hidden="true">${seps[k % 4]}\uFE0E</span>`).join("");
       $("filRail").innerHTML = items + items.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
-      $("filRail").style.setProperty("--duree", Math.max(25, tri.length * 9) + "s");
+      $("filRail").style.setProperty("--duree", Math.max(25, pourBandeau.length * 9) + "s");
       $("filActus").hidden = false;
     } else $("filActus").hidden = true;
     /* Accueil : les 4 dernières actualités */

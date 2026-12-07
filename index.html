@@ -199,6 +199,11 @@ button.e1:hover,button.e1:focus-visible{filter:brightness(1.12);outline:2px soli
 #mForm{margin-top:0;align-content:start}
 .mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:6px}
 .mdroite{background:var(--bg);border-radius:14px;padding:14px}
+#bulleInfo{position:fixed;z-index:400;max-width:300px;background:#1b241e;color:#fff;font-size:15px;line-height:1.45;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;white-space:pre-line;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#bulleInfo.vis{opacity:1;transform:none}
+#bulleInfo b{display:block;color:#f6c950;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+#bulleInfo::after{content:"";position:absolute;left:var(--fl,20px);top:100%;border:7px solid transparent;border-top-color:#1b241e}
+#bulleInfo.dessous::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#1b241e}
 .cherche{display:inline-block;background:#fff3cd;color:#7a5a00;font-weight:700;font-size:14px;padding:2px 8px;border-radius:999px;margin-left:4px}
 .mdroite h4{margin-top:0!important}
 .mdroite .mliste{background:var(--card)}
@@ -897,7 +902,7 @@ footer a{color:#fff}
     document.querySelectorAll("[data-next]").forEach(ul => {
       ul.innerHTML = av.slice(0, +ul.dataset.next).map(p =>
         `<li><div class="day">${p.jour.getDate()}<small>${jours[p.jour.getDay()]} ${mois[p.jour.getMonth()]}</small></div>
-         <div class="ev"><b>${esc(p.nom)}</b><span>${esc(p.info)}</span>${inscriptible(iso(p.jour), p) ? nomsLigne(iso(p.jour), p.nom) : ""}${inscriptible(iso(p.jour), p) ? `<br><button type="button" class="insc insc-lien" data-d="${iso(p.jour)}" data-s="${esc(p.nom)}" data-h="${esc(p.heure)}">S'inscrire${txtNb(iso(p.jour), p.nom)}</button>` : ""}</div><div class="time">${esc(p.heure)}</div></li>`).join("")
+         <div class="ev"><b>${esc(p.nom)}</b><span>${esc(p.info)}</span>${inscriptible(iso(p.jour), p) ? nomsLigne(iso(p.jour), p.nom) : ""}${inscriptible(iso(p.jour), p) ? `<br><button type="button" class="insc insc-lien"${bulle(iso(p.jour), p.nom)} data-d="${iso(p.jour)}" data-s="${esc(p.nom)}" data-h="${esc(p.heure)}">S'inscrire${txtNb(iso(p.jour), p.nom)}</button>` : ""}</div><div class="time">${esc(p.heure)}</div></li>`).join("")
         || `<li class="vide" style="display:block">Rien de prévu pour le moment.</li>`;
     });
 
@@ -982,13 +987,13 @@ footer a{color:#fff}
       const cls = (x.getMonth() !== m ? " hors" : "") + (iso(x) === auj ? " today" : "");
       h += `<div class="cell${cls}" data-jour="${iso(x)}" role="button" tabindex="0" aria-label="${x.getDate()} ${moisLong[x.getMonth()]}"><span class="num">${x.getDate()}</span>${duJour(x).map(e => { const k = iso(x), t = `${esc(e.heure)} ${esc(e.nom)}`;
         const n = nbJoueurs(k, e.nom);
-        return inscriptible(k, e) ? `<span class="e1 ${e.type}">${t}${n ? `<span class="nb">${txtCompte(k, e.nom, true)}</span>` : ""}</span><button type="button" class="mini-insc insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire</button>` : `<span class="e1 ${e.type}">${t}</span>`; }).join("")}</div>`;
+        return inscriptible(k, e) ? `<span class="e1 ${e.type}">${t}${n ? `<span class="nb"${bulle(k, e.nom)}>${txtCompte(k, e.nom, true)}</span>` : ""}</span><button type="button" class="mini-insc insc"${bulle(k, e.nom)} data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire</button>` : `<span class="e1 ${e.type}">${t}</span>`; }).join("")}</div>`;
     }
     $("grille").innerHTML = h;
     let l = "";
     for (let j = 1; j <= new Date(an, m + 1, 0).getDate(); j++) {
       const x = new Date(an, m, j);
-      duJour(x).forEach(e => { const k = iso(x); l += `<li><div class="day">${j}<small>${jours[x.getDay()]}</small></div><div class="ev"><b><i class="pt ${e.type}"></i>${esc(e.nom)}</b>${inscriptible(k, e) ? `<button type="button" class="insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire${txtNb(k, e.nom)}</button>` : ""}</div><div class="time">${esc(e.heure)}</div></li>`; });
+      duJour(x).forEach(e => { const k = iso(x); l += `<li><div class="day">${j}<small>${jours[x.getDay()]}</small></div><div class="ev"><b><i class="pt ${e.type}"></i>${esc(e.nom)}</b>${inscriptible(k, e) ? `<button type="button" class="insc"${bulle(k, e.nom)} data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire${txtNb(k, e.nom)}</button>` : ""}</div><div class="time">${esc(e.heure)}</div></li>`; });
     }
     $("agliste").innerHTML = l || `<li class="vide">Rien de prévu ce mois-ci.</li>`;
   };
@@ -1010,6 +1015,8 @@ footer a{color:#fff}
   const paires = (k, s) => deLaSeance(k, s).map(i => i.partenaire ? `${i.joueur} & ${i.partenaire}` : `🔎 ${i.joueur} cherche un partenaire`);
   const nomsCase = (k, s) => { const p = paires(k, s); if (!p.length) return "";
     return `<span class="noms">${p.slice(0, 4).map(x => `<span>${esc(x)}</span>`).join("")}${p.length > 4 ? `<span class="plus">+ ${p.length - 4} autre${p.length > 5 ? "s" : ""}</span>` : ""}</span>`; };
+  /* Bulle d'information : noms des paires au survol de la souris */
+  const bulle = (k, s) => { const p = paires(k, s); return p.length ? ` data-tip="${esc(p.join("\n"))}"` : ""; };
   const nomsLigne = (k, s) => { const p = paires(k, s); return p.length ? `<span class="nomsl"><b>Paires inscrites :</b> ${p.map(esc).join(" · ")}</span>` : ""; };
   const txtNb = (k, s) => { const n = nbJoueurs(k, s); return n ? ` · ${txtCompte(k, s)}` : ""; };
   const memo = { lire(){ try { return JSON.parse(localStorage.getItem("bridgeViryInscr") || "{}"); } catch(e) { return {}; } },
@@ -1228,6 +1235,29 @@ footer a{color:#fff}
   $("visio").addEventListener("touchstart", e => { xDepart = e.touches[0].clientX; }, {passive: true});
   $("visio").addEventListener("touchend", e => { if (xDepart == null) return; const dx = e.changedTouches[0].clientX - xDepart; xDepart = null;
     if (Math.abs(dx) > 50) { diapo(false); avancer(dx < 0 ? 1 : -1); } });
+
+  /* Bulle des paires inscrites (survol à la souris) */
+  const bulleEl = document.createElement("div"); bulleEl.id = "bulleInfo"; bulleEl.setAttribute("role", "tooltip"); document.body.appendChild(bulleEl);
+  let bulleCible = null;
+  const cacherBulle = () => { bulleEl.classList.remove("vis"); bulleCible = null; };
+  const montrerBulle = el => {
+    bulleCible = el;
+    bulleEl.innerHTML = "<b>Paires inscrites</b>" + esc(el.dataset.tip);
+    bulleEl.classList.remove("dessous"); bulleEl.style.left = "0px"; bulleEl.style.top = "0px";
+    const r = el.getBoundingClientRect(), b = bulleEl.getBoundingClientRect();
+    let x = Math.min(Math.max(8, r.left + r.width / 2 - b.width / 2), innerWidth - b.width - 8), y = r.top - b.height - 10;
+    if (y < 8) { y = r.bottom + 10; bulleEl.classList.add("dessous"); }
+    bulleEl.style.left = x + "px"; bulleEl.style.top = y + "px";
+    bulleEl.style.setProperty("--fl", Math.min(Math.max(12, r.left + r.width / 2 - x - 7), b.width - 26) + "px");
+    bulleEl.classList.add("vis");
+  };
+  if (matchMedia("(hover: hover)").matches) {
+    document.addEventListener("mouseover", e => { const el = e.target.closest("[data-tip]"); if (el && el !== bulleCible) montrerBulle(el); else if (!el && bulleCible) cacherBulle(); });
+    document.addEventListener("focusin", e => { const el = e.target.closest("[data-tip]"); if (el) montrerBulle(el); });
+    document.addEventListener("focusout", cacherBulle);
+    addEventListener("scroll", cacherBulle, {passive: true});
+    document.addEventListener("click", cacherBulle);
+  }
 
   const route = () => {
     const id = decodeURIComponent(location.hash.slice(1)) || "accueil";

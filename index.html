@@ -1130,6 +1130,18 @@ footer a{color:#fff}
     chargerInscrits().catch(() => {});
   };
   const fermerModal = () => { $("modal").hidden = true; seanceOuverte = null; };
+  /* Survol d'une date à la souris : même chose qu'un clic, après une demi-seconde (pas sur écran tactile) */
+  if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    let survol = null, minuterie = 0, bloque = null;
+    document.addEventListener("mouseover", e => {
+      const c = e.target.closest && e.target.closest(".cell[data-jour]");
+      if (c === survol) return;
+      survol = c; clearTimeout(minuterie);
+      if (!c) { bloque = null; return; }
+      if (c === bloque) return;
+      minuterie = setTimeout(() => { if (survol === c && $("modal").hidden) { bloque = c; ouvrirJour(c.dataset.jour); } }, 500);
+    });
+  }
   document.addEventListener("click", e => {
     const b = e.target.closest(".insc"); if (b) { e.preventDefault(); ouvrirModal(b.dataset.d, b.dataset.s, b.dataset.h); return; }
     if (e.target.closest("#mJour a")) { fermerModal(); return; }

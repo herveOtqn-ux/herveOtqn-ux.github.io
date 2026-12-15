@@ -666,7 +666,7 @@ footer a{color:#fff}
   </div>
   <div class="sec" id="probleme">
     <h2>Le problème de la semaine</h2>
-    <p>Un petit problème d'enchère ou d'entame, dans le système du club (SEF). Cliquez sur votre réponse : la solution s'affiche. Un nouveau problème arrive chaque lundi.</p>
+    <p>Un problème d'enchères, d'entame, de jeu de la carte ou de défense, dans le système du club (SEF). Cliquez sur votre réponse : la solution s'affiche. Un nouveau problème arrive chaque lundi.</p>
     <div id="pbZone"></div>
   </div>
 
@@ -954,59 +954,7 @@ footer a{color:#fff}
     };
     afficherDonne();
 
-    const PROBLEMES=[
-{theme:"Ouverture",titre:"Votre première enchère",donneur:"S",vul:"Personne",main:{S:"AR874",H:"R5",D:"D63",C:"V72"},enc:[],q:"Quelle est votre enchère ?",choix:["1♠","1SA","1♣","Passe"],bon:0,sol:"Avec 13 points H et 5 piques, on ouvre d'une majeure cinquième : 1♠. Le 1SA demande une main régulière de 15 à 17 H, et on ne choisit pas une mineure quand on a une majeure de 5 cartes."},
-{theme:"Ouverture",titre:"Main régulière",donneur:"S",vul:"Nord-Sud",main:{S:"RV5",H:"AD4",D:"R962",C:"D103"},enc:[],q:"Quelle est votre enchère ?",choix:["1♦","1SA","1♣","2SA"],bon:1,sol:"15 H et une main régulière (3-3-4-3) : c'est exactement l'ouverture de 1SA (15 à 17 H). Le 2SA demande 20-21 H, et ouvrir d'une mineure cacherait la force et la forme de la main."},
-{theme:"Sans-Atout",titre:"Une majeure quatrième",donneur:"N",vul:"Est-Ouest",main:{S:"RV84",H:"D73",D:"A52",C:"1064"},enc:["1N","P"],q:"Votre partenaire ouvre de 1SA. Quelle est votre enchère ?",choix:["2♣","3SA","2♥","Passe"],bon:0,sol:"10 H et 4 piques : faites le Stayman 2♣. Si Nord a aussi 4 piques, on jouera 4♠ ; sinon, vous direz 3SA. Attention, 2♥ serait un Texas pour les piques : il promet 5 cartes."},
-{theme:"Sans-Atout",titre:"Main faible et longue couleur",donneur:"N",vul:"Personne",main:{S:"D109652",H:"73",D:"84",C:"V52"},enc:["1N","P"],q:"Votre partenaire ouvre de 1SA. Quelle est votre enchère ?",choix:["Passe","2♠","2♥","2♣"],bon:2,sol:"Avec 6 piques et une main faible, faites un Texas : 2♥ demande à Nord de dire 2♠, et vous passerez. Le contrat sera joué par Nord, main forte cachée. Dans notre système, 2♠ n'est pas naturel : c'est le Texas mineur."},
-{theme:"Deux faibles",titre:"Six belles cartes",donneur:"S",vul:"Personne",main:{S:"RDV975",H:"83",D:"V74",C:"62"},enc:[],q:"Quelle est votre enchère ?",choix:["1♠","2♠","3♠","Passe"],bon:1,sol:"7 H et 6 piques avec deux gros honneurs : c'est l'ouverture faible de 2♠ (6 cartes, 6 à 10 H). Pas assez de points pour ouvrir de 1♠, et le barrage à 3 demande 7 cartes."},
-{theme:"Majeures",titre:"Soutenir son partenaire",donneur:"N",vul:"Nord-Sud",main:{S:"R72",H:"D954",D:"A83",C:"V62"},enc:["1H","P"],q:"Votre partenaire ouvre de 1♥. Quelle est votre enchère ?",choix:["2♥","3♥","2SA","4♥"],bon:0,sol:"10 H, 4 atouts et aucune courte : c'est un soutien simple à 2♥ (6 à 10 points). Le soutien à 3♥ promet 4 atouts et 11-12 H, et le 2SA fitté 11 H et plus."},
-{theme:"Majeures",titre:"Le 2SA fitté",donneur:"N",vul:"Tous",main:{S:"D84",H:"A72",D:"RV53",C:"R96"},enc:["1S","P"],q:"Votre partenaire ouvre de 1♠. Quelle est votre enchère ?",choix:["2♠","4♠","2SA","2♦"],bon:2,sol:"13 H et 3 atouts : la manche est assurée. Le 2SA fitté le dit en une seule enchère (3 atouts ou plus, 11 H et plus, forcing de manche). Nord décrira ensuite sa main : singleton, main forte ou minimum."},
-{theme:"Compétition",titre:"Le contre Spoutnik",donneur:"N",vul:"Personne",main:{S:"73",H:"RV84",D:"D1052",C:"R63"},enc:["1C","1S"],q:"Nord ouvre de 1♣, Est intervient à 1♠. Quelle est votre enchère ?",choix:["2♥","Contre","1SA","Passe"],bon:1,sol:"Le contre Spoutnik montre 4 cartes dans la majeure non nommée (ici les cœurs) et au moins 6 H. Le 2♥ demanderait 5 cartes et 10 H au palier de 2, et 1SA promettrait un arrêt à pique."},
-{theme:"Compétition",titre:"Le cue-bid Michaels",donneur:"E",vul:"Nord-Sud",main:{S:"RD1074",H:"AV865",D:"3",C:"72"},enc:["1D"],q:"Est ouvre de 1♦. Quelle est votre enchère ?",choix:["1♠","2♦","Contre","2SA"],bon:1,sol:"Avec 5 piques et 5 cœurs, le cue-bid Michaels 2♦ montre les deux majeures d'un coup. Votre partenaire choisira la meilleure. 2SA montrerait les deux couleurs les moins chères non nommées (ici trèfle et cœur)."},
-{theme:"Défense contre 1SA",titre:"Le Multi-Landy",donneur:"E",vul:"Personne",main:{S:"AV9643",H:"R5",D:"84",C:"D72"},enc:["1N"],q:"Est ouvre de 1SA. Quelle est votre enchère ?",choix:["2♠","2♦","2♣","Passe"],bon:1,sol:"En Multi-Landy, 2♦ montre une majeure sixième. Votre partenaire dira 2♥ « passe ou corrige » et vous corrigerez à 2♠. Le 2♠ direct montrerait 5 piques et une mineure de 4 cartes, et 2♣ les deux majeures."},
-{theme:"Chelem",titre:"Répondre au Blackwood",donneur:"S",vul:"Nord-Sud",main:{S:"A5",H:"RD1084",D:"A72",C:"D93"},enc:["1H","P","2N","P","3H","P","4N","P"],q:"Votre partenaire demande vos clés (Blackwood 5 clés 30-41). Quelle est votre réponse ?",choix:["5♣","5♦","5♥","5♠"],bon:0,sol:"Vous avez 3 clés : l'As de pique, l'As de carreau et le Roi d'atout. Dans le Blackwood 30-41, 5♣ = 0 ou 3 clés. Nord saura que ce sont 3 avec vos enchères fortes."},
-{theme:"Entame",titre:"Entamer contre 3SA",donneur:"E",vul:"Personne",main:{S:"RV1063",H:"82",D:"A74",C:"953"},enc:["1N","P","3N","P","P","P"],q:"Est joue 3SA. Quelle est votre entame ?",choix:["Valet de pique","6 de pique","As de carreau","8 de cœur"],bon:0,sol:"Contre Sans-Atout, on attaque sa couleur longue. Avec Roi-Valet-10, on a une séquence intérieure : on entame du Valet. La carte protège votre Roi et affranchit la couleur. L'As de carreau sert plus tard pour reprendre la main."},
-{theme:"Compétition",titre:"Le 2SA Truscott",donneur:"N",vul:"Est-Ouest",main:{S:"D1063",H:"R82",D:"A754",C:"D4"},enc:["1S","X"],q:"Nord ouvre de 1♠, Est contre. Quelle est votre enchère ?",choix:["3♠","Surcontre","2SA","2♠"],bon:2,sol:"Avec 4 atouts et 11 H, le 2SA Truscott montre un soutien limite ou plus. Le surcontre montrerait 11 H sans fit, 3♠ un barrage faible et 2♠ un soutien de 6 à 10 points."},
-{theme:"Compétition",titre:"Le réveil",donneur:"O",vul:"Personne",main:{S:"RV873",H:"64",D:"D82",C:"V73"},enc:["1H","P","P"],q:"Ouest ouvre de 1♥, et après deux passes, c'est à vous. Quelle est votre enchère ?",choix:["Passe","1♠","Contre","2♠"],bon:1,sol:"En 4e position, on réveille plus léger, car votre partenaire a sans doute des points qu'il n'a pas pu montrer. 7 H et 5 piques suffisent pour dire 1♠. Le contre demanderait une courte à cœur et 9 H au moins."},
-{theme:"Ouverture",titre:"Une longue mineure",donneur:"S",vul:"Personne",main:{S:"7",H:"94",D:"ARDV852",C:"1063"},enc:[],q:"Quelle est votre enchère ?",choix:["1♦","3♦","3SA","5♦"],bon:2,sol:"Une mineure de 7 cartes maîtresse, sans As ni Roi à côté : c'est le 3SA « gambling ». Votre partenaire passera s'il a les arrêts dans les autres couleurs ; sinon, il dira 4♣ « passe ou corrige » et vous corrigerez à 4♦."}
-];
-    let decalPb = 0;
-    const afficherProbleme = () => {
-      const z = $("pbZone"); if (!z) return;
-      const lundi = lundiDe(new Date()); lundi.setDate(lundi.getDate() + 7 * decalPb);
-      const n = Math.round((lundi - new Date(2026, 11, 14)) / 6048e5), L = PROBLEMES.length, P = PROBLEMES[((n % L) + L) % L];
-      const coul = {S:["♠︎",""],H:["♥︎","r"],D:["♦︎","r"],C:["♣︎",""]};
-      const main = ["S","H","D","C"].map(k => `<span><span class="${coul[k][1]}">${coul[k][0]}</span> ${P.main[k] ? esc(P.main[k]).replace(/(\S)(?=\S)/g, (m, a, o, t) => (a === "1" && t[o+1] === "0") ? a : a + " ") : "—"}</span>`).join("");
-      const sieges = ["N","E","S","O"], noms = {N:"Nord",E:"Est",S:"Sud",O:"Ouest"};
-      const appel = c => c === "P" ? "Passe" : c === "X" ? "Contre" : c === "XX" ? "Surcontre" : c[0] + ({C:"♣︎",D:"♦︎",H:"♥︎",S:"♠︎",N:"SA"})[c[1]];
-      let enc = "";
-      const entame = /entame/i.test(P.q);
-      if (P.enc.length || !entame) {
-        const cases = Array(sieges.indexOf(P.donneur)).fill("").concat(P.enc.map(appel));
-        if (!entame) cases.push("?");
-        const lignes = []; for (let i = 0; i < cases.length; i += 4) lignes.push(cases.slice(i, i + 4));
-        enc = `<table class="pb-enc"><tr>${sieges.map(x => `<th>${noms[x]}</th>`).join("")}</tr>${lignes.map(l => `<tr>${l.map((c, j) => `<td class="${c === "?" ? "moi" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
-      }
-      const quand = lundi.toLocaleDateString("fr-FR", {day: "numeric", month: "long"});
-      z.innerHTML = `<div class="donne-nav"><button type="button" id="pPrec" ${decalPb <= -8 ? "disabled" : ""}>&#9664; Semaine précédente</button>
-        <span>Semaine du lundi ${quand} · <b>${esc(P.theme)}</b></span>
-        <button type="button" id="pSuiv" ${decalPb >= 0 ? "hidden" : ""}>Semaine suivante &#9654;</button></div>
-        <div class="pb"><div><h3>${esc(P.titre)}</h3><div class="pb-main" aria-label="Votre main, en Sud">${main}</div>
-          <div class="pb-info">Vous êtes Sud · Donneur : ${noms[P.donneur]} · Vulnérabilité : ${esc(P.vul)}</div>${enc}</div>
-        <div><div class="pb-q">${esc(P.q)}</div><div class="pb-choix">${P.choix.map((c, i) => `<button type="button" data-i="${i}"><b>${"ABCD"[i]}</b>${esc(c)}</button>`).join("")}</div>
-          <div class="pb-sol" id="pbSol" hidden role="status"></div></div></div>`;
-      z.querySelectorAll(".pb-choix button").forEach(b => b.onclick = () => {
-        const i = +b.dataset.i, bon = i === P.bon;
-        z.querySelectorAll(".pb-choix button").forEach(x => { x.disabled = true; if (+x.dataset.i === P.bon) x.classList.add("ok"); });
-        if (!bon) b.classList.add("ko");
-        const s = $("pbSol"); s.hidden = false;
-        s.innerHTML = `<b>${bon ? "&#127881; Bravo, c'est la bonne réponse !" : `Pas tout à fait : la bonne réponse est ${"ABCD"[P.bon]}, ${esc(P.choix[P.bon])}.`}</b><br>${esc(P.sol)}`;
-      });
-      $("pPrec").onclick = () => { decalPb--; afficherProbleme(); };
-      $("pSuiv").onclick = () => { decalPb++; afficherProbleme(); };
-    };
-    afficherProbleme();
+
 
     /* Programme de la semaine */
     $("semaine").innerHTML = [...programme].sort((a,b) => ordre(a.jour) - ordre(b.jour))
@@ -1527,5 +1475,6 @@ document.getElementById('gcFermer').onclick=function(){f.hidden=true;document.do
   document.querySelectorAll(".lien-appli").forEach(function (b) { b.onclick = window.installerAppli; });
 })();
 </script>
+<script src="probleme-semaine.js" defer></script>
 </body>
 </html>

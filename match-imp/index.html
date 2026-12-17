@@ -67,6 +67,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
         <li>Avant le match, l'interface principale affiche un QR code « Préparer les tables ». Chaque table le scanne : elle reçoit les noms et le nombre de donnes.</li>
         <li>Pendant le match, chaque table enregistre ses résultats sur son téléphone.</li>
         <li>À la fin d'une manche (ou quand vous voulez), la table affiche son QR code et l'interface principale le scanne : les IMP se calculent.</li>
+        <li>Un seul téléphone par table suffit. Le capitaine adverse touche « Rejoindre le match de l'autre équipe », scanne la même préparation, puis les mêmes QR codes de table : il a sa propre feuille, vue de son côté.</li>
       </ol>
       <p style="margin:10px 0 0;font-size:14px">Tout reste sur les téléphones : rien n'est envoyé sur internet, aucun compte n'est nécessaire.</p>
     </div>
@@ -163,13 +164,13 @@ header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
   <p class="note">Notez les joueurs à l'avance (jusqu'à 6 par équipe) : ils restent enregistrés sur cet appareil uniquement. <span id="saved"></span></p>
   <div class="teams">
     <div class="team">
-      <h3>Votre équipe</h3>
+      <h3 id="hA">Votre équipe</h3>
       <label for="club1">Nom du club</label><input id="club1" autocomplete="off" placeholder="Ex. : Bridge Club de Viry-Châtillon">
       <label>Joueurs</label>
       <div class="pair" id="rosterUs"></div>
     </div>
     <div class="team">
-      <h3>Équipe adverse</h3>
+      <h3 id="hB">Équipe adverse</h3>
       <label for="club2">Nom du club</label><input id="club2" autocomplete="off" placeholder="Club adverse">
       <label>Joueurs</label>
       <div class="pair" id="rosterThem"></div>
@@ -226,13 +227,15 @@ header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
 </style>
 <section class="liaison card">
   <h2>Liaison avec les tables</h2>
-  <p class="note">Par QR code, sans internet. Les tables scannent la préparation, puis vous scannez leurs résultats.</p>
+  <p class="note">Par QR code, sans internet. Un seul téléphone par table suffit pour les deux équipes : chaque capitaine scanne le même QR code de table.</p>
   <div class="acts">
     <button type="button" id="showCfg" class="primary">Préparer les tables (QR code)</button>
     <button type="button" id="scanT1">Recevoir la table 1</button>
     <button type="button" id="scanT2">Recevoir la table 2</button>
     <button type="button" id="shareMain">Partager l'appli (QR code)</button>
+    <button type="button" id="joinMatch">Rejoindre le match de l'autre équipe</button>
   </div>
+  <p class="note" id="advNote" hidden style="margin-top:10px">Vous suivez le match préparé par l'autre capitaine : les mêmes téléphones de table servent aux deux équipes. Scannez les QR codes des tables comme lui.</p>
   <div class="recv" id="recvTxt"></div>
 </section>
 

@@ -18,7 +18,7 @@ const defLine=()=>({us1:[0,1],them1:[0,1],us2:[2,3],them2:[2,3]});
 const blankRoster=()=>({us:['','','','','',''],them:['','','','','','']});
 const PERS=[6,7,8,10,12];
 
-let S={per:8,tours:2,cur:0,mt:0,boards:[],names:{club1:'',club2:''},roster:blankRoster(),lineup:[],cfgTs:0,mid:'',recv:{}};
+let S={per:8,tours:2,cur:0,mt:0,boards:[],names:{club1:'',club2:''},roster:blankRoster(),lineup:[],cfgTs:0,mid:'',recv:{},adv:false};
 let role='';const db=null;
 const putBoard=()=>{};function touchCfg(){saveLocal()}
 const newMid=()=>Math.random().toString(36).slice(2,8);
@@ -77,8 +77,10 @@ function resOptions(sel,l,keep){
 const teamOf=k=>k.startsWith('us')?'us':'them';
 const pName=(team,i)=>(S.roster[team][i]||'').trim();
 const pairOf=(m,k)=>(S.lineup[m]?.[k]||[]).map(i=>i>=0?pName(teamOf(k),i):'').filter(Boolean).join(' / ');
-function clubs(){return[(S.names.club1||'').trim()||'Votre équipe',(S.names.club2||'').trim()||'Adversaires']}
-const SEATTXT={us1:['Table 1','Votre paire en Nord-Sud'],them1:['Table 1','Adversaires en Est-Ouest'],us2:['Table 2','Votre paire en Est-Ouest'],them2:['Table 2','Adversaires en Nord-Sud']};
+function clubs(){const a=(S.names.club1||'').trim(),b=(S.names.club2||'').trim();return S.adv?[b||'Votre équipe',a||'Adversaires']:[a||'Votre équipe',b||'Adversaires']}
+const SEATA={us1:['Table 1','Votre paire en Nord-Sud'],them1:['Table 1','Adversaires en Est-Ouest'],us2:['Table 2','Votre paire en Est-Ouest'],them2:['Table 2','Adversaires en Nord-Sud']};
+const SEATB={us1:['Table 1','Adversaires en Nord-Sud'],them1:['Table 1','Votre paire en Est-Ouest'],us2:['Table 2','Adversaires en Est-Ouest'],them2:['Table 2','Votre paire en Nord-Sud']};
+const SEATTXT=new Proxy({},{get:(o,k)=>(S.adv?SEATB:SEATA)[k]});
 
 /* ---------- local save ---------- */
 function saveLocal(){
@@ -91,7 +93,7 @@ function loadLocal(data){
   let old=null;
   if(d&&Array.isArray(d.boards)){
     const c=cleanCfg(d);
-    S={...S,...c,cur:int(d.cur,0,47,0),mt:int(d.mt,0,3,0),cfgTs:+d.cfgTs||0,mid:/^[a-z0-9]{4,10}$/.test(d.mid)?d.mid:'',recv:d.recv&&typeof d.recv==='object'?{1:+d.recv[1]||0,2:+d.recv[2]||0}:{},
+    S={...S,...c,cur:int(d.cur,0,47,0),mt:int(d.mt,0,3,0),cfgTs:+d.cfgTs||0,mid:/^[a-z0-9]{4,10}$/.test(d.mid)?d.mid:'',recv:d.recv&&typeof d.recv==='object'?{1:+d.recv[1]||0,2:+d.recv[2]||0}:{},adv:d.adv===true,
       boards:d.boards.slice(0,48).map(b=>{const s1=!!(b&&(b.s1??b.set)),s2=!!(b&&(b.s2??b.set));return{t1:cleanT(b?.t1),t2:cleanT(b?.t2),s1,s2}})};
     if(!d.roster)old=d.names||{};
   }else{try{old=JSON.parse(localStorage.getItem(OLDKEY)||'null')}catch(e){}}
@@ -136,6 +138,9 @@ function seatSel(){
   $('seats').innerHTML=box(1)+box(2);
 }
 function fillMainCfg(){
+  $('hA').textContent=S.adv?'Équipe adverse (qui a préparé le match)':'Votre équipe';$('hB').textContent=S.adv?'Votre équipe':'Équipe adverse';
+  $('club1').placeholder=S.adv?'Club adverse':'Ex. : Bridge Club de Viry-Châtillon';$('club2').placeholder=S.adv?'Votre club':'Club adverse';
+  $('advNote').hidden=!S.adv;
   $('per').value=S.per;$('tours').value=S.tours;
   $('club1').value=S.names.club1||'';$('club2').value=S.names.club2||'';
   buildRoster();seats();
@@ -148,16 +153,18 @@ function render(){
   $('jump').innerHTML=S.boards.map((x,k)=>`<option value="${k}">Donne ${k+1}${x.s1&&x.s2?' ✓':x.s1||x.s2?' ½':''}</option>`).join('');
   $('jump').value=i;$('prev').disabled=i===0;$('next').disabled=i===total()-1;
   const m=Math.floor(i/S.per),us1=pairOf(m,'us1'),us2=pairOf(m,'us2'),th1=pairOf(m,'them1'),th2=pairOf(m,'them2');
-  $('w1').textContent=(us1?us1+' (Nord-Sud)':'Votre paire en Nord-Sud')+(th1?' contre '+th1:'')+(b.s1?'':' · en attente');
-  $('w2').textContent=(us2?us2+' (Est-Ouest)':'Vos coéquipiers en Est-Ouest')+(th2?' contre '+th2:'')+(b.s2?'':' · en attente');
+  const [cA,cB]=[(S.names.club1||'').trim()||(S.adv?'Adversaires':'Votre équipe'),(S.names.club2||'').trim()||(S.adv?'Votre équipe':'Adversaires')];
+  $('w1').textContent=`Nord-Sud : ${us1||cA} · Est-Ouest : ${th1||cB}`+(b.s1?'':' · en attente');
+  $('w2').textContent=`Nord-Sud : ${th2||cB} · Est-Ouest : ${us2||cA}`+(b.s2?'':' · en attente');
   $('s1').textContent=b.s1?fmt(r.s1):'…';$('s2').textContent=b.s2?fmt(r.s2):'…';
   $('t1txt').textContent=(b.s1?short(b.t1):'Pas encore reçu')+' · score Nord-Sud';$('t2txt').textContent=(b.s2?short(b.t2):'Pas encore reçu')+' · score Nord-Sud';
   const imp=$('imp');
+  const sg=S.adv?-1:1;r.d*=sg;
   if(b.s1&&b.s2){
     imp.textContent=(r.d>0&&r.imp?'+':r.d<0&&r.imp?'−':'')+r.imp+' IMP';
     imp.className='big '+(r.d>0&&r.imp?'win':r.d<0&&r.imp?'lose':'');
     $('verdict').textContent=!r.imp?'Égalité sur cette donne':(r.d>0?c1+' gagne ':c1+' perd ')+r.imp+' IMP';
-    $('calc').textContent=`Écart : ${fmt(r.s1)} et ${fmt(-r.s2)} = ${fmt(r.d)} points`;
+    $('calc').textContent=`Écart : ${fmt(sg*r.s1)} et ${fmt(-sg*r.s2)} = ${fmt(r.d)} points`;
   }else{
     imp.textContent='… IMP';imp.className='big';
     $('verdict').textContent=b.s1||b.s2?'En attente de la table '+(b.s1?2:1):'Aucun résultat pour cette donne';
@@ -174,7 +181,7 @@ function sheet(){
       const b=S.boards[k],cur=k===S.cur?'cur':'',btn=`<td><button type="button" data-k="${k}">${k+1}</button></td>`;
       if(!b.s1&&!b.s2){html+=`<tr class="${cur}">${btn}<td class="empty" colspan="5">à saisir</td></tr>`;continue}
       if(!(b.s1&&b.s2)){html+=`<tr class="${cur}">${btn}<td>${b.s1?esc(short(b.t1)):'<span class="empty">en attente</span>'}</td><td>${b.s2?esc(short(b.t2)):'<span class="empty">en attente</span>'}</td><td></td><td></td><td></td></tr>`;continue}
-      const r=boardRes(k),u=r.d>0?r.imp:0,e=r.d<0?r.imp:0;su+=u;st+=e;played++;
+      const r=boardRes(k);if(S.adv)r.d=-r.d;const u=r.d>0?r.imp:0,e=r.d<0?r.imp:0;su+=u;st+=e;played++;
       html+=`<tr class="${cur}">${btn}<td>${esc(short(b.t1))}</td><td>${esc(short(b.t2))}</td><td class="n">${fmt(r.d)}</td><td class="n">${u||''}</td><td class="n">${e||''}</td></tr>`;
     }
     if(S.tours>1)html+=`<tr class="sub"><td colspan="4">Total de la manche ${t+1}${t===0?' (mi-temps)':''}</td><td class="n">${su}</td><td class="n">${st}</td></tr>`;
@@ -221,7 +228,7 @@ function bindMain(){
   }
   $('per').addEventListener('change',resize);$('tours').addEventListener('change',resize);
   twoStep($('clearNames'),'Effacer les noms','Confirmer l\'effacement',()=>{S.names={club1:'',club2:''};S.roster=blankRoster();S.lineup=[];fit();fillMainCfg();render();touchCfg();$('saved').textContent='Noms effacés.'});
-  twoStep($('resetMatch'),'Nouveau match','Confirmer : tout effacer',()=>{S.boards.forEach((b,k)=>{for(const n of[1,2])if(b['s'+n]){b['s'+n]=false;putBoard(k,n)}});S.boards=[];S.cur=0;S.mid=newMid();S.recv={};fit();loadEditor();render();recvInfo();saveLocal()});
+  twoStep($('resetMatch'),'Nouveau match','Confirmer : tout effacer',()=>{S.boards.forEach((b,k)=>{for(const n of[1,2])if(b['s'+n]){b['s'+n]=false;putBoard(k,n)}});S.boards=[];S.cur=0;S.mid=newMid();S.recv={};S.adv=false;fillMainCfg();fit();loadEditor();render();recvInfo();saveLocal()});
 }
 function twoStep(btn,label,ask,fn){
   btn.addEventListener('click',()=>{
@@ -234,7 +241,7 @@ function twoStep(btn,label,ask,fn){
 function recvInfo(){
   const t=ts=>new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const p=[1,2].map(n=>S.recv[n]?`Table ${n} reçue à ${t(S.recv[n])}`:`Table ${n} : rien reçu`);
-  $('recvTxt').textContent=p.join(' · ')+' · Match n° '+S.mid.toUpperCase();
+  $('recvTxt').textContent=p.join(' · ')+' · Match n° '+S.mid.toUpperCase()+(S.adv?' (rejoint en tant que capitaine adverse)':'');
 }
 
 /* ================= QR CODES ================= */
@@ -294,8 +301,18 @@ $('shareMain').addEventListener('click',shareApp);
 function bindLiaison(){
   $('showCfg').addEventListener('click',()=>{
     const {per,tours,names,roster,lineup,mid}=S;
-    showQr('Préparer les tables','Chaque table scanne ce QR code avec « Scanner le QR code de préparation ». Match n° '+mid.toUpperCase(),'IMPC1;'+JSON.stringify({m:mid,per,tours,n:names,r:roster,l:lineup}));
+    showQr('Préparer les tables','Chaque table le scanne avec « Scanner le QR code de préparation ». Le capitaine adverse le scanne avec « Rejoindre le match de l\'autre équipe ». Match n° '+mid.toUpperCase(),'IMPC1;'+JSON.stringify({m:mid,per,tours,n:names,r:roster,l:lineup}));
   });
+  $('joinMatch').addEventListener('click',()=>scan('Rejoindre le match','Visez le QR code « Préparer les tables » du capitaine de l\'autre équipe.',txt=>{
+    const o=parse(txt,'IMPC1;');
+    if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de préparation.':'Ce QR code ne vient pas de la feuille de match.';
+    const mid=String(o.m||'').toLowerCase();if(!/^[a-z0-9]{4,10}$/.test(mid))return'QR code de préparation illisible.';
+    if(mid===S.mid&&!S.adv)return'C\'est votre propre match.';
+    Object.assign(S,cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}));
+    S.mid=mid;S.adv=true;S.boards=[];S.cur=0;S.mt=0;S.recv={};fit();fillMainCfg();loadEditor();render();recvInfo();saveLocal();
+    $('recvTxt').textContent='Match rejoint. Scannez maintenant les QR codes des tables. '+$('recvTxt').textContent;
+    return true;
+  }));
   for(const n of[1,2])$('scanT'+n).addEventListener('click',()=>scan('Recevoir la table '+n,'Visez le QR code affiché par la table '+n+'.',txt=>{
     const o=parse(txt,'IMPT1;');
     if(!o){return txt.startsWith('IMPC1;')?'C\'est le QR code de préparation, pas celui d\'une table.':'Ce QR code ne vient pas de la feuille de match.'}

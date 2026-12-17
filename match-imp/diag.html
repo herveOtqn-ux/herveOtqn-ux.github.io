@@ -1,7 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><title>diag</title><pre id="o"></pre><script src="lib/mqtt.min.js"></script><script>
 const o=document.getElementById('o'),log=s=>o.textContent+=s+'\n';
 const topic='impdiag/'+Math.random().toString(36).slice(2,10);
-const brokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const brokers=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 for(const url of brokers){
   const c=mqtt.connect(url,{connectTimeout:8000,reconnectPeriod:0,clientId:'d'+Math.random().toString(16).slice(2)});
   c.on('connect',()=>{log(url+' CONNECT');c.subscribe(topic,()=>{c.publish(topic,'hello',{retain:true,qos:1},e=>log(url+' publish '+(e||'ok')))})});
@@ -9,5 +9,5 @@ for(const url of brokers){
     const c2=mqtt.connect(url,{connectTimeout:8000,reconnectPeriod:0});c2.on('connect',()=>c2.subscribe(topic));c2.on('message',(t,m)=>{log(url+' RETAINED to new client: '+m.toString());c2.publish(topic,'',{retain:true});c2.end()});c.end()});
   c.on('error',e=>log(url+' ERR '+e.message));
 }
-setTimeout(()=>log('done'),15000);
+log('start');setTimeout(()=>log('done'),15000);
 </script>

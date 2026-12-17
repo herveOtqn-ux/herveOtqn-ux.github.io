@@ -422,15 +422,18 @@ function loadTable(n){
 function saveTable(){try{localStorage.setItem(TKEY(T.n),JSON.stringify({cfg:T.cfg,sent:T.sent,cur:T.cur,pending:!!T.pending}))}catch(e){}}
 const tRows=()=>Object.keys(T.sent).map(Number).sort((a,b)=>a-b).map(k=>{const t=T.sent[k];return[k,t.l,t.c,t.d==='EO'?1:0,t.x,t.r]});
 let pushTimer=null,pushing=false;
-function tvLive(st){const el=$('tvLive');if(!el)return;const on=T.cfg&&T.cfg.ch;el.hidden=!on;el.className='live '+st;el.textContent=st==='on'?'Envoyé en direct au capitaine ✓':st==='err'?'Pas de réseau : envoi automatique dès que possible.':'Envoi en direct…'}
+function tvLive(st){const el=$('tvLive');if(!el)return;const on=T.cfg&&T.cfg.ch;el.hidden=!on;el.className='live '+(st==='ready'?'on':st);el.textContent=st==='ready'?'Direct activé : chaque donne enregistrée part au capitaine.':st==='on'?'Envoyé en direct au capitaine ✓':st==='err'?'Pas de réseau : envoi automatique dès que possible.':'Envoi en direct…'}
 function livePush(){if(!T.cfg||!T.cfg.ch)return;T.pending=true;saveTable();tvLive('wait');clearTimeout(pushTimer);pushTimer=setTimeout(doPush,300)}
 async function doPush(){
   if(pushing||!T.pending||!T.cfg||!T.cfg.ch)return;pushing=true;
   const n=T.n,cfg=T.cfg;
   try{
     const body=await seal(cfg.k,{m:cfg.mid,t:n,b:tRows()});
-    const r=await fetch(NTFY+cfg.ch,{method:'POST',body});
-    if(!r.ok)throw new Error(r.status);
+    const url=NTFY+cfg.ch+'/publish?message='+encodeURIComponent(body);
+    let ok=false;
+    try{const r=await fetch(url,{cache:'no-store'});ok=r.ok;if(!ok&&r.status!==0)throw new Error(r.status)}
+    catch(e){if(!navigator.onLine)throw e;await fetch(url,{mode:'no-cors',cache:'no-store'});ok=true}
+    if(!ok)throw new Error('send');
     if(T.n===n&&T.cfg===cfg){T.pending=false;saveTable();tvLive('on')}
   }catch(e){tvLive('err');clearTimeout(pushTimer);pushTimer=setTimeout(doPush,15000)}
   finally{pushing=false}
@@ -497,7 +500,7 @@ function bindTable(){
     if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de l\'interface principale.':'Ce QR code ne vient pas de la feuille de match.';
     const mid=String(o.m||'').slice(0,10),cfg={...cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}),mid,ch:okCh(o.ch)?o.ch:'',k:okKey(o.k)?o.k:''};
     if(!T.cfg||T.cfg.mid!==mid){T.sent={};T.draft={};T.cur=0}
-    T.cfg=cfg;saveTable();tvLoad();tvRender();tvLive(cfg.ch?'on':'');if(cfg.ch&&Object.keys(T.sent).length)livePush();
+    T.cfg=cfg;saveTable();tvLoad();tvRender();tvLive(cfg.ch?'ready':'');if(cfg.ch&&Object.keys(T.sent).length)livePush();
     $('tvSent').textContent='Table prête : match n° '+mid.toUpperCase()+'.';
     return true;
   };
@@ -546,7 +549,7 @@ function route(){
   $('linkTxt').textContent=r==='principal'?'Interface principale':r.startsWith('table')?'Table '+r.slice(-1):'';
   document.title=r.startsWith('table')?'Table '+r.slice(-1)+' · IMP':'Feuille de match IMP';
   if(r==='principal'){bindMain();if(!liaisonBound){liaisonBound=true;bindLiaison()}fillMainCfg();loadEditor();render();recvInfo();if(!es)liveSub();else liveShow()}else if(es){es.close();es=null}
-  if(r.startsWith('table')){const n=+r.slice(-1);if(T.n!==n||!tvBound)loadTable(n);bindTable();tvLoad();tvRender();tvLive(T.pending?'err':'on');if(T.pending)doPush()}
+  if(r.startsWith('table')){const n=+r.slice(-1);if(T.n!==n||!tvBound)loadTable(n);bindTable();tvLoad();tvRender();tvLive(T.pending?'err':(Object.keys(T.sent).length?'on':'ready'));if(T.pending)doPush()}
   window.scrollTo(0,0);
 }
 function start(){

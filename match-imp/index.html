@@ -69,7 +69,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
         <li>À la fin d'une manche (ou quand vous voulez), la table affiche son QR code et l'interface principale le scanne : les IMP se calculent.</li>
         <li>Un seul téléphone par table suffit. Le capitaine adverse touche « Rejoindre le match de l'autre équipe », scanne la même préparation, puis les mêmes QR codes de table : il a sa propre feuille, vue de son côté.</li>
       </ol>
-      <p style="margin:10px 0 0;font-size:14px">Aucun compte n'est nécessaire. Avec internet, les résultats arrivent en direct, chiffrés ; sans internet, on passe par les QR codes.</p>
+      <p style="margin:10px 0 0;font-size:14px">Aucun compte n'est nécessaire. Les résultats passent par QR code, ou par message avec un lien quand il n'y a pas de caméra.</p>
     </div>
   </div>
 </section>
@@ -120,7 +120,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
   <section class="card" style="margin:16px 0 32px">
     <h2 style="font-size:20px">Donnes enregistrées</h2>
     <div class="chips" id="tvChips"></div>
-    <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Sans internet : montrer le QR code au capitaine</button>
+    <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Fin de manche : montrer le QR code au capitaine</button>
     <details class="more">
       <summary>Autres options</summary>
       <button type="button" id="tvShare" style="width:100%;margin-top:6px">Pas de caméra ? Envoyer les résultats par message (lien)</button>
@@ -248,13 +248,13 @@ details summary{list-style:none}
 </style>
 <section class="liaison card">
   <h2>Liaison avec les tables</h2>
-  <p class="note">Un téléphone par table suffit. Préparez les tables une fois : ensuite, les résultats arrivent en direct par internet.</p>
+  <p class="note">Un téléphone par table suffit. Sans caméra (par exemple sur un Mac) : « Autres options », par message.</p>
   <label class="livebox"><input type="checkbox" id="liveOn" checked> Résultats en direct par internet (chiffrés)</label>
   <div class="live" id="liveTxt"></div>
   <div class="steps">
     <button type="button" id="showCfg" class="primary"><b>1</b> Avant le match : préparer les tables</button>
-    <button type="button" id="scanT1"><b>2</b> Sans internet : recevoir la table 1 (QR)</button>
-    <button type="button" id="scanT2"><b>3</b> Sans internet : recevoir la table 2 (QR)</button>
+    <button type="button" id="scanT1"><b>2</b> Fin de manche : recevoir la table 1</button>
+    <button type="button" id="scanT2"><b>3</b> Fin de manche : recevoir la table 2</button>
   </div>
   <details class="more">
     <summary>Autres options</summary>
@@ -373,7 +373,7 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 32px}
     <button type="button" id="resetMatch">Nouveau match</button>
   </div>
 </section>
-<footer>Les résultats passent d'un téléphone à l'autre chiffrés : seuls les appareils qui ont scanné la préparation du match peuvent les lire.</footer>
+<footer>Rien n'est stocké sur internet : les noms et les résultats restent sur les appareils et passent de l'un à l'autre par QR code ou par message.</footer>
 </main>
 </div>
 
@@ -416,7 +416,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:c
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#14211a;color:#fff;padding:12px 18px;border-radius:10px;max-width:90vw;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3)"></div>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=15"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

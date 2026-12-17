@@ -24,6 +24,7 @@ const putBoard=()=>{};function touchCfg(){saveLocal()}
 const newMid=()=>Math.random().toString(36).slice(2,8);
 /* ---------- live link through ntfy.sh, end-to-end encrypted ---------- */
 const NTFY=window.IMP_NTFY||'https://ntfy.sh/';
+const LIVE_ON=!!window.IMP_NTFY; // direct par internet : en attente d'un service qui accepte l'envoi depuis l'appli
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -112,7 +113,7 @@ function loadLocal(data){
   if(old){const g=k=>str(old[k]);S.names={club1:g('club1'),club2:g('club2')};S.roster={us:[g('p1a'),g('p1b'),g('p2a'),g('p2b'),'',''],them:[g('a1a'),g('a1b'),g('a2a'),g('a2b'),'','']}}
   if(!S.mid)S.mid=newMid();
   if(!okCh(S.ch)||!okKey(S.k)){S.ch=newCh();S.k=newKey()}
-  S.live=S.live!==false;
+  S.live=LIVE_ON&&S.live!==false;
   fit();
 }
 
@@ -263,7 +264,7 @@ function twoStep(btn,label,ask,fn){
 }
 
 
-function cfgPayload(){const {per,tours,names,roster,lineup,mid}=S;const o={m:mid,per,tours,n:names,r:roster,l:lineup};if(S.live){o.ch=S.ch;o.k=S.k}return'IMPC1;'+JSON.stringify(o)}
+function cfgPayload(){const {per,tours,names,roster,lineup,mid}=S;const o={m:mid,per,tours,n:names,r:roster,l:lineup};if(LIVE_ON&&S.live){o.ch=S.ch;o.k=S.k}return'IMPC1;'+JSON.stringify(o)}
 function applyTable(o,n,quiet){
   let cnt=0,cur=false;
   for(const row of Array.isArray(o.b)?o.b:[]){
@@ -373,7 +374,8 @@ $('shareMain').addEventListener('click',shareApp);
 
 /* main: show preparation, receive tables */
 function bindLiaison(){
-  if($('liveOn')){$('liveOn').checked=S.live;$('liveOn').addEventListener('change',e=>{S.live=e.target.checked;saveLocal();liveSub()})}
+  if(!LIVE_ON){const lb=document.querySelector('.livebox');if(lb)lb.hidden=true;if($('liveTxt'))$('liveTxt').hidden=true}
+  if(LIVE_ON&&$('liveOn')){$('liveOn').checked=S.live;$('liveOn').addEventListener('change',e=>{S.live=e.target.checked;saveLocal();liveSub()})}
   $('copyRes').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(lastResult);$('copyMsg').textContent='Copié : collez-le dans un SMS ou un e-mail.'}
     catch(e){$('copyMsg').textContent='Copie impossible sur ce téléphone.'}
@@ -388,7 +390,7 @@ function bindLiaison(){
     const mid=String(o.m||'').toLowerCase();if(!/^[a-z0-9]{4,10}$/.test(mid))return'QR code de préparation illisible.';
     if(mid===S.mid&&!S.adv)return'C\'est votre propre match.';
     Object.assign(S,cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}));
-    S.mid=mid;S.adv=true;S.live=okCh(o.ch)&&okKey(o.k);S.ch=S.live?o.ch:newCh();S.k=S.live?o.k:newKey();if($('liveOn'))$('liveOn').checked=S.live;liveSub();S.boards=[];S.cur=0;S.mt=0;S.recv={};fit();fillMainCfg();loadEditor();render();recvInfo();saveLocal();
+    S.mid=mid;S.adv=true;S.live=LIVE_ON&&okCh(o.ch)&&okKey(o.k);S.ch=S.live?o.ch:newCh();S.k=S.live?o.k:newKey();if($('liveOn'))$('liveOn').checked=S.live;liveSub();S.boards=[];S.cur=0;S.mt=0;S.recv={};fit();fillMainCfg();loadEditor();render();recvInfo();saveLocal();
     $('recvTxt').textContent='Match rejoint. Scannez maintenant les QR codes des tables. '+$('recvTxt').textContent;
     return true;
   };
@@ -417,7 +419,7 @@ const TKEY=n=>'imp-table-'+n;
 let T={n:1,cur:0,cfg:null,sent:{},draft:{}};
 function loadTable(n){
   T={n,cur:0,cfg:null,sent:{},draft:{}};
-  try{const d=JSON.parse(localStorage.getItem(TKEY(n))||'null');if(d){if(d.cfg)T.cfg={...cleanCfg(d.cfg),mid:String(d.cfg.mid||'').slice(0,10),ch:okCh(d.cfg.ch)?d.cfg.ch:'',k:okKey(d.cfg.k)?d.cfg.k:''};T.pending=!!d.pending;for(const k in d.sent||{}){const i=int(k,0,47,-1);if(i>=0)T.sent[i]=cleanT(d.sent[k])}T.cur=int(d.cur,0,47,0)}}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem(TKEY(n))||'null');if(d){if(d.cfg)T.cfg={...cleanCfg(d.cfg),mid:String(d.cfg.mid||'').slice(0,10),ch:LIVE_ON&&okCh(d.cfg.ch)?d.cfg.ch:'',k:LIVE_ON&&okKey(d.cfg.k)?d.cfg.k:''};T.pending=!!d.pending;for(const k in d.sent||{}){const i=int(k,0,47,-1);if(i>=0)T.sent[i]=cleanT(d.sent[k])}T.cur=int(d.cur,0,47,0)}}catch(e){}
 }
 function saveTable(){try{localStorage.setItem(TKEY(T.n),JSON.stringify({cfg:T.cfg,sent:T.sent,cur:T.cur,pending:!!T.pending}))}catch(e){}}
 const tRows=()=>Object.keys(T.sent).map(Number).sort((a,b)=>a-b).map(k=>{const t=T.sent[k];return[k,t.l,t.c,t.d==='EO'?1:0,t.x,t.r]});
@@ -498,7 +500,7 @@ function bindTable(){
   const cfgCb=G.cfg=txt=>{
     const o=parse(txt,'IMPC1;');
     if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de l\'interface principale.':'Ce QR code ne vient pas de la feuille de match.';
-    const mid=String(o.m||'').slice(0,10),cfg={...cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}),mid,ch:okCh(o.ch)?o.ch:'',k:okKey(o.k)?o.k:''};
+    const mid=String(o.m||'').slice(0,10),cfg={...cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}),mid,ch:LIVE_ON&&okCh(o.ch)?o.ch:'',k:LIVE_ON&&okKey(o.k)?o.k:''};
     if(!T.cfg||T.cfg.mid!==mid){T.sent={};T.draft={};T.cur=0}
     T.cfg=cfg;saveTable();tvLoad();tvRender();tvLive(cfg.ch?'ready':'');if(cfg.ch&&Object.keys(T.sent).length)livePush();
     $('tvSent').textContent='Table prête : match n° '+mid.toUpperCase()+'.';

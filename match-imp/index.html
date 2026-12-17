@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feuille de match IMP</title>
+<meta name="theme-color" content="#0e5a3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0c1712);--card:light-dark(#fff,#15261d);--ink:light-dark(#14211a,#e8f0ea);--mute:light-dark(#55665b,#9fb3a6);--felt:#0e5a3a;--felt2:#0a4129;--red:#d0213a;--line:light-dark(#d8e0da,#2a3d32);--hl:light-dark(#fde8eb,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+[hidden]{display:none!important}
+.link{position:sticky;top:0;z-index:5;background:var(--felt2);color:#fff;font-size:14px;padding:6px 0}
+.link .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.link a{color:#fff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f5b400;margin-right:6px}
+.dot.on{background:#3fd27a}.dot.off{background:#ff6b7d}
+</style>
+<div class="link" id="linkBar" hidden><div class="wrap"><span id="linkTxt"></span><a href="#accueil" id="roleLink">Changer d'appareil</a></div></div>
+
+<style>
+.chooser{background:var(--felt);color:#fff;min-height:100vh;padding:40px 0}
+.chooser h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+.chooser p{color:#cfe6d8;max-width:62ch}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:28px 0}
+.roles a{display:block;background:#fff;color:#14211a;border-radius:14px;padding:22px;text-decoration:none;min-height:150px}
+.roles a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.roles b{display:block;font-family:Archivo,sans-serif;font-size:26px;margin-bottom:6px}
+.roles span{color:#4a5a50;font-size:15px}
+.roles a.main{background:#fde8eb}
+.help{background:#0a4129;border-radius:14px;padding:18px 20px;max-width:760px}
+.help h2{font-size:20px;margin-bottom:8px}
+.help ol{margin:0;padding-left:20px;color:#e8f3ec}
+.help li{margin:4px 0}
+</style>
+<section class="chooser" id="vHome" hidden>
+  <div class="wrap">
+    <h1>Feuille de match en IMP</h1>
+    <p>Que fait ce téléphone pendant le match ?</p>
+    <div class="roles">
+      <a href="#principal" class="main"><b>Interface principale</b><span>Le capitaine ou l'arbitre : participants, composition, résultats des deux tables et IMP.</span></a>
+      <a href="#table-1"><b>Table 1</b><span>Votre paire en Nord-Sud : on note le résultat de chaque donne.</span></a>
+      <a href="#table-2"><b>Table 2</b><span>Vos coéquipiers en Est-Ouest : on note le résultat de chaque donne.</span></a>
+    </div>
+    <div class="help">
+      <h2>Comment ça marche</h2>
+      <ol>
+        <li>Avant le match, l'interface principale affiche un QR code « Préparer les tables ». Chaque table le scanne : elle reçoit les noms et le nombre de donnes.</li>
+        <li>Pendant le match, chaque table enregistre ses résultats sur son téléphone.</li>
+        <li>À la fin d'une manche (ou quand vous voulez), la table affiche son QR code et l'interface principale le scanne : les IMP se calculent.</li>
+      </ol>
+      <p style="margin:10px 0 0;font-size:14px">Tout reste sur les téléphones : rien n'est envoyé sur internet, aucun compte n'est nécessaire.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.tv header{padding-bottom:28px}
+.tv .players{color:#cfe6d8;margin-top:8px}
+.tv .players b{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-width:48px;font-weight:600}
+.chips button.ok{background:var(--felt);color:#fff;border-color:var(--felt)}
+.chips button.cur{outline:3px solid var(--red);outline-offset:1px}
+.send{width:100%;margin-top:16px;background:var(--red);color:#fff;border:0;font-weight:700;font-size:17px;min-height:52px}
+.sent{margin-top:10px;font-weight:600;min-height:1.5em}
+</style>
+<div class="tv" id="vTable" hidden>
+<header><div class="wrap">
+  <h1 id="tvTitle">Table 1</h1>
+  <p class="players" id="tvPlayers"></p>
+</div></header>
+<main class="wrap">
+  <section class="card" id="tvSetup" style="margin-top:16px">
+    <h2 style="font-size:20px">Préparer cette table</h2>
+    <p class="note" id="tvSetupTxt">Scannez le QR code « Préparer les tables » affiché sur l'interface principale.</p>
+    <div class="acts"><button type="button" id="tvScanCfg" class="primary">Scanner le QR code de préparation</button></div>
+  </section>
+  <section class="boardbar" style="margin-top:16px">
+    <div><h2 id="tvBoard">Donne 1</h2><div class="info" id="tvInfo"></div></div>
+    <div class="nav">
+      <button type="button" id="tvPrev" aria-label="Donne précédente">◀</button>
+      <select id="tvJump" aria-label="Aller à la donne"></select>
+      <button type="button" id="tvNext" aria-label="Donne suivante">▶</button>
+    </div>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <div class="grid">
+      <div><label for="ql">Niveau</label><select id="ql"></select></div>
+      <div><label for="qc">Couleur</label><select id="qc"></select></div>
+      <div><label for="qd">Déclarant</label><select id="qd"><option value="NS">Nord-Sud</option><option value="EO">Est-Ouest</option></select></div>
+      <div><label for="qx">Contre</label><select id="qx"><option value="0">Non contré</option><option value="1">Contré (X)</option><option value="2">Surcontré (XX)</option></select></div>
+      <div style="grid-column:1/-1"><label for="qr">Résultat</label><select id="qr"></select></div>
+    </div>
+    <div class="sc"><span id="tvTxt"></span><strong id="tvScore"></strong></div>
+    <button type="button" class="send" id="tvSend">Enregistrer le résultat</button>
+    <div class="sent" id="tvSent" aria-live="polite"></div>
+  </section>
+  <section class="card" style="margin:16px 0 32px">
+    <h2 style="font-size:20px">Donnes enregistrées</h2>
+    <div class="chips" id="tvChips"></div>
+    <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Afficher le QR code pour l'interface principale</button>
+    <p class="note" style="margin-top:10px">À montrer à la fin de chaque manche. Vous pouvez l'afficher autant de fois que nécessaire.</p>
+    <div class="acts"><button type="button" id="tvRescan">Changer de match (scanner une nouvelle préparation)</button></div>
+  </section>
+</main>
+</div>
+
+<div id="vMain" hidden>
+
+<style>
+header{background:var(--felt);color:#fff;padding:28px 0 96px}
+header h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
+.setup{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+.setup label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.setup select{width:auto;min-width:150px;background:#fff;color:#14211a;border:0}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Feuille de match en IMP</h1>
+    <p>Notez les participants, choisissez le nombre de donnes, puis saisissez chaque donne : les IMP et les totaux se calculent tout seuls.</p>
+    <div class="setup">
+      <div><label for="per">Donnes par manche</label><select id="per"><option value="6">6 donnes</option><option value="8">8 donnes</option><option value="7">7 donnes</option><option value="10">10 donnes</option><option value="12">12 donnes</option></select></div>
+      <div><label for="tours">Nombre de manches</label><select id="tours"><option value="1">1 manche</option><option value="2">2 manches</option><option value="3">3 manches</option><option value="4">4 manches</option></select></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<style>
+.people{margin-top:-72px}
+.people h2{font-size:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.team h3{font-size:17px;margin:0 0 8px;color:var(--red)}
+.team label{display:block;font-size:14px;font-weight:600;margin:8px 0 4px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#saved{color:var(--mute);font-size:14px}
+</style>
+<section class="people card">
+  <div class="top"><h2>Participants</h2><button type="button" id="clearNames">Effacer les noms</button></div>
+  <p class="note">Notez les joueurs à l'avance (jusqu'à 6 par équipe) : ils restent enregistrés sur cet appareil uniquement. <span id="saved"></span></p>
+  <div class="teams">
+    <div class="team">
+      <h3>Votre équipe</h3>
+      <label for="club1">Nom du club</label><input id="club1" autocomplete="off" placeholder="Ex. : Bridge Club de Viry-Châtillon">
+      <label>Joueurs</label>
+      <div class="pair" id="rosterUs"></div>
+    </div>
+    <div class="team">
+      <h3>Équipe adverse</h3>
+      <label for="club2">Nom du club</label><input id="club2" autocomplete="off" placeholder="Club adverse">
+      <label>Joueurs</label>
+      <div class="pair" id="rosterThem"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.compo{margin-top:16px}
+.compo h2{font-size:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tabs button[aria-pressed=true]{background:var(--felt);color:#fff;border-color:var(--felt);font-weight:600}
+.seat h3{font-size:17px;margin:0 0 4px}
+.seat label{display:block;font-size:14px;font-weight:600;margin:8px 0 4px}
+.seat .side{color:var(--red)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+</style>
+<section class="compo card">
+  <h2>Composition par manche</h2>
+  <p class="note">Choisissez qui joue à quelle table pour chaque manche.</p>
+  <div class="tabs" id="mTabs"></div>
+  <div class="teams" id="seats"></div>
+  <div class="acts">
+    <button type="button" id="swapUs">Échanger vos deux paires de table</button>
+    <button type="button" id="swapThem">Échanger les paires adverses</button>
+    <button type="button" id="copyPrev">Comme la manche précédente</button>
+  </div>
+</section>
+
+<style>
+.boardbar{margin-top:16px;background:var(--felt2);color:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.boardbar h2{font-size:clamp(24px,4vw,32px)}
+.boardbar .info{color:#cfe6d8;font-size:15px}
+.boardbar button{border-color:#ffffff55;color:#fff}
+.nav{display:flex;gap:8px;align-items:center}
+.nav select{width:auto;min-width:130px;background:#fff;color:#14211a;border:0}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.tbl h2{font-size:22px}
+.who{color:var(--mute);margin:4px 0 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.sc{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sc span{color:var(--mute);font-size:15px}
+.sc strong{font-family:Archivo,sans-serif;font-size:28px}
+.boardres{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.boardres .big{font-size:40px;font-weight:800}
+.win{color:#13894a}.lose{color:var(--red)}
+</style>
+<style>
+.liaison{margin-top:16px}
+.liaison h2{font-size:22px}
+.primary{background:var(--felt);color:#fff;border-color:var(--felt);font-weight:600}
+.recv{color:var(--mute);font-size:15px;margin-top:10px}
+</style>
+<section class="liaison card">
+  <h2>Liaison avec les tables</h2>
+  <p class="note">Par QR code, sans internet. Les tables scannent la préparation, puis vous scannez leurs résultats.</p>
+  <div class="acts">
+    <button type="button" id="showCfg" class="primary">Préparer les tables (QR code)</button>
+    <button type="button" id="scanT1">Recevoir la table 1</button>
+    <button type="button" id="scanT2">Recevoir la table 2</button>
+  </div>
+  <div class="recv" id="recvTxt"></div>
+</section>
+
+<section class="boardbar">
+  <div><h2 id="bTitle">Donne 1</h2><div class="info" id="bInfo"></div></div>
+  <div class="nav">
+    <button type="button" id="prev" aria-label="Donne précédente">◀</button>
+    <select id="jump" aria-label="Aller à la donne"></select>
+    <button type="button" id="next" aria-label="Donne suivante">▶</button>
+  </div>
+</section>
+
+<section class="tables">
+  <div class="tbl card">
+    <h2>Table 1</h2>
+    <p class="who" id="w1"></p>
+    <div class="grid">
+      <div><label for="l1">Niveau</label><select id="l1"></select></div>
+      <div><label for="c1">Couleur</label><select id="c1"></select></div>
+      <div><label for="d1">Déclarant</label><select id="d1"><option value="NS">Nord-Sud</option><option value="EO">Est-Ouest</option></select></div>
+      <div><label for="x1">Contre</label><select id="x1"><option value="0">Non contré</option><option value="1">Contré (X)</option><option value="2">Surcontré (XX)</option></select></div>
+      <div style="grid-column:1/-1"><label for="r1">Résultat</label><select id="r1"></select></div>
+    </div>
+    <div class="sc"><span id="t1txt"></span><strong id="s1"></strong></div>
+  </div>
+  <div class="tbl card">
+    <h2>Table 2</h2>
+    <p class="who" id="w2"></p>
+    <div class="grid">
+      <div><label for="l2">Niveau</label><select id="l2"></select></div>
+      <div><label for="c2">Couleur</label><select id="c2"></select></div>
+      <div><label for="d2">Déclarant</label><select id="d2"><option value="NS">Nord-Sud</option><option value="EO">Est-Ouest</option></select></div>
+      <div><label for="x2">Contre</label><select id="x2"><option value="0">Non contré</option><option value="1">Contré (X)</option><option value="2">Surcontré (XX)</option></select></div>
+      <div style="grid-column:1/-1"><label for="r2">Résultat</label><select id="r2"></select></div>
+    </div>
+    <div class="sc"><span id="t2txt"></span><strong id="s2"></strong></div>
+  </div>
+</section>
+<div class="boardres card">
+  <div><div class="big" id="imp"></div><div id="verdict" style="font-weight:600"></div><div id="calc" style="color:var(--mute);font-size:15px"></div></div>
+  <button type="button" id="saveNext" style="background:var(--felt);color:#fff;border:0;font-weight:600">Valider et donne suivante</button>
+</div>
+
+<style>
+.total{margin:20px 0;background:var(--felt);color:#fff;border-radius:14px;padding:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;align-items:center}
+.total .lab{color:#cfe6d8;font-size:15px}
+.total .big{font-size:clamp(40px,8vw,64px);font-weight:800}
+.total .mid{font-size:18px;font-weight:600}
+.sheet h2{font-size:22px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right}
+tr.cur td{background:var(--hl)}
+tr.sub td{font-weight:700;border-bottom:2px solid var(--ink)}
+td button{min-height:36px;padding:4px 10px;font-weight:600}
+.empty{color:var(--mute)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+footer{color:var(--mute);font-size:14px;padding:20px 0 32px}
+</style>
+<section class="total" aria-live="polite">
+  <div><div class="lab" id="tLab1">Votre équipe</div><div class="big" id="tUs">0</div></div>
+  <div class="mid" id="tMid">Aucune donne saisie</div>
+  <div><div class="lab" id="tLab2">Adversaires</div><div class="big" id="tThem">0</div></div>
+</section>
+
+<section class="sheet card">
+  <h2>Feuille de match</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Donne</th><th>Table 1</th><th>Table 2</th><th class="n">Écart</th><th class="n">Nous</th><th class="n">Eux</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div class="foot">
+    <span class="note" style="margin:0">Touchez un numéro de donne pour la modifier.</span>
+    <button type="button" id="resetMatch">Nouveau match</button>
+  </div>
+</section>
+<footer>Rien n'est envoyé sur internet : les noms et les résultats restent sur les téléphones et passent d'un téléphone à l'autre par QR code.</footer>
+</main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,20,12,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .in{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(100%,460px);max-height:100%;overflow:auto;text-align:center}
+.modal h2{font-size:22px;margin-bottom:6px}
+.modal p{color:var(--mute);font-size:15px;margin:6px 0 12px}
+#qrBox{background:#fff;padding:12px;border-radius:10px;display:inline-block;line-height:0}
+#qrBox img{width:min(78vw,340px);height:auto;image-rendering:pixelated}
+video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover}
+.modal .acts{justify-content:center}
+.msg{font-weight:600;min-height:1.4em;margin-top:10px}
+</style>
+<div class="modal" id="mQr" hidden role="dialog" aria-modal="true" aria-labelledby="mQrT">
+  <div class="in"><h2 id="mQrT"></h2><p id="mQrP"></p><div id="qrBox"></div>
+  <div class="acts" style="margin-top:14px"><button type="button" id="mQrClose" class="primary">Fermer</button></div></div>
+</div>
+<div class="modal" id="mScan" hidden role="dialog" aria-modal="true" aria-labelledby="mScanT">
+  <div class="in"><h2 id="mScanT">Scanner</h2><p id="mScanP">Visez le QR code avec la caméra.</p>
+  <video id="vid" playsinline muted></video><canvas id="cv" hidden></canvas>
+  <div class="msg" id="scanMsg" aria-live="polite"></div>
+  <div class="acts" style="margin-top:12px"><button type="button" id="mScanClose">Annuler</button></div></div>
+</div>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+{
+const $=id=>document.getElementById(id);
+const KEY='imp-feuille',OLDKEY='imp-participants',ROLEKEY='imp-role';
+const SUITS=[['0','♣ Trèfle'],['1','♦ Carreau'],['2','♥ Cœur'],['3','♠ Pique'],['4','Sans-atout']];
+const SYM=['♣','♦','♥','♠','SA'];
+const VUL=['personne','NS','EO','tous','NS','EO','tous','personne','EO','tous','personne','NS','tous','personne','NS','EO'];
+const VTXT={personne:'Personne vulnérable',NS:'Nord-Sud vulnérables',EO:'Est-Ouest vulnérables',tous:'Tous vulnérables'};
+const DEALER=['Nord','Est','Sud','Ouest'];
+const B=[10,40,80,120,160,210,260,310,360,420,490,590,740,890,1090,1290,1490,1740,1990,2240,2490,2990,3490,3990];
+const toImp=d=>{d=Math.abs(d);const i=B.findIndex(b=>d<=b);return i<0?24:i};
+const fmt=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const blankT=()=>({l:0,c:3,d:'NS',x:0,r:0});
+const blankB=()=>({t1:blankT(),t2:blankT(),s1:false,s2:false});
+const SEATS=['us1','them1','us2','them2'];
+const defLine=()=>({us1:[0,1],them1:[0,1],us2:[2,3],them2:[2,3]});
+const blankRoster=()=>({us:['','','','','',''],them:['','','','','','']});
+const PERS=[6,7,8,10,12];
+
+let S={per:8,tours:2,cur:0,mt:0,boards:[],names:{club1:'',club2:''},roster:blankRoster(),lineup:[],cfgTs:0,mid:'',recv:{}};
+let role='';const db=null;
+const putBoard=()=>{};function touchCfg(){saveLocal()}
+const newMid=()=>Math.random().toString(36).slice(2,8);
+
+/* ---------- validation of data from storage or other devices ---------- */
+const int=(v,lo,hi,def)=>{v=Math.round(+v);return Number.isFinite(v)&&v>=lo&&v<=hi?v:def};
+function cleanT(v){
+  v=v||{};const l=int(v.l,0,7,0);
+  return{l,c:int(v.c,0,4,3),d:v.d==='EO'?'EO':'NS',x:int(v.x,0,2,0),r:l?int(v.r,-(6+l),7-l,0):0};
+}
+const str=(v,n=60)=>typeof v==='string'?v.slice(0,n):'';
+function cleanCfg(d){
+  const per=PERS.includes(+d.per)?+d.per:8,tours=int(d.tours,1,4,2);
+  const names={club1:str(d.names?.club1,80),club2:str(d.names?.club2,80)};
+  const roster={us:[0,1,2,3,4,5].map(i=>str(d.roster?.us?.[i])),them:[0,1,2,3,4,5].map(i=>str(d.roster?.them?.[i]))};
+  const lineup=(Array.isArray(d.lineup)?d.lineup:[]).slice(0,4).map(L=>{const o={};for(const k of SEATS)o[k]=[0,1].map(j=>int(L?.[k]?.[j],-1,5,-1));return o});
+  return{per,tours,names,roster,lineup};
+}
+
+/* ---------- scoring ---------- */
+function total(){return S.per*S.tours}
+function fit(){
+  while(S.boards.length<total())S.boards.push(blankB());
+  if(S.cur>=total())S.cur=total()-1;
+  while(S.lineup.length<S.tours)S.lineup.push(S.lineup.length?clone(S.lineup[S.lineup.length-1]):defLine());
+  S.lineup.length=S.tours;if(S.mt>=S.tours)S.mt=S.tours-1;
+}
+const vulOf=i=>VUL[i%16];
+function score(t,vu){
+  if(!t.l)return 0;
+  const L=t.l,s=t.c,x=t.x,r=t.r,v=vu==='tous'||vu===t.d;let sc;
+  if(r>=0){
+    const per=s<2?20:30;let cp=s===4?40+30*(L-1):per*L;cp*=x===2?4:x===1?2:1;
+    sc=cp+(cp>=100?(v?500:300):50);
+    if(L===6)sc+=v?750:500;if(L===7)sc+=v?1500:1000;
+    sc+=x*50;sc+=r*(x?(v?200:100)*x:(s===4?30:per));
+  }else{
+    const n=-r;
+    if(!x)sc=-(v?100:50)*n;
+    else{let p=0;for(let i=1;i<=n;i++)p+=v?(i===1?200:300):(i===1?100:i<=3?200:300);sc=-p*x}
+  }
+  return t.d==='NS'?sc:-sc;
+}
+function boardRes(i){const b=S.boards[i],v=vulOf(i),s1=score(b.t1,v),s2=score(b.t2,v),d=s1-s2;return{s1,s2,d,imp:toImp(d)}}
+function short(t){if(!t.l)return'Passe';const r=t.r;return `${t.l}${SYM[t.c]}${['','X','XX'][t.x]} ${t.d==='NS'?'NS':'EO'} ${r===0?'=':r>0?'+'+r:'−'+(-r)}`}
+function resOptions(sel,l,keep){
+  if(!l){sel.innerHTML='<option value="0">—</option>';sel.disabled=true;return}
+  sel.disabled=false;let o='';
+  for(let k=6+l;k>=1;k--)o+=`<option value="-${k}">Chute de ${k}</option>`;
+  o+='<option value="0">Juste fait (=)</option>';
+  for(let k=1;k<=7-l;k++)o+=`<option value="${k}">${k} de mieux (+${k})</option>`;
+  sel.innerHTML=o;sel.value=[...sel.options].some(x=>+x.value===keep)?String(keep):'0';
+}
+
+/* ---------- names ---------- */
+const teamOf=k=>k.startsWith('us')?'us':'them';
+const pName=(team,i)=>(S.roster[team][i]||'').trim();
+const pairOf=(m,k)=>(S.lineup[m]?.[k]||[]).map(i=>i>=0?pName(teamOf(k),i):'').filter(Boolean).join(' / ');
+function clubs(){return[(S.names.club1||'').trim()||'Votre équipe',(S.names.club2||'').trim()||'Adversaires']}
+const SEATTXT={us1:['Table 1','Votre paire en Nord-Sud'],them1:['Table 1','Adversaires en Est-Ouest'],us2:['Table 2','Votre paire en Est-Ouest'],them2:['Table 2','Adversaires en Nord-Sud']};
+
+/* ---------- local save ---------- */
+function saveLocal(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));if($('saved'))$('saved').textContent='Enregistré.'}catch(e){}
+  
+}
+function loadLocal(data){
+  let d=data&&data.S&&Array.isArray(data.S.boards)?data.S:null;
+  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+  let old=null;
+  if(d&&Array.isArray(d.boards)){
+    const c=cleanCfg(d);
+    S={...S,...c,cur:int(d.cur,0,47,0),mt:int(d.mt,0,3,0),cfgTs:+d.cfgTs||0,mid:/^[a-z0-9]{4,10}$/.test(d.mid)?d.mid:'',recv:d.recv&&typeof d.recv==='object'?{1:+d.recv[1]||0,2:+d.recv[2]||0}:{},
+      boards:d.boards.slice(0,48).map(b=>{const s1=!!(b&&(b.s1??b.set)),s2=!!(b&&(b.s2??b.set));return{t1:cleanT(b?.t1),t2:cleanT(b?.t2),s1,s2}})};
+    if(!d.roster)old=d.names||{};
+  }else{try{old=JSON.parse(localStorage.getItem(OLDKEY)||'null')}catch(e){}}
+  if(old){const g=k=>str(old[k]);S.names={club1:g('club1'),club2:g('club2')};S.roster={us:[g('p1a'),g('p1b'),g('p2a'),g('p2b'),'',''],them:[g('a1a'),g('a1b'),g('a2a'),g('a2b'),'','']}}
+  if(!S.mid)S.mid=newMid();
+  fit();
+}
+
+/* ================= MAIN VIEW ================= */
+function loadEditor(){
+  const b=S.boards[S.cur];
+  for(const n of[1,2]){
+    const t=b['t'+n];
+    $('l'+n).value=t.l;$('c'+n).value=t.c;$('d'+n).value=t.d;$('x'+n).value=t.x;
+    resOptions($('r'+n),t.l,t.r);t.r=+$('r'+n).value;
+    $('c'+n).disabled=$('d'+n).disabled=$('x'+n).disabled=!t.l;
+  }
+}
+function readEditor(n){
+  const b=S.boards[S.cur],t=b['t'+n],l=+$('l'+n).value;
+  if(l!==t.l){t.l=l;resOptions($('r'+n),l,t.r)}
+  t.c=+$('c'+n).value;t.d=$('d'+n).value;t.x=+$('x'+n).value;t.r=+$('r'+n).value;
+  $('c'+n).disabled=$('d'+n).disabled=$('x'+n).disabled=!l;
+  b['s'+n]=true;putBoard(S.cur,n);
+}
+function buildRoster(){
+  for(const team of['us','them']){
+    $(team==='us'?'rosterUs':'rosterThem').innerHTML=S.roster[team].map((n,i)=>`<input id="${team}${i}" autocomplete="off" placeholder="Joueur ${i+1}" aria-label="${team==='us'?'Votre':'Adversaire'} joueur ${i+1}">`).join('');
+    S.roster[team].forEach((n,i)=>$(team+i).value=n);
+  }
+}
+function seats(){tabs();seatSel()}
+function tabs(){
+  $('mTabs').innerHTML=S.lineup.map((_,m)=>`<button type="button" data-m="${m}" aria-pressed="${m===S.mt}">Manche ${m+1}</button>`).join('');
+  $('mTabs').style.display=S.tours>1?'':'none';
+  $('copyPrev').style.display=S.mt>0?'':'none';
+}
+function seatSel(){
+  const L=S.lineup[S.mt];
+  const opts=(team,sel)=>'<option value="-1">—</option>'+S.roster[team].map((n,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(n.trim()||'Joueur '+(i+1))}</option>`).join('');
+  const box=t=>{const ks=t===1?['us1','them1']:['us2','them2'];return `<div class="seat"><h3>Table ${t}</h3>`+ks.map(k=>`<label class="side">${SEATTXT[k][1]}</label><div class="pair">${[0,1].map(j=>`<select data-k="${k}" data-j="${j}" aria-label="${SEATTXT[k][0]}, ${SEATTXT[k][1]}, joueur ${j+1}">${opts(teamOf(k),L[k][j])}</select>`).join('')}</div>`).join('')+'</div>'};
+  $('seats').innerHTML=box(1)+box(2);
+}
+function fillMainCfg(){
+  $('per').value=S.per;$('tours').value=S.tours;
+  $('club1').value=S.names.club1||'';$('club2').value=S.names.club2||'';
+  buildRoster();seats();
+}
+function render(){
+  fit();
+  const i=S.cur,v=vulOf(i),r=boardRes(i),[c1]=clubs(),b=S.boards[i];
+  $('bTitle').textContent='Donne '+(i+1)+(S.tours>1?' · manche '+(Math.floor(i/S.per)+1):'');
+  $('bInfo').textContent='Donneur '+DEALER[i%4]+' · '+VTXT[v];
+  $('jump').innerHTML=S.boards.map((x,k)=>`<option value="${k}">Donne ${k+1}${x.s1&&x.s2?' ✓':x.s1||x.s2?' ½':''}</option>`).join('');
+  $('jump').value=i;$('prev').disabled=i===0;$('next').disabled=i===total()-1;
+  const m=Math.floor(i/S.per),us1=pairOf(m,'us1'),us2=pairOf(m,'us2'),th1=pairOf(m,'them1'),th2=pairOf(m,'them2');
+  $('w1').textContent=(us1?us1+' (Nord-Sud)':'Votre paire en Nord-Sud')+(th1?' contre '+th1:'')+(b.s1?'':' · en attente');
+  $('w2').textContent=(us2?us2+' (Est-Ouest)':'Vos coéquipiers en Est-Ouest')+(th2?' contre '+th2:'')+(b.s2?'':' · en attente');
+  $('s1').textContent=b.s1?fmt(r.s1):'…';$('s2').textContent=b.s2?fmt(r.s2):'…';
+  $('t1txt').textContent=(b.s1?short(b.t1):'Pas encore reçu')+' · score Nord-Sud';$('t2txt').textContent=(b.s2?short(b.t2):'Pas encore reçu')+' · score Nord-Sud';
+  const imp=$('imp');
+  if(b.s1&&b.s2){
+    imp.textContent=(r.d>0&&r.imp?'+':r.d<0&&r.imp?'−':'')+r.imp+' IMP';
+    imp.className='big '+(r.d>0&&r.imp?'win':r.d<0&&r.imp?'lose':'');
+    $('verdict').textContent=!r.imp?'Égalité sur cette donne':(r.d>0?c1+' gagne ':c1+' perd ')+r.imp+' IMP';
+    $('calc').textContent=`Écart : ${fmt(r.s1)} et ${fmt(-r.s2)} = ${fmt(r.d)} points`;
+  }else{
+    imp.textContent='… IMP';imp.className='big';
+    $('verdict').textContent=b.s1||b.s2?'En attente de la table '+(b.s1?2:1):'Aucun résultat pour cette donne';
+    $('calc').textContent='';
+  }
+  $('saveNext').textContent=i===total()-1?'Valider la dernière donne':'Valider et donne suivante';
+  sheet();
+}
+function sheet(){
+  const [c1,c2]=clubs();let us=0,them=0,played=0,html='';
+  for(let t=0;t<S.tours;t++){
+    let su=0,st=0;
+    for(let k=t*S.per;k<(t+1)*S.per;k++){
+      const b=S.boards[k],cur=k===S.cur?'cur':'',btn=`<td><button type="button" data-k="${k}">${k+1}</button></td>`;
+      if(!b.s1&&!b.s2){html+=`<tr class="${cur}">${btn}<td class="empty" colspan="5">à saisir</td></tr>`;continue}
+      if(!(b.s1&&b.s2)){html+=`<tr class="${cur}">${btn}<td>${b.s1?esc(short(b.t1)):'<span class="empty">en attente</span>'}</td><td>${b.s2?esc(short(b.t2)):'<span class="empty">en attente</span>'}</td><td></td><td></td><td></td></tr>`;continue}
+      const r=boardRes(k),u=r.d>0?r.imp:0,e=r.d<0?r.imp:0;su+=u;st+=e;played++;
+      html+=`<tr class="${cur}">${btn}<td>${esc(short(b.t1))}</td><td>${esc(short(b.t2))}</td><td class="n">${fmt(r.d)}</td><td class="n">${u||''}</td><td class="n">${e||''}</td></tr>`;
+    }
+    if(S.tours>1)html+=`<tr class="sub"><td colspan="4">Total de la manche ${t+1}${t===0?' (mi-temps)':''}</td><td class="n">${su}</td><td class="n">${st}</td></tr>`;
+    us+=su;them+=st;
+  }
+  html+=`<tr class="sub"><td colspan="4">Total du match</td><td class="n">${us}</td><td class="n">${them}</td></tr>`;
+  $('rows').innerHTML=html;
+  $('tLab1').textContent=c1;$('tLab2').textContent=c2;$('tUs').textContent=us;$('tThem').textContent=them;
+  $('tMid').textContent=!played?'Aucune donne complète':`${played} donne${played>1?'s':''} sur ${total()} · `+(us>them?c1+' mène de '+(us-them)+' IMP':us<them?c2+' mène de '+(them-us)+' IMP':'Égalité');
+}
+
+let mainBound=false;
+function bindMain(){
+  if(mainBound)return;mainBound=true;
+  for(const n of[1,2]){
+    $('l'+n).innerHTML='<option value="0">Passe</option>'+[1,2,3,4,5,6,7].map(k=>`<option value="${k}">${k}</option>`).join('');
+    $('c'+n).innerHTML=SUITS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+    for(const k of['l','c','d','x','r'])$(k+n).addEventListener('change',()=>{readEditor(n);render();saveLocal()});
+  }
+  for(const c of['club1','club2'])$(c).addEventListener('input',()=>{S.names[c]=$(c).value;render();touchCfg()});
+  const people=document.querySelector('.people');
+  people.addEventListener('input',e=>{const m=/^(us|them)(\d)$/.exec(e.target.id);if(!m)return;S.roster[m[1]][+m[2]]=e.target.value;render();touchCfg()});
+  people.addEventListener('change',e=>{if(/^(us|them)\d$/.test(e.target.id))seatSel()});
+  $('mTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){S.mt=+b.dataset.m;seats();saveLocal()}});
+  $('seats').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;S.lineup[S.mt][t.dataset.k][+t.dataset.j]=+t.value;render();touchCfg()});
+  const swap=(a,b)=>{const L=S.lineup[S.mt];[L[a],L[b]]=[L[b],L[a]];seats();render();touchCfg()};
+  $('swapUs').addEventListener('click',()=>swap('us1','us2'));
+  $('swapThem').addEventListener('click',()=>swap('them1','them2'));
+  $('copyPrev').addEventListener('click',()=>{if(S.mt>0){S.lineup[S.mt]=clone(S.lineup[S.mt-1]);seats();render();touchCfg()}});
+  const go=k=>{S.cur=Math.max(0,Math.min(total()-1,k));loadEditor();render();saveLocal()};
+  $('prev').addEventListener('click',()=>go(S.cur-1));
+  $('next').addEventListener('click',()=>go(S.cur+1));
+  $('jump').addEventListener('change',e=>go(+e.target.value));
+  $('saveNext').addEventListener('click',()=>{const b=S.boards[S.cur];for(const n of[1,2])if(!b['s'+n]){b['s'+n]=true;putBoard(S.cur,n)}if(S.cur<total()-1)go(S.cur+1);else{render();saveLocal()}});
+  $('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){go(+b.dataset.k);$('bTitle').scrollIntoView({block:'start'})}});
+  let pending='';
+  function resize(){
+    const per=+$('per').value,tours=+$('tours').value,need=per*tours;
+    const lost=S.boards.slice(need).some(b=>b.s1||b.s2);
+    if(lost&&pending!==need+''){pending=need+'';$('tMid').textContent='Réduire efface des donnes déjà saisies. Choisissez à nouveau pour confirmer.';$('per').value=S.per;$('tours').value=S.tours;setTimeout(()=>{pending='';sheet()},6000);return}
+    pending='';
+    if(db)S.boards.slice(need).forEach((b,j)=>{const k=need+j;for(const n of[1,2])if(b['s'+n]){b['s'+n]=false;putBoard(k,n)}});
+    S.per=per;S.tours=tours;S.boards=S.boards.slice(0,need);fit();loadEditor();seats();render();touchCfg();
+  }
+  $('per').addEventListener('change',resize);$('tours').addEventListener('change',resize);
+  twoStep($('clearNames'),'Effacer les noms','Confirmer l\'effacement',()=>{S.names={club1:'',club2:''};S.roster=blankRoster();S.lineup=[];fit();fillMainCfg();render();touchCfg();$('saved').textContent='Noms effacés.'});
+  twoStep($('resetMatch'),'Nouveau match','Confirmer : tout effacer',()=>{S.boards.forEach((b,k)=>{for(const n of[1,2])if(b['s'+n]){b['s'+n]=false;putBoard(k,n)}});S.boards=[];S.cur=0;S.mid=newMid();S.recv={};fit();loadEditor();render();recvInfo();saveLocal()});
+}
+function twoStep(btn,label,ask,fn){
+  btn.addEventListener('click',()=>{
+    if(btn.dataset.ask!=='1'){btn.dataset.ask='1';btn.textContent=ask;setTimeout(()=>{btn.dataset.ask='';btn.textContent=label},4000);return}
+    btn.dataset.ask='';btn.textContent=label;fn();
+  });
+}
+
+
+function recvInfo(){
+  const t=ts=>new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const p=[1,2].map(n=>S.recv[n]?`Table ${n} reçue à ${t(S.recv[n])}`:`Table ${n} : rien reçu`);
+  $('recvTxt').textContent=p.join(' · ')+' · Match n° '+S.mid.toUpperCase();
+}
+
+/* ================= QR CODES ================= */
+function showQr(title,text,payload){
+  const qr=qrcode(0,'M');qr.addData(payload,'Byte');qr.make();
+  $('qrBox').innerHTML=qr.createImgTag(6,8);
+  $('mQrT').textContent=title;$('mQrP').textContent=text;
+  $('mQr').hidden=false;$('mQrClose').focus();
+}
+$('mQrClose').addEventListener('click',()=>{$('mQr').hidden=true});
+qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+
+let stream=null,scanCb=null,raf=0;
+function stopScan(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('mScan').hidden=true}
+$('mScanClose').addEventListener('click',stopScan);
+async function scan(title,hint,cb){
+  scanCb=cb;$('mScanT').textContent=title;$('mScanP').textContent=hint;$('scanMsg').textContent='';
+  $('mScan').hidden=false;
+  if(!navigator.mediaDevices?.getUserMedia){$('scanMsg').textContent='La caméra n\'est pas disponible sur cet appareil ou dans ce navigateur.';return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  catch(e){$('scanMsg').textContent='Accès à la caméra refusé. Autorisez la caméra pour cette page dans les réglages du navigateur.';return}
+  const v=$('vid'),cv=$('cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
+  v.srcObject=stream;await v.play().catch(()=>{});
+  const dec=new TextDecoder('utf-8');
+  const tick=()=>{
+    if(!stream)return;
+    if(v.readyState>=2&&v.videoWidth){
+      const w=Math.min(800,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
+      cv.width=w;cv.height=h;ctx.drawImage(v,0,0,w,h);
+      const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+      if(code&&code.binaryData?.length){
+        const txt=dec.decode(new Uint8Array(code.binaryData));
+        const r=scanCb(txt);
+        if(r===true){stopScan();return}
+        if(typeof r==='string')$('scanMsg').textContent=r;
+      }
+    }
+    raf=requestAnimationFrame(tick);
+  };
+  tick();
+}
+function parse(txt,prefix){
+  if(!txt.startsWith(prefix))return null;
+  try{const o=JSON.parse(txt.slice(prefix.length));return o&&typeof o==='object'?o:null}catch(e){return null}
+}
+
+/* main: show preparation, receive tables */
+function bindLiaison(){
+  $('showCfg').addEventListener('click',()=>{
+    const {per,tours,names,roster,lineup,mid}=S;
+    showQr('Préparer les tables','Chaque table scanne ce QR code avec « Scanner le QR code de préparation ». Match n° '+mid.toUpperCase(),'IMPC1;'+JSON.stringify({m:mid,per,tours,n:names,r:roster,l:lineup}));
+  });
+  for(const n of[1,2])$('scanT'+n).addEventListener('click',()=>scan('Recevoir la table '+n,'Visez le QR code affiché par la table '+n+'.',txt=>{
+    const o=parse(txt,'IMPT1;');
+    if(!o){return txt.startsWith('IMPC1;')?'C\'est le QR code de préparation, pas celui d\'une table.':'Ce QR code ne vient pas de la feuille de match.'}
+    if(+o.t!==n)return'C\'est le QR code de la table '+o.t+', pas de la table '+n+'.';
+    if(o.m!==S.mid)return'Ce QR code vient d\'un autre match (n° '+String(o.m).toUpperCase().slice(0,10)+').';
+    let cnt=0;
+    for(const row of Array.isArray(o.b)?o.b:[]){
+      const k=int(row[0],0,47,-1);if(k<0||k>=S.boards.length)continue;
+      S.boards[k]['t'+n]=cleanT({l:row[1],c:row[2],d:row[3]?'EO':'NS',x:row[4],r:row[5]});S.boards[k]['s'+n]=true;cnt++;
+    }
+    S.recv[n]=Date.now();loadEditor();render();recvInfo();saveLocal();
+    $('recvTxt').textContent='Table '+n+' : '+cnt+' donne'+(cnt>1?'s':'')+' reçue'+(cnt>1?'s':'')+'. '+$('recvTxt').textContent;
+    return true;
+  }));
+}
+
+/* ================= TABLE VIEW ================= */
+const TKEY=n=>'imp-table-'+n;
+let T={n:1,cur:0,cfg:null,sent:{},draft:{}};
+function loadTable(n){
+  T={n,cur:0,cfg:null,sent:{},draft:{}};
+  try{const d=JSON.parse(localStorage.getItem(TKEY(n))||'null');if(d){if(d.cfg)T.cfg={...cleanCfg(d.cfg),mid:String(d.cfg.mid||'').slice(0,10)};for(const k in d.sent||{}){const i=int(k,0,47,-1);if(i>=0)T.sent[i]=cleanT(d.sent[k])}T.cur=int(d.cur,0,47,0)}}catch(e){}
+}
+function saveTable(){try{localStorage.setItem(TKEY(T.n),JSON.stringify({cfg:T.cfg,sent:T.sent,cur:T.cur}))}catch(e){}}
+const C=()=>T.cfg||{per:8,tours:2,names:{club1:'',club2:''},roster:blankRoster(),lineup:[defLine(),defLine()],mid:''};
+function tvTotal(){const c=C();return c.per*c.tours}
+function cPair(m,k){const c=C(),L=c.lineup[m]||c.lineup[c.lineup.length-1]||defLine();return(L[k]||[]).map(i=>i>=0?(c.roster[teamOf(k)][i]||'').trim():'').filter(Boolean).join(' / ')}
+function cClubs(){const c=C();return[(c.names.club1||'').trim()||'Votre équipe',(c.names.club2||'').trim()||'Adversaires']}
+function tvLoad(){
+  const k=T.cur,t=T.draft[k]||T.sent[k]||blankT();
+  $('ql').value=t.l;$('qc').value=t.c;$('qd').value=t.d;$('qx').value=t.x;
+  resOptions($('qr'),t.l,t.r);
+  $('qc').disabled=$('qd').disabled=$('qx').disabled=!t.l;
+}
+function tvRead(){
+  const l=+$('ql').value,prev=T.draft[T.cur]||T.sent[T.cur]||blankT();
+  if(l!==prev.l)resOptions($('qr'),l,prev.r);
+  $('qc').disabled=$('qd').disabled=$('qx').disabled=!l;
+  T.draft[T.cur]=cleanT({l,c:$('qc').value,d:$('qd').value,x:$('qx').value,r:$('qr').value});
+}
+function tvRender(){
+  const n=T.n,k=T.cur,tot=tvTotal(),c=C(),m=Math.floor(k/c.per),[c1,c2]=cClubs();
+  $('tvSetup').hidden=!!T.cfg;
+  $('tvTitle').textContent='Table '+n;
+  const us=cPair(m,'us'+n),th=cPair(m,'them'+n),usSide=n===1?'Nord-Sud':'Est-Ouest',thSide=n===1?'Est-Ouest':'Nord-Sud';
+  $('tvPlayers').innerHTML=`<b>${esc(c1)}</b>${us?' : '+esc(us):''} en ${usSide}<br><b>${esc(c2)}</b>${th?' : '+esc(th):''} en ${thSide}`;
+  $('tvBoard').textContent='Donne '+(k+1)+(c.tours>1?' · manche '+(m+1):'');
+  $('tvInfo').textContent='Donneur '+DEALER[k%4]+' · '+VTXT[vulOf(k)];
+  $('tvJump').innerHTML=Array.from({length:tot},(_,j)=>`<option value="${j}">Donne ${j+1}${T.sent[j]?' ✓':''}</option>`).join('');
+  $('tvJump').value=k;$('tvPrev').disabled=k===0;$('tvNext').disabled=k===tot-1;
+  const t=T.draft[k]||T.sent[k]||blankT(),sc=score(t,vulOf(k));
+  $('tvTxt').textContent=short(t)+' · score Nord-Sud';$('tvScore').textContent=fmt(sc);
+  const changed=T.draft[k]&&JSON.stringify(T.draft[k])!==JSON.stringify(T.sent[k]);
+  $('tvSend').textContent=T.sent[k]&&!changed?'Résultat enregistré ✓':(T.sent[k]?'Enregistrer la correction':'Enregistrer la donne '+(k+1));
+  $('tvSend').disabled=!!(T.sent[k]&&!changed);
+  $('tvChips').innerHTML=Array.from({length:tot},(_,j)=>`<button type="button" data-k="${j}" class="${T.sent[j]?'ok':''} ${j===k?'cur':''}" aria-label="Donne ${j+1}${T.sent[j]?', enregistrée':''}">${j+1}</button>`).join('');
+}
+let tvBound=false;
+function bindTable(){
+  if(tvBound)return;tvBound=true;
+  $('ql').innerHTML='<option value="0">Passe</option>'+[1,2,3,4,5,6,7].map(k=>`<option value="${k}">${k}</option>`).join('');
+  $('qc').innerHTML=SUITS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+  for(const id of['ql','qc','qd','qx','qr'])$(id).addEventListener('change',()=>{tvRead();$('tvSent').textContent='';tvRender()});
+  const go=k=>{T.cur=Math.max(0,Math.min(tvTotal()-1,k));$('tvSent').textContent='';tvLoad();tvRender();saveTable()};
+  $('tvPrev').addEventListener('click',()=>go(T.cur-1));
+  $('tvNext').addEventListener('click',()=>go(T.cur+1));
+  $('tvJump').addEventListener('change',e=>go(+e.target.value));
+  $('tvChips').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)go(+b.dataset.k)});
+  $('tvSend').addEventListener('click',()=>{
+    const k=T.cur;T.sent[k]=T.draft[k]||T.sent[k]||blankT();delete T.draft[k];
+    $('tvSent').textContent='Donne '+(k+1)+' enregistrée.';
+    let nx=-1;for(let j=k+1;j<tvTotal();j++)if(!T.sent[j]){nx=j;break}
+    if(nx>=0){T.cur=nx;tvLoad()}
+    tvRender();saveTable();
+  });
+  $('tvShowQr').addEventListener('click',()=>{
+    const b=Object.keys(T.sent).map(Number).sort((a,b)=>a-b).map(k=>{const t=T.sent[k];return[k,t.l,t.c,t.d==='EO'?1:0,t.x,t.r]});
+    const cnt=b.length;
+    showQr('Table '+T.n+' · '+cnt+' donne'+(cnt>1?'s':''),'L\'interface principale touche « Recevoir la table '+T.n+' » et scanne ce QR code.','IMPT1;'+JSON.stringify({m:C().mid,t:T.n,b}));
+  });
+  const scanCfg=()=>scan('Préparer la table '+T.n,'Visez le QR code « Préparer les tables » de l\'interface principale.',txt=>{
+    const o=parse(txt,'IMPC1;');
+    if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de l\'interface principale.':'Ce QR code ne vient pas de la feuille de match.';
+    const mid=String(o.m||'').slice(0,10),cfg={...cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}),mid};
+    if(!T.cfg||T.cfg.mid!==mid){T.sent={};T.draft={};T.cur=0}
+    T.cfg=cfg;saveTable();tvLoad();tvRender();
+    $('tvSent').textContent='Table prête : match n° '+mid.toUpperCase()+'.';
+    return true;
+  });
+  $('tvScanCfg').addEventListener('click',scanCfg);
+  $('tvRescan').addEventListener('click',scanCfg);
+}
+
+/* ================= ROUTING ================= */
+let liaisonBound=false;
+function route(){
+  const h=location.hash.slice(1);
+  let r=['principal','table-1','table-2','accueil'].includes(h)?h:'';
+  if(!r){try{r=localStorage.getItem(ROLEKEY)||''}catch(e){}if(!['principal','table-1','table-2'].includes(r))r='accueil'}
+  role=r;
+  if(r!=='accueil'){try{localStorage.setItem(ROLEKEY,r)}catch(e){}}
+  stopScan();$('mQr').hidden=true;
+  $('vHome').hidden=r!=='accueil';$('vMain').hidden=r!=='principal';$('vTable').hidden=!r.startsWith('table');
+  $('linkBar').hidden=r==='accueil';
+  $('linkTxt').textContent=r==='principal'?'Interface principale':r.startsWith('table')?'Table '+r.slice(-1):'';
+  document.title=r.startsWith('table')?'Table '+r.slice(-1)+' · IMP':'Feuille de match IMP';
+  if(r==='principal'){bindMain();if(!liaisonBound){liaisonBound=true;bindLiaison()}fillMainCfg();loadEditor();render();recvInfo()}
+  if(r.startsWith('table')){const n=+r.slice(-1);if(T.n!==n||!tvBound)loadTable(n);bindTable();tvLoad();tvRender()}
+  window.scrollTo(0,0);
+}
+function start(){
+  loadLocal(null);
+  addEventListener('hashchange',route);
+  route();saveLocal();
+}
+start();
+}

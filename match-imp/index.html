@@ -119,11 +119,13 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
   <section class="card" style="margin:16px 0 32px">
     <h2 style="font-size:20px">Donnes enregistrées</h2>
     <div class="chips" id="tvChips"></div>
-    <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Afficher le QR code pour l'interface principale</button>
-    <button type="button" id="tvShare" style="width:100%;margin-top:10px">Envoyer les résultats par message (sans caméra)</button>
-    <div class="note" id="tvShareMsg" style="margin-top:6px"></div>
-    <p class="note" style="margin-top:10px">À la fin de chaque manche : QR code ou message, au choix. Vous pouvez le refaire autant de fois que nécessaire.</p>
-    <div class="acts"><button type="button" id="tvRescan">Changer de match (scanner une nouvelle préparation)</button></div>
+    <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Fin de manche : montrer le QR code au capitaine</button>
+    <details class="more">
+      <summary>Autres options</summary>
+      <button type="button" id="tvShare" style="width:100%;margin-top:6px">Pas de caméra ? Envoyer les résultats par message</button>
+      <div class="note" id="tvShareMsg" style="margin-top:6px"></div>
+      <div class="acts"><button type="button" id="tvRescan">Changer de match (nouvelle préparation)</button></div>
+    </details>
   </section>
 </main>
 </div>
@@ -190,9 +192,9 @@ header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
 .seat .side{color:var(--red)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
-<section class="compo card">
-  <h2>Composition par manche</h2>
-  <p class="note">Choisissez qui joue à quelle table pour chaque manche.</p>
+<details class="compo card">
+  <summary><h2>Composition des tables (facultatif)</h2></summary>
+  <p class="note">Qui joue à quelle table, pour chaque manche. Sans rien choisir, les joueurs 1 et 2 sont à la table 1, les joueurs 3 et 4 à la table 2.</p>
   <div class="tabs" id="mTabs"></div>
   <div class="teams" id="seats"></div>
   <div class="acts">
@@ -200,7 +202,7 @@ header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
     <button type="button" id="swapThem">Échanger les paires adverses</button>
     <button type="button" id="copyPrev">Comme la manche précédente</button>
   </div>
-</section>
+</details>
 
 <style>
 .boardbar{margin-top:16px;background:var(--felt2);color:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -224,25 +226,40 @@ header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
 <style>
 .liaison{margin-top:16px}
 .liaison h2{font-size:22px}
+.steps{display:grid;gap:10px}
+.steps button{width:100%;text-align:left;min-height:56px;font-size:17px;display:flex;align-items:center;gap:12px}
+.steps b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--felt);flex:none}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.more summary,details.compo summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.compo summary h2{display:inline;font-size:22px}
+details.more summary::before,details.compo summary::before{content:'▸';margin-right:10px;color:var(--red)}
+details[open].more>summary::before,details[open].compo>summary::before{content:'▾'}
+details summary::-webkit-details-marker{display:none}
+details summary{list-style:none}
 .primary{background:var(--felt);color:#fff;border-color:var(--felt);font-weight:600}
 .recv{color:var(--mute);font-size:15px;margin-top:10px}
 </style>
 <section class="liaison card">
   <h2>Liaison avec les tables</h2>
-  <p class="note">Par QR code, sans internet. Un seul téléphone par table suffit pour les deux équipes : chaque capitaine scanne le même QR code de table.</p>
-  <div class="acts">
-    <button type="button" id="showCfg" class="primary">Préparer les tables (QR code)</button>
-    <button type="button" id="scanT1">Recevoir la table 1</button>
-    <button type="button" id="scanT2">Recevoir la table 2</button>
-    <button type="button" id="shareMain">Partager l'appli (QR code)</button>
-    <button type="button" id="joinMatch">Rejoindre le match de l'autre équipe</button>
+  <p class="note">Par QR code, sans internet. Un téléphone par table suffit.</p>
+  <div class="steps">
+    <button type="button" id="showCfg" class="primary"><b>1</b> Avant le match : préparer les tables</button>
+    <button type="button" id="scanT1" class="primary"><b>2</b> Fin de manche : recevoir la table 1</button>
+    <button type="button" id="scanT2" class="primary"><b>3</b> Fin de manche : recevoir la table 2</button>
   </div>
-  <p class="note" style="margin:14px 0 6px">Sans caméra : par message (SMS, e-mail, WhatsApp).</p>
-  <div class="acts" style="margin-top:0">
-    <button type="button" id="shareCfg">Envoyer la préparation par message</button>
-    <button type="button" id="pasteMain">Coller un message reçu</button>
-  </div>
-  <div class="recv" id="shareMsg"></div>
+  <details class="more">
+    <summary>Autres options</summary>
+    <div class="acts">
+      <button type="button" id="joinMatch">Rejoindre le match de l'autre équipe</button>
+      <button type="button" id="shareMain">Partager l'appli (QR code)</button>
+    </div>
+    <p class="note" style="margin:14px 0 6px">Pas de caméra ? Par message (SMS, e-mail, WhatsApp) :</p>
+    <div class="acts" style="margin-top:0">
+      <button type="button" id="shareCfg">Envoyer la préparation par message</button>
+      <button type="button" id="pasteMain">Coller un message reçu</button>
+    </div>
+    <div class="recv" id="shareMsg"></div>
+  </details>
   <p class="note" id="advNote" hidden style="margin-top:10px">Vous suivez le match préparé par l'autre capitaine : les mêmes téléphones de table servent aux deux équipes. Scannez les QR codes des tables comme lui.</p>
   <div class="recv" id="recvTxt"></div>
 </section>

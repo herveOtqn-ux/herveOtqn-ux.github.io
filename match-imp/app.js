@@ -294,6 +294,17 @@ async function scan(title,hint,cb){
   };
   tick();
 }
+function extract(txt){const m=String(txt).match(/IMP[CT]1;.*$/m);return m?m[0].trim():String(txt).trim()}
+async function shareText(title,payload,msgId){
+  const text=title+'\n'+payload;
+  if(navigator.share){try{await navigator.share({title,text});$(msgId).textContent='Message prêt à envoyer.';return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);$(msgId).textContent='Copié : collez-le dans un SMS, un e-mail ou WhatsApp.'}
+  catch(e){$(msgId).textContent='Partage impossible sur cet appareil.'}
+}
+let pasteCb=null;
+function paste(title,hint,cb){pasteCb=cb;$('mPasteT').textContent=title;$('mPasteP').textContent=hint;$('pasteTxt').value='';$('pasteMsg').textContent='';$('mPaste').hidden=false;$('pasteTxt').focus()}
+$('pasteCancel').addEventListener('click',()=>{$('mPaste').hidden=true});
+$('pasteOk').addEventListener('click',()=>{const r=pasteCb(extract($('pasteTxt').value));if(r===true)$('mPaste').hidden=true;else $('pasteMsg').textContent=typeof r==='string'?r:'Texte non reconnu.'});
 function parse(txt,prefix){
   if(!txt.startsWith(prefix))return null;
   try{const o=JSON.parse(txt.slice(prefix.length));return o&&typeof o==='object'?o:null}catch(e){return null}
@@ -318,7 +329,7 @@ function bindLiaison(){
     const {per,tours,names,roster,lineup,mid}=S;
     showQr('Préparer les tables','Chaque table le scanne avec « Scanner le QR code de préparation ». Le capitaine adverse le scanne avec « Rejoindre le match de l\'autre équipe ». Match n° '+mid.toUpperCase(),'IMPC1;'+JSON.stringify({m:mid,per,tours,n:names,r:roster,l:lineup}));
   });
-  $('joinMatch').addEventListener('click',()=>scan('Rejoindre le match','Visez le QR code « Préparer les tables » du capitaine de l\'autre équipe.',txt=>{
+  const joinCb=txt=>{
     const o=parse(txt,'IMPC1;');
     if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de préparation.':'Ce QR code ne vient pas de la feuille de match.';
     const mid=String(o.m||'').toLowerCase();if(!/^[a-z0-9]{4,10}$/.test(mid))return'QR code de préparation illisible.';
@@ -327,8 +338,9 @@ function bindLiaison(){
     S.mid=mid;S.adv=true;S.boards=[];S.cur=0;S.mt=0;S.recv={};fit();fillMainCfg();loadEditor();render();recvInfo();saveLocal();
     $('recvTxt').textContent='Match rejoint. Scannez maintenant les QR codes des tables. '+$('recvTxt').textContent;
     return true;
-  }));
-  for(const n of[1,2])$('scanT'+n).addEventListener('click',()=>scan('Recevoir la table '+n,'Visez le QR code affiché par la table '+n+'.',txt=>{
+  };
+  $('joinMatch').addEventListener('click',()=>scan('Rejoindre le match','Visez le QR code « Préparer les tables » du capitaine de l\'autre équipe.',joinCb));
+  const recvCb=n=>txt=>{
     const o=parse(txt,'IMPT1;');
     if(!o){return txt.startsWith('IMPC1;')?'C\'est le QR code de préparation, pas celui d\'une table.':'Ce QR code ne vient pas de la feuille de match.'}
     if(+o.t!==n)return'C\'est le QR code de la table '+o.t+', pas de la table '+n+'.';
@@ -341,7 +353,15 @@ function bindLiaison(){
     S.recv[n]=Date.now();loadEditor();render();recvInfo();saveLocal();
     $('recvTxt').textContent='Table '+n+' : '+cnt+' donne'+(cnt>1?'s':'')+' reçue'+(cnt>1?'s':'')+'. '+$('recvTxt').textContent;
     return true;
+  };
+  for(const n of[1,2])$('scanT'+n).addEventListener('click',()=>scan('Recevoir la table '+n,'Visez le QR code affiché par la table '+n+'.',recvCb(n)));
+  $('pasteMain').addEventListener('click',()=>paste('Coller un message reçu','Collez ici le message envoyé par une table (ou la préparation de l\'autre capitaine pour rejoindre son match).',txt=>{
+    if(txt.startsWith('IMPC1;'))return joinCb(txt);
+    const o=parse(txt,'IMPT1;');if(!o)return'Ce texte ne vient pas de la feuille de match. Collez le message en entier.';
+    const n=+o.t;if(n!==1&&n!==2)return'Message de table illisible.';
+    return recvCb(n)(txt);
   }));
+  $('shareCfg').addEventListener('click',()=>{const {per,tours,names,roster,lineup,mid}=S;shareText('Feuille de match IMP · Préparation du match n° '+mid.toUpperCase(),'IMPC1;'+JSON.stringify({m:mid,per,tours,n:names,r:roster,l:lineup}),'shareMsg')});
 }
 
 /* ================= TABLE VIEW ================= */
@@ -408,7 +428,7 @@ function bindTable(){
     const cnt=b.length;
     showQr('Table '+T.n+' · '+cnt+' donne'+(cnt>1?'s':''),'L\'interface principale touche « Recevoir la table '+T.n+' » et scanne ce QR code.','IMPT1;'+JSON.stringify({m:C().mid,t:T.n,b}));
   });
-  const scanCfg=()=>scan('Préparer la table '+T.n,'Visez le QR code « Préparer les tables » de l\'interface principale.',txt=>{
+  const cfgCb=txt=>{
     const o=parse(txt,'IMPC1;');
     if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de l\'interface principale.':'Ce QR code ne vient pas de la feuille de match.';
     const mid=String(o.m||'').slice(0,10),cfg={...cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}),mid};
@@ -416,6 +436,12 @@ function bindTable(){
     T.cfg=cfg;saveTable();tvLoad();tvRender();
     $('tvSent').textContent='Table prête : match n° '+mid.toUpperCase()+'.';
     return true;
+  };
+  const scanCfg=()=>scan('Préparer la table '+T.n,'Visez le QR code « Préparer les tables » de l\'interface principale.',cfgCb);
+  $('tvPasteCfg').addEventListener('click',()=>paste('Coller la préparation','Collez ici le message « Préparation du match » envoyé par le capitaine.',cfgCb));
+  $('tvShare').addEventListener('click',()=>{
+    const b=Object.keys(T.sent).map(Number).sort((a,b)=>a-b).map(k=>{const t=T.sent[k];return[k,t.l,t.c,t.d==='EO'?1:0,t.x,t.r]});
+    shareText('Feuille de match IMP · Table '+T.n+' · '+b.length+' donne'+(b.length>1?'s':''),'IMPT1;'+JSON.stringify({m:C().mid,t:T.n,b}),'tvShareMsg');
   });
   $('tvScanCfg').addEventListener('click',scanCfg);
   $('tvRescan').addEventListener('click',scanCfg);
@@ -429,7 +455,7 @@ function route(){
   if(!r){try{r=localStorage.getItem(ROLEKEY)||''}catch(e){}if(!['principal','table-1','table-2'].includes(r))r='accueil'}
   role=r;
   if(r!=='accueil'){try{localStorage.setItem(ROLEKEY,r)}catch(e){}}
-  stopScan();$('mQr').hidden=true;
+  stopScan();$('mQr').hidden=true;$('mPaste').hidden=true;
   $('vHome').hidden=r!=='accueil';$('vMain').hidden=r!=='principal';$('vTable').hidden=!r.startsWith('table');
   $('linkBar').hidden=r==='accueil';
   $('linkTxt').textContent=r==='principal'?'Interface principale':r.startsWith('table')?'Table '+r.slice(-1):'';

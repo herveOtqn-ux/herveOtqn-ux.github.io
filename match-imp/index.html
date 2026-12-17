@@ -94,7 +94,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
   <section class="card" id="tvSetup" style="margin-top:16px">
     <h2 style="font-size:20px">Préparer cette table</h2>
     <p class="note" id="tvSetupTxt">Scannez le QR code « Préparer les tables » affiché sur l'interface principale.</p>
-    <div class="acts"><button type="button" id="tvScanCfg" class="primary">Scanner le QR code de préparation</button></div>
+    <div class="acts"><button type="button" id="tvScanCfg" class="primary">Scanner le QR code de préparation</button><button type="button" id="tvPasteCfg">Coller la préparation reçue par message</button></div>
   </section>
   <section class="boardbar" style="margin-top:16px">
     <div><h2 id="tvBoard">Donne 1</h2><div class="info" id="tvInfo"></div></div>
@@ -120,7 +120,9 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
     <h2 style="font-size:20px">Donnes enregistrées</h2>
     <div class="chips" id="tvChips"></div>
     <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Afficher le QR code pour l'interface principale</button>
-    <p class="note" style="margin-top:10px">À montrer à la fin de chaque manche. Vous pouvez l'afficher autant de fois que nécessaire.</p>
+    <button type="button" id="tvShare" style="width:100%;margin-top:10px">Envoyer les résultats par message (sans caméra)</button>
+    <div class="note" id="tvShareMsg" style="margin-top:6px"></div>
+    <p class="note" style="margin-top:10px">À la fin de chaque manche : QR code ou message, au choix. Vous pouvez le refaire autant de fois que nécessaire.</p>
     <div class="acts"><button type="button" id="tvRescan">Changer de match (scanner une nouvelle préparation)</button></div>
   </section>
 </main>
@@ -235,6 +237,12 @@ header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
     <button type="button" id="shareMain">Partager l'appli (QR code)</button>
     <button type="button" id="joinMatch">Rejoindre le match de l'autre équipe</button>
   </div>
+  <p class="note" style="margin:14px 0 6px">Sans caméra : par message (SMS, e-mail, WhatsApp).</p>
+  <div class="acts" style="margin-top:0">
+    <button type="button" id="shareCfg">Envoyer la préparation par message</button>
+    <button type="button" id="pasteMain">Coller un message reçu</button>
+  </div>
+  <div class="recv" id="shareMsg"></div>
   <p class="note" id="advNote" hidden style="margin-top:10px">Vous suivez le match préparé par l'autre capitaine : les mêmes téléphones de table servent aux deux équipes. Scannez les QR codes des tables comme lui.</p>
   <div class="recv" id="recvTxt"></div>
 </section>
@@ -363,6 +371,12 @@ video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:c
   <video id="vid" playsinline muted></video><canvas id="cv" hidden></canvas>
   <div class="msg" id="scanMsg" aria-live="polite"></div>
   <div class="acts" style="margin-top:12px"><button type="button" id="mScanClose">Annuler</button></div></div>
+</div>
+<div class="modal" id="mPaste" hidden role="dialog" aria-modal="true" aria-labelledby="mPasteT">
+  <div class="in"><h2 id="mPasteT">Coller</h2><p id="mPasteP"></p>
+  <textarea id="pasteTxt" rows="6" style="width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)" aria-label="Message à coller"></textarea>
+  <div class="msg" id="pasteMsg" aria-live="polite"></div>
+  <div class="acts" style="margin-top:12px"><button type="button" id="pasteOk" class="primary">Valider</button><button type="button" id="pasteCancel">Annuler</button></div></div>
 </div>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>

@@ -115,11 +115,12 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
     <div class="sc"><span id="tvTxt"></span><strong id="tvScore"></strong></div>
     <button type="button" class="send" id="tvSend">Enregistrer le résultat</button>
     <div class="sent" id="tvSent" aria-live="polite"></div>
+    <div class="live" id="tvLive" hidden></div>
   </section>
   <section class="card" style="margin:16px 0 32px">
     <h2 style="font-size:20px">Donnes enregistrées</h2>
     <div class="chips" id="tvChips"></div>
-    <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Fin de manche : montrer le QR code au capitaine</button>
+    <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Sans internet : montrer le QR code au capitaine</button>
     <details class="more">
       <summary>Autres options</summary>
       <button type="button" id="tvShare" style="width:100%;margin-top:6px">Pas de caméra ? Envoyer les résultats par message (lien)</button>
@@ -228,6 +229,12 @@ header p{margin:8px 0 0;color:#cfe6d8;max-width:62ch}
 .liaison h2{font-size:22px}
 .steps{display:grid;gap:10px}
 .steps button{width:100%;text-align:left;min-height:56px;font-size:17px;display:flex;align-items:center;gap:12px}
+.livebox{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px;margin:4px 0}
+.livebox input{width:22px;height:22px;min-height:0;accent-color:var(--felt)}
+.live{font-size:15px;font-weight:600;margin:4px 0 12px;padding-left:22px;position:relative}
+.live::before{content:'';position:absolute;left:4px;top:.45em;width:10px;height:10px;border-radius:50%;background:#f5b400}
+.live.on::before{background:#2fbf6a}.live.err::before{background:var(--red)}.live.off::before{background:#9aa}
+.steps button:not(.primary) b{background:var(--felt);color:#fff}
 .steps b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--felt);flex:none}
 details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 details.more summary,details.compo summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -241,11 +248,13 @@ details summary{list-style:none}
 </style>
 <section class="liaison card">
   <h2>Liaison avec les tables</h2>
-  <p class="note">Par QR code, sans internet. Un téléphone par table suffit.</p>
+  <p class="note">Un téléphone par table suffit. Préparez les tables une fois : ensuite, les résultats arrivent en direct par internet.</p>
+  <label class="livebox"><input type="checkbox" id="liveOn" checked> Résultats en direct par internet (chiffrés)</label>
+  <div class="live" id="liveTxt"></div>
   <div class="steps">
     <button type="button" id="showCfg" class="primary"><b>1</b> Avant le match : préparer les tables</button>
-    <button type="button" id="scanT1" class="primary"><b>2</b> Fin de manche : recevoir la table 1</button>
-    <button type="button" id="scanT2" class="primary"><b>3</b> Fin de manche : recevoir la table 2</button>
+    <button type="button" id="scanT1"><b>2</b> Sans internet : recevoir la table 1 (QR)</button>
+    <button type="button" id="scanT2"><b>3</b> Sans internet : recevoir la table 2 (QR)</button>
   </div>
   <details class="more">
     <summary>Autres options</summary>

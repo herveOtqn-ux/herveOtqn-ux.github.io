@@ -281,6 +281,15 @@ function parse(txt,prefix){
   try{const o=JSON.parse(txt.slice(prefix.length));return o&&typeof o==='object'?o:null}catch(e){return null}
 }
 
+/* share the app itself */
+function shareApp(){
+  const url=location.origin+location.pathname.replace(/index\.html$/,'');
+  showQr('Partager l\'appli','Le joueur vise ce QR code avec l\'appareil photo de son téléphone : l\'appli s\'ouvre. Il peut ensuite l\'ajouter à son écran d\'accueil.',url);
+  $('mQrP').insertAdjacentHTML('beforeend','<br><span style="font-size:13px">'+esc(url)+'</span>');
+}
+$('shareHome').addEventListener('click',shareApp);
+$('shareMain').addEventListener('click',shareApp);
+
 /* main: show preparation, receive tables */
 function bindLiaison(){
   $('showCfg').addEventListener('click',()=>{

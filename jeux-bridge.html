@@ -33,6 +33,7 @@
   <div class="onglets" id="onglets" role="tablist">
     <button type="button" role="tab" data-o="probleme">&#9824;&#xFE0E; Le problème de la semaine</button>
     <button type="button" role="tab" data-o="cahiers-ffb">&#9827;&#xFE0E; Les cahiers des jeux de la FFB</button>
+    <button type="button" role="tab" data-o="as-de-trefle">&#9830;&#xFE0E; L'As de Trèfle</button>
   </div>
   <div class="sec" id="probleme">
     <h2>Le problème de la semaine</h2>
@@ -44,6 +45,8 @@
     <h2>Les cahiers des jeux de la FFB</h2>
     <p>La Fédération publie dans <b>L'As de Trèfle</b> des cahiers de problèmes, avec leurs solutions. Cliquez sur un cahier pour l'ouvrir sur le site de la FFB.</p>
     <div class="cahiers">
+      <a class="cahier" href="https://res.cloudinary.com/ffbridge/image/upload/v1797259431/production/cms/ADT_CAHIERJEUXN_14_e98659dbb2.pdf" target="_blank" rel="noopener"><span class="ic">&#10052;&#xFE0E;</span><b>Cahier n° 14</b><span>Décembre 2026 · Noël avant l'heure</span><em>Ouvrir le cahier &#8599;</em></a>
+      <a class="cahier" href="https://www.calameo.com/federation-francaise-de-bridge/read/0061515600dd368702a1b" target="_blank" rel="noopener"><span class="ic">&#9728;&#xFE0E;</span><b>Cahier n° 13</b><span>Été 2026</span><em>Ouvrir le cahier &#8599;</em></a>
       <a class="cahier" href="https://res.cloudinary.com/ffbridge/image/upload/v1765982545/production/cms/ADT_CAHIERJEUXN_12_59d9c03844.pdf" target="_blank" rel="noopener"><span class="ic">&#10052;&#xFE0E;</span><b>Cahier n° 12</b><span>Décembre 2025 · spécial hiver</span><em>Ouvrir le cahier &#8599;</em></a>
       <a class="cahier" href="https://res.cloudinary.com/ffbridge/image/upload/v1751986274/production/cms/ADT_CAHIERJEUXN_11_1a9402f512.pdf" target="_blank" rel="noopener"><span class="ic">&#9728;&#xFE0E;</span><b>Cahier n° 11</b><span>Été 2025</span><em>Ouvrir le cahier &#8599;</em></a>
       <a class="cahier" href="https://res.cloudinary.com/ffbridge/image/upload/v1734616430/production/cms/ADT_CAHIERJEUXN_10_8dcbcd7d7c.pdf" target="_blank" rel="noopener"><span class="ic">&#10052;&#xFE0E;</span><b>Cahier n° 10</b><span>Décembre 2024</span><em>Ouvrir le cahier &#8599;</em></a>
@@ -51,6 +54,18 @@
       <a class="cahier" href="https://www.ffbridge.fr" target="_blank" rel="noopener"><span class="ic">&#9827;&#xFE0E;</span><b>Tous les numéros</b><span>Le site de la Fédération française de bridge</span><em>ffbridge.fr &#8599;</em></a>
     </div>
     <p class="note">Les cahiers appartiennent à la Fédération française de bridge : ils s'ouvrent sur son site.</p>
+  </div>
+
+  <div class="sec" id="as-de-trefle">
+    <h2>L'As de Trèfle, le magazine de la FFB</h2>
+    <p>Le magazine de la Fédération : portraits, dossiers, arbitrage et des jeux pour tous les niveaux. Trois numéros par saison : septembre, janvier et mai. Cliquez sur un numéro pour le lire sur le site de la FFB.</p>
+    <div class="cahiers">
+      <a class="cahier" href="https://www.calameo.com/federation-francaise-de-bridge/read/006151560cc90b01c458f" target="_blank" rel="noopener"><span class="ic">&#9827;&#xFE0E;</span><b>N° 58</b><span>Septembre 2026</span><em>Lire le numéro &#8599;</em></a>
+      <a class="cahier" href="https://www.calameo.com/federation-francaise-de-bridge/read/006151560213cd2a69d27" target="_blank" rel="noopener"><span class="ic">&#9827;&#xFE0E;</span><b>N° 57</b><span>Mai 2026</span><em>Lire le numéro &#8599;</em></a>
+      <a class="cahier" href="https://www.calameo.com/federation-francaise-de-bridge/read/006151560a087b2d473d4" target="_blank" rel="noopener"><span class="ic">&#9827;&#xFE0E;</span><b>N° 56</b><span>Janvier 2026</span><em>Lire le numéro &#8599;</em></a>
+      <a class="cahier" href="https://www.ffbridge.fr/as-de-trefle" target="_blank" rel="noopener"><span class="ic">&#9830;&#xFE0E;</span><b>Tous les numéros</b><span>Les archives de L'As de Trèfle</span><em>ffbridge.fr &#8599;</em></a>
+    </div>
+    <p class="note">L'As de Trèfle appartient à la Fédération française de bridge : il s'ouvre sur son site.</p>
   </div>
 
 </div>
@@ -62,11 +77,11 @@
   const params = new URLSearchParams(location.search), voir = params.get("voir");
   // Deux onglets : « Le problème de la semaine » et « Les cahiers de la FFB » (demande d'Hervé 17/12/2026)
   const ongl = $("onglets"), montrer = id => {
-    ["probleme", "cahiers-ffb"].forEach(s => { $(s).hidden = s !== id; });
+    ["probleme", "cahiers-ffb", "as-de-trefle"].forEach(s => { $(s).hidden = s !== id; });
     ongl.querySelectorAll("button").forEach(b => { const on = b.dataset.o === id; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
   };
   ongl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) montrer(b.dataset.o); });
-  montrer(voir === "cahiers" ? "cahiers-ffb" : "probleme");
+  montrer(voir === "cahiers" ? "cahiers-ffb" : voir === "asdetrefle" ? "as-de-trefle" : "probleme");
 
 })();
 </script><script src="probleme-semaine.js" defer></script>

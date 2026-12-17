@@ -373,7 +373,7 @@ $('shareMain').addEventListener('click',shareApp);
 
 /* main: show preparation, receive tables */
 function bindLiaison(){
-  $('liveOn').checked=S.live;$('liveOn').addEventListener('change',e=>{S.live=e.target.checked;saveLocal();liveSub()});
+  if($('liveOn')){$('liveOn').checked=S.live;$('liveOn').addEventListener('change',e=>{S.live=e.target.checked;saveLocal();liveSub()})}
   $('copyRes').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(lastResult);$('copyMsg').textContent='Copié : collez-le dans un SMS ou un e-mail.'}
     catch(e){$('copyMsg').textContent='Copie impossible sur ce téléphone.'}

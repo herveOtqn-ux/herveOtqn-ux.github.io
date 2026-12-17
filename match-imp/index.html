@@ -305,15 +305,25 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 32px}
 .teamrow .big{font-size:clamp(36px,8vw,56px);font-weight:800;white-space:nowrap}
 .teamrow .big span{font-size:18px;font-weight:600;margin-left:6px}
 .teamrow.lead .big{color:#8ef0b4}
-.parts{color:#e8f3ec;font-size:15px;margin-top:12px;white-space:pre-line}
+.ftab{font-size:17px}
+.ftab th,.ftab td{border-bottom:1px solid #ffffff33;color:#fff;white-space:normal}
+.ftab th{color:#cfe6d8;font-size:14px;vertical-align:bottom}
+.ftab th small{display:block;font-weight:400}
+.ftab td.n{font-family:Archivo,sans-serif;font-weight:700;font-size:22px;white-space:nowrap}
+.ftab td.n span{font-size:14px;font-weight:600;margin-left:4px;color:#cfe6d8}
+.ftab tr.tot td{border-bottom:0;font-size:19px;font-weight:700}
+.ftab tr.tot td.n{font-size:clamp(30px,7vw,44px)}
+.ftab td.win{color:#8ef0b4}
+.ftab .sub2{display:block;color:#cfe6d8;font-size:13px;font-weight:400}
 .verdictF{font-family:Archivo,sans-serif;font-size:22px;font-weight:800;margin-top:10px}
 .final button{border-color:#ffffff66;color:#fff;margin-top:14px}
 </style>
 <section class="final" aria-live="polite">
   <h2 id="fTitle">Résultat du match</h2>
-  <div class="teamrow" id="fRow1"><div class="nm"><small>Équipe 1</small><span id="fN1"></span></div><div class="big"><b id="fI1">0</b><span>IMP</span></div></div>
-  <div class="teamrow" id="fRow2"><div class="nm"><small>Équipe 2</small><span id="fN2"></span></div><div class="big"><b id="fI2">0</b><span>IMP</span></div></div>
-  <div class="parts" id="fParts"></div>
+  <div class="scroll"><table class="ftab">
+    <thead><tr><th></th><th class="n" id="fH1">Équipe 1</th><th class="n" id="fH2">Équipe 2</th></tr></thead>
+    <tbody id="fBody"></tbody>
+  </table></div>
   <div class="verdictF" id="fVerdict"></div>
   <button type="button" id="copyRes">Copier le résultat (pour SMS ou e-mail)</button> <span id="copyMsg" style="font-size:14px;color:#cfe6d8"></span>
 </section>

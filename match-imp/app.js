@@ -192,14 +192,16 @@ function sheet(){
   html+=`<tr class="sub"><td colspan="4">Total du match</td><td class="n">${t1}</td><td class="n">${t2}</td></tr>`;
   $('rows').innerHTML=html;
   $('thE1').textContent=n1;$('thE2').textContent=n2;
-  $('fN1').textContent=n1;$('fN2').textContent=n2;$('fI1').textContent=t1;$('fI2').textContent=t2;
-  $('fRow1').classList.toggle('lead',t1>t2);$('fRow2').classList.toggle('lead',t2>t1);
   const done=played===total();
+  $('fH1').innerHTML='<small>Équipe 1</small>'+esc(n1);$('fH2').innerHTML='<small>Équipe 2</small>'+esc(n2);
+  const cell=(x,y)=>`<td class="n${x>y?' win':''}">${x}<span>IMP</span></td>`;
+  $('fBody').innerHTML=(S.tours>1?parts.map((p,i)=>`<tr><td>Manche ${i+1}${p.pt<S.per?`<span class="sub2">${p.pt} donne${p.pt>1?'s':''} sur ${S.per}</span>`:''}</td>${cell(p.a,p.b)}${cell(p.b,p.a)}</tr>`).join(''):'')+
+    `<tr class="tot"><td>${S.tours>1?'Total':'Score'}</td>${cell(t1,t2)}${cell(t2,t1)}</tr>`;
+
   $('fTitle').textContent=done?'Résultat final':(played?'Score en cours · '+played+' donne'+(played>1?'s':'')+' sur '+total():'Résultat du match');
-  $('fParts').textContent=S.tours>1?parts.map((p,i)=>`Manche ${i+1} : ${n1} ${p.a} – ${p.b} ${n2}`+(p.pt<S.per?` (${p.pt}/${S.per} donnes)`:'')).join('\n'):'';
   const v=!played?'Aucune donne complète':t1===t2?'Égalité':`${t1>t2?n1:n2} ${done?'gagne':'mène'} de ${Math.abs(t1-t2)} IMP`;
   $('fVerdict').textContent=v;
-  lastResult=`Match ${n1} – ${n2}\n${done?'Résultat final':'Score en cours ('+played+'/'+total()+' donnes)'}\n${n1} : ${t1} IMP\n${n2} : ${t2} IMP\n`+(S.tours>1?parts.map((p,i)=>`Manche ${i+1} : ${p.a} – ${p.b}`).join('\n')+'\n':'')+v;
+  lastResult=`Match ${n1} – ${n2}\n${done?'Résultat final':'Score en cours ('+played+'/'+total()+' donnes)'}\n`+(S.tours>1?parts.map((p,i)=>`Manche ${i+1} : ${n1} ${p.a} IMP – ${n2} ${p.b} IMP`).join('\n')+'\n':'')+`${S.tours>1?'Total':'Score'} : ${n1} ${t1} IMP – ${n2} ${t2} IMP\n`+v;
 }
 
 let mainBound=false;

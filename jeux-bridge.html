@@ -22,6 +22,7 @@
 .cahiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
 .cahier{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:44px}
 .cahier:hover,.cahier:focus-visible{border-color:var(--red)}.cahier .ic{font-size:26px}.cahier b{font-size:17px}.cahier span{color:var(--soft);font-size:14px;font-weight:600}.cahier em{color:var(--red);font-style:normal;font-weight:800;font-size:14px;margin-top:4px}
+.rappel{border-top:1px solid var(--line);padding-top:24px}.rappel h2{font-size:clamp(19px,2.2vw,24px)}.rappel .cahiers{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.rappel .cahier{padding:12px 14px}.rappel .cahier .ic{font-size:20px}
 @media(max-width:760px){.pb{grid-template-columns:minmax(0,1fr)}.pb-choix{grid-template-columns:1fr}}
 
 </style></head><body><div class="wrap">
@@ -51,7 +52,8 @@
   const $ = id => document.getElementById(id);
   const lundiDe = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
   const params = new URLSearchParams(location.search), voir = params.get("voir");
-  if (voir === "probleme") $("cahiers-ffb").remove();
+  // Sous le problème : petit rappel des cahiers de la FFB (demande d'Hervé 17/12/2026)
+  if (voir === "probleme") { const c = $("cahiers-ffb"); c.classList.add("rappel"); c.querySelector("h2").textContent = "Envie d'autres problèmes ? Les cahiers des jeux de la FFB"; }
   if (voir === "cahiers") $("probleme").remove();
 
 })();

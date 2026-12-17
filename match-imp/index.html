@@ -296,16 +296,32 @@ td button{min-height:36px;padding:4px 10px;font-weight:600}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 footer{color:var(--mute);font-size:14px;padding:20px 0 32px}
 </style>
-<section class="total" aria-live="polite">
-  <div><div class="lab" id="tLab1">Votre équipe</div><div class="big" id="tUs">0</div></div>
-  <div class="mid" id="tMid">Aucune donne saisie</div>
-  <div><div class="lab" id="tLab2">Adversaires</div><div class="big" id="tThem">0</div></div>
+<style>
+.final{margin:20px 0;background:var(--felt);color:#fff;border-radius:14px;padding:22px}
+.final h2{font-size:22px;color:#cfe6d8;margin-bottom:12px}
+.teamrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff33}
+.teamrow .nm{font-size:18px;font-weight:600}
+.teamrow .nm small{display:block;color:#cfe6d8;font-weight:400;font-size:14px}
+.teamrow .big{font-size:clamp(36px,8vw,56px);font-weight:800;white-space:nowrap}
+.teamrow .big span{font-size:18px;font-weight:600;margin-left:6px}
+.teamrow.lead .big{color:#8ef0b4}
+.parts{color:#e8f3ec;font-size:15px;margin-top:12px;white-space:pre-line}
+.verdictF{font-family:Archivo,sans-serif;font-size:22px;font-weight:800;margin-top:10px}
+.final button{border-color:#ffffff66;color:#fff;margin-top:14px}
+</style>
+<section class="final" aria-live="polite">
+  <h2 id="fTitle">Résultat du match</h2>
+  <div class="teamrow" id="fRow1"><div class="nm"><small>Équipe 1</small><span id="fN1"></span></div><div class="big"><b id="fI1">0</b><span>IMP</span></div></div>
+  <div class="teamrow" id="fRow2"><div class="nm"><small>Équipe 2</small><span id="fN2"></span></div><div class="big"><b id="fI2">0</b><span>IMP</span></div></div>
+  <div class="parts" id="fParts"></div>
+  <div class="verdictF" id="fVerdict"></div>
+  <button type="button" id="copyRes">Copier le résultat (pour SMS ou e-mail)</button> <span id="copyMsg" style="font-size:14px;color:#cfe6d8"></span>
 </section>
 
 <section class="sheet card">
   <h2>Feuille de match</h2>
   <div class="scroll"><table>
-    <thead><tr><th>Donne</th><th>Table 1</th><th>Table 2</th><th class="n">Écart</th><th class="n">Nous</th><th class="n">Eux</th></tr></thead>
+    <thead><tr><th>Donne</th><th>Table 1</th><th>Table 2</th><th class="n">Écart</th><th class="n" id="thE1">Équipe 1</th><th class="n" id="thE2">Équipe 2</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <div class="foot">

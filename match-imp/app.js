@@ -173,24 +173,33 @@ function render(){
   $('saveNext').textContent=i===total()-1?'Valider la dernière donne':'Valider et donne suivante';
   sheet();
 }
+function teamNames(){return[(S.names.club1||'').trim()||'Équipe 1',(S.names.club2||'').trim()||'Équipe 2']}
+let lastResult='';
 function sheet(){
-  const [c1,c2]=clubs();let us=0,them=0,played=0,html='';
+  const [n1,n2]=teamNames();let t1=0,t2=0,played=0,html='';const parts=[];
   for(let t=0;t<S.tours;t++){
-    let su=0,st=0;
+    let a=0,b2=0,pt=0;
     for(let k=t*S.per;k<(t+1)*S.per;k++){
       const b=S.boards[k],cur=k===S.cur?'cur':'',btn=`<td><button type="button" data-k="${k}">${k+1}</button></td>`;
       if(!b.s1&&!b.s2){html+=`<tr class="${cur}">${btn}<td class="empty" colspan="5">à saisir</td></tr>`;continue}
       if(!(b.s1&&b.s2)){html+=`<tr class="${cur}">${btn}<td>${b.s1?esc(short(b.t1)):'<span class="empty">en attente</span>'}</td><td>${b.s2?esc(short(b.t2)):'<span class="empty">en attente</span>'}</td><td></td><td></td><td></td></tr>`;continue}
-      const r=boardRes(k);if(S.adv)r.d=-r.d;const u=r.d>0?r.imp:0,e=r.d<0?r.imp:0;su+=u;st+=e;played++;
+      const r=boardRes(k),u=r.d>0?r.imp:0,e=r.d<0?r.imp:0;a+=u;b2+=e;played++;pt++;
       html+=`<tr class="${cur}">${btn}<td>${esc(short(b.t1))}</td><td>${esc(short(b.t2))}</td><td class="n">${fmt(r.d)}</td><td class="n">${u||''}</td><td class="n">${e||''}</td></tr>`;
     }
-    if(S.tours>1)html+=`<tr class="sub"><td colspan="4">Total de la manche ${t+1}${t===0?' (mi-temps)':''}</td><td class="n">${su}</td><td class="n">${st}</td></tr>`;
-    us+=su;them+=st;
+    if(S.tours>1)html+=`<tr class="sub"><td colspan="4">Total de la manche ${t+1}${t===0?' (mi-temps)':''}</td><td class="n">${a}</td><td class="n">${b2}</td></tr>`;
+    parts.push({a,b:b2,pt});t1+=a;t2+=b2;
   }
-  html+=`<tr class="sub"><td colspan="4">Total du match</td><td class="n">${us}</td><td class="n">${them}</td></tr>`;
+  html+=`<tr class="sub"><td colspan="4">Total du match</td><td class="n">${t1}</td><td class="n">${t2}</td></tr>`;
   $('rows').innerHTML=html;
-  $('tLab1').textContent=c1;$('tLab2').textContent=c2;$('tUs').textContent=us;$('tThem').textContent=them;
-  $('tMid').textContent=!played?'Aucune donne complète':`${played} donne${played>1?'s':''} sur ${total()} · `+(us>them?c1+' mène de '+(us-them)+' IMP':us<them?c2+' mène de '+(them-us)+' IMP':'Égalité');
+  $('thE1').textContent=n1;$('thE2').textContent=n2;
+  $('fN1').textContent=n1;$('fN2').textContent=n2;$('fI1').textContent=t1;$('fI2').textContent=t2;
+  $('fRow1').classList.toggle('lead',t1>t2);$('fRow2').classList.toggle('lead',t2>t1);
+  const done=played===total();
+  $('fTitle').textContent=done?'Résultat final':(played?'Score en cours · '+played+' donne'+(played>1?'s':'')+' sur '+total():'Résultat du match');
+  $('fParts').textContent=S.tours>1?parts.map((p,i)=>`Manche ${i+1} : ${n1} ${p.a} – ${p.b} ${n2}`+(p.pt<S.per?` (${p.pt}/${S.per} donnes)`:'')).join('\n'):'';
+  const v=!played?'Aucune donne complète':t1===t2?'Égalité':`${t1>t2?n1:n2} ${done?'gagne':'mène'} de ${Math.abs(t1-t2)} IMP`;
+  $('fVerdict').textContent=v;
+  lastResult=`Match ${n1} – ${n2}\n${done?'Résultat final':'Score en cours ('+played+'/'+total()+' donnes)'}\n${n1} : ${t1} IMP\n${n2} : ${t2} IMP\n`+(S.tours>1?parts.map((p,i)=>`Manche ${i+1} : ${p.a} – ${p.b}`).join('\n')+'\n':'')+v;
 }
 
 let mainBound=false;
@@ -221,7 +230,7 @@ function bindMain(){
   function resize(){
     const per=+$('per').value,tours=+$('tours').value,need=per*tours;
     const lost=S.boards.slice(need).some(b=>b.s1||b.s2);
-    if(lost&&pending!==need+''){pending=need+'';$('tMid').textContent='Réduire efface des donnes déjà saisies. Choisissez à nouveau pour confirmer.';$('per').value=S.per;$('tours').value=S.tours;setTimeout(()=>{pending='';sheet()},6000);return}
+    if(lost&&pending!==need+''){pending=need+'';$('fVerdict').textContent='Réduire efface des donnes déjà saisies. Choisissez à nouveau pour confirmer.';$('per').value=S.per;$('tours').value=S.tours;setTimeout(()=>{pending='';sheet()},6000);return}
     pending='';
     if(db)S.boards.slice(need).forEach((b,j)=>{const k=need+j;for(const n of[1,2])if(b['s'+n]){b['s'+n]=false;putBoard(k,n)}});
     S.per=per;S.tours=tours;S.boards=S.boards.slice(0,need);fit();loadEditor();seats();render();touchCfg();
@@ -299,6 +308,10 @@ $('shareMain').addEventListener('click',shareApp);
 
 /* main: show preparation, receive tables */
 function bindLiaison(){
+  $('copyRes').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(lastResult);$('copyMsg').textContent='Copié : collez-le dans un SMS ou un e-mail.'}
+    catch(e){$('copyMsg').textContent='Copie impossible sur ce téléphone.'}
+  });
   $('showCfg').addEventListener('click',()=>{
     const {per,tours,names,roster,lineup,mid}=S;
     showQr('Préparer les tables','Chaque table le scanne avec « Scanner le QR code de préparation ». Le capitaine adverse le scanne avec « Rejoindre le match de l\'autre équipe ». Match n° '+mid.toUpperCase(),'IMPC1;'+JSON.stringify({m:mid,per,tours,n:names,r:roster,l:lineup}));

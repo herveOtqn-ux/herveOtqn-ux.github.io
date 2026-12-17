@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>diag</title><pre id="o"></pre><script>
+const o=document.getElementById('o'),log=s=>o.textContent+=s+'\n';
+const t='imp-diagtest'+Math.random().toString(36).slice(2,10);
+(async()=>{
+ log('topic '+t);
+ try{const r=await fetch('https://ntfy.sh/'+t+'/publish?message=get1',{cache:'no-store'});log('GET publish: '+r.status+' '+(await r.text()).slice(0,80))}catch(e){log('GET publish ERR '+e)}
+ try{const r=await fetch('https://ntfy.sh/'+t,{method:'POST',body:'post1'});log('POST: '+r.status+' '+(await r.text()).slice(0,80))}catch(e){log('POST ERR '+e)}
+ try{const r=await fetch('https://ntfy.sh/'+t+'/json?poll=1&since=all');log('POLL: '+r.status+' '+(await r.text()).slice(0,300))}catch(e){log('POLL ERR '+e)}
+ log('done');
+})();
+</script>

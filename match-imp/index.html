@@ -122,7 +122,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
     <button type="button" class="send" id="tvShowQr" style="background:var(--felt)">Fin de manche : montrer le QR code au capitaine</button>
     <details class="more">
       <summary>Autres options</summary>
-      <button type="button" id="tvShare" style="width:100%;margin-top:6px">Pas de caméra ? Envoyer les résultats par message</button>
+      <button type="button" id="tvShare" style="width:100%;margin-top:6px">Pas de caméra ? Envoyer les résultats par message (lien)</button>
       <div class="note" id="tvShareMsg" style="margin-top:6px"></div>
       <div class="acts"><button type="button" id="tvRescan">Changer de match (nouvelle préparation)</button></div>
     </details>
@@ -253,7 +253,7 @@ details summary{list-style:none}
       <button type="button" id="joinMatch">Rejoindre le match de l'autre équipe</button>
       <button type="button" id="shareMain">Partager l'appli (QR code)</button>
     </div>
-    <p class="note" style="margin:14px 0 6px">Pas de caméra ? Par message (SMS, e-mail, WhatsApp) :</p>
+    <p class="note" style="margin:14px 0 6px">Pas de caméra (par exemple sur un Mac) ? Par message, avec un lien à toucher :</p>
     <div class="acts" style="margin-top:0">
       <button type="button" id="shareCfg">Envoyer la préparation par message</button>
       <button type="button" id="pasteMain">Coller un message reçu</button>
@@ -395,6 +395,16 @@ video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:c
   <div class="msg" id="pasteMsg" aria-live="polite"></div>
   <div class="acts" style="margin-top:12px"><button type="button" id="pasteOk" class="primary">Valider</button><button type="button" id="pasteCancel">Annuler</button></div></div>
 </div>
+<div class="modal" id="mRole" hidden role="dialog" aria-modal="true" aria-labelledby="mRoleT">
+  <div class="in"><h2 id="mRoleT">Préparation du match reçue</h2><p>Ce téléphone sert à quoi pendant ce match ?</p>
+  <div class="steps">
+    <button type="button" data-r="table-1" class="primary">Table 1</button>
+    <button type="button" data-r="table-2" class="primary">Table 2</button>
+    <button type="button" data-r="adv" class="primary">Capitaine de l'autre équipe</button>
+    <button type="button" data-r="non">Annuler</button>
+  </div></div>
+</div>
+<div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#14211a;color:#fff;padding:12px 18px;border-radius:10px;max-width:90vw;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3)"></div>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>
 <script src="app.js"></script>

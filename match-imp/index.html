@@ -69,7 +69,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
         <li>À la fin d'une manche (ou quand vous voulez), la table affiche son QR code et l'interface principale le scanne : les IMP se calculent.</li>
         <li>Un seul téléphone par table suffit. Le capitaine adverse touche « Rejoindre le match de l'autre équipe », scanne la même préparation, puis les mêmes QR codes de table : il a sa propre feuille, vue de son côté.</li>
       </ol>
-      <p style="margin:10px 0 0;font-size:14px">Aucun compte n'est nécessaire. Les résultats passent par QR code, ou par message avec un lien quand il n'y a pas de caméra.</p>
+      <p style="margin:10px 0 0;font-size:14px">Aucun compte n'est nécessaire. Avec internet, les résultats arrivent en direct, chiffrés. Sans internet : QR code, ou message avec un lien.</p>
     </div>
   </div>
 </section>
@@ -248,7 +248,7 @@ details summary{list-style:none}
 </style>
 <section class="liaison card">
   <h2>Liaison avec les tables</h2>
-  <p class="note">Un téléphone par table suffit. Sans caméra (par exemple sur un Mac) : « Autres options », par message.</p>
+  <p class="note">Un téléphone par table suffit. Préparez les tables une fois : avec internet, les résultats arrivent ensuite en direct. Sans internet, on les reçoit par QR code en fin de manche.</p>
   <label class="livebox"><input type="checkbox" id="liveOn" checked> Résultats en direct par internet (chiffrés)</label>
   <div class="live" id="liveTxt"></div>
   <div class="steps">
@@ -373,7 +373,7 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 32px}
     <button type="button" id="resetMatch">Nouveau match</button>
   </div>
 </section>
-<footer>Rien n'est stocké sur internet : les noms et les résultats restent sur les appareils et passent de l'un à l'autre par QR code ou par message.</footer>
+<footer>Les résultats envoyés en direct sont chiffrés sur le téléphone : seuls les appareils qui ont reçu la préparation du match peuvent les lire.</footer>
 </main>
 </div>
 
@@ -416,7 +416,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:c
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#14211a;color:#fff;padding:12px 18px;border-radius:10px;max-width:90vw;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3)"></div>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

@@ -22,9 +22,9 @@ let S={per:8,tours:2,cur:0,mt:0,boards:[],names:{club1:'',club2:''},roster:blank
 let role='';const db=null;
 const putBoard=()=>{};function touchCfg(){saveLocal()}
 const newMid=()=>Math.random().toString(36).slice(2,8);
-/* ---------- live link through ntfy.sh, end-to-end encrypted ---------- */
-const NTFY=window.IMP_NTFY||'https://ntfy.sh/';
-const LIVE_ON=!!window.IMP_NTFY; // direct par internet : en attente d'un service qui accepte l'envoi depuis l'appli
+/* ---------- live link through Firebase Realtime Database (REST), end-to-end encrypted ---------- */
+const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
+const LIVE_ON=true;
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -282,16 +282,25 @@ function liveSub(){
   if(es){es.close();es=null}
   liveState='';liveShow();
   if(!S.live||!okCh(S.ch)||!okKey(S.k)||typeof EventSource==='undefined')return;
-  es=new EventSource(NTFY+S.ch+'/sse?since=all');
+  es=new EventSource(FB+'m/'+S.ch+'.json');
   es.onopen=()=>{liveState='on';liveShow()};
   es.onerror=()=>{liveState='err';liveShow()};
-  es.onmessage=async e=>{
-    let m;try{m=JSON.parse(e.data)}catch(x){return}
-    if(!m||m.event!=='message'||typeof m.message!=='string')return;
-    let o;try{o=await unseal(S.k,m.message)}catch(x){return}
-    if(!o||o.m!==S.mid||(o.t!==1&&o.t!==2))return;
-    applyTable(o,o.t,true);
+  const take=async(n,s)=>{
+    if(typeof s!=='string')return;
+    let o;try{o=await unseal(S.k,s)}catch(x){return}
+    if(!o||o.m!==S.mid||o.t!==n)return;
+    applyTable(o,n,true);
   };
+  const onData=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(!m||typeof m.path!=='string')return;
+    liveState='on';liveShow();
+    if(m.path==='/'){if(m.data&&typeof m.data==='object'){take(1,m.data.t1);take(2,m.data.t2)}}
+    else if(m.path==='/t1')take(1,m.data);
+    else if(m.path==='/t2')take(2,m.data);
+  };
+  es.addEventListener('put',onData);es.addEventListener('patch',onData);
+  es.addEventListener('cancel',()=>{liveState='err';liveShow()});
 }
 function recvInfo(){
   const t=ts=>new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -431,11 +440,8 @@ async function doPush(){
   const n=T.n,cfg=T.cfg;
   try{
     const body=await seal(cfg.k,{m:cfg.mid,t:n,b:tRows()});
-    const url=NTFY+cfg.ch+'/publish?message='+encodeURIComponent(body);
-    let ok=false;
-    try{const r=await fetch(url,{cache:'no-store'});ok=r.ok;if(!ok&&r.status!==0)throw new Error(r.status)}
-    catch(e){if(!navigator.onLine)throw e;await fetch(url,{mode:'no-cors',cache:'no-store'});ok=true}
-    if(!ok)throw new Error('send');
+    const r=await fetch(FB+'m/'+cfg.ch+'/t'+n+'.json',{method:'PUT',body:JSON.stringify(body),cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
     if(T.n===n&&T.cfg===cfg){T.pending=false;saveTable();tvLive('on')}
   }catch(e){tvLive('err');clearTimeout(pushTimer);pushTimer=setTimeout(doPush,15000)}
   finally{pushing=false}

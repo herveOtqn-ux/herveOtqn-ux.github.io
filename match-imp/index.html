@@ -60,7 +60,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
       <a href="#table-1"><b>Table 1</b><span>Votre paire en Nord-Sud : on note le résultat de chaque donne.</span></a>
       <a href="#table-2"><b>Table 2</b><span>Vos coéquipiers en Est-Ouest : on note le résultat de chaque donne.</span></a>
     </div>
-    <p style="margin:0 0 6px;color:#cfe6d8;font-size:14px">Version 22</p><p style="margin:0 0 24px"><button type="button" id="shareHome" style="background:#fff;color:#14211a;border:0;font-weight:700">Installer l'appli sur un autre téléphone</button></p>
+    <p style="margin:0 0 6px;color:#cfe6d8;font-size:14px">Version 23</p><p style="margin:0 0 24px"><button type="button" id="shareHome" style="background:#fff;color:#14211a;border:0;font-weight:700">Installer l'appli sur un autre téléphone</button></p>
     <div class="help">
       <h2>Comment ça marche</h2>
       <ol>
@@ -379,11 +379,11 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 32px}
 
 <style>
 .modal{position:fixed;inset:0;z-index:20;background:rgba(5,20,12,.88);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal .in{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(100%,460px);max-height:100%;overflow:auto;text-align:center}
+.modal .in{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(100%,540px);max-height:100%;overflow:auto;text-align:center}
 .modal h2{font-size:22px;margin-bottom:6px}
 .modal p{color:var(--mute);font-size:15px;margin:6px 0 12px}
-#qrBox{background:#fff;padding:12px;border-radius:10px;display:inline-block;line-height:0}
-#qrBox img{width:min(86vw,62vh,460px);height:auto;image-rendering:pixelated}
+#qrBox{background:#fff;padding:12px;border-radius:10px;display:block;line-height:0;margin:0 auto;width:min(100%,62vh,480px)}
+#qrBox img{display:block;width:100%;height:auto;image-rendering:pixelated}
 video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover}
 .modal .acts{justify-content:center}
 .msg{font-weight:600;min-height:1.4em;margin-top:10px}
@@ -416,7 +416,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:c
 <div id="toast" hidden role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#14211a;color:#fff;padding:12px 18px;border-radius:10px;max-width:90vw;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3)"></div>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

@@ -25,6 +25,7 @@ const newMid=()=>Math.random().toString(36).slice(2,8);
 /* ---------- live link through Firebase Realtime Database (REST), end-to-end encrypted ---------- */
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const LIVE_ON=true;
+const VERSION='19';
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -264,7 +265,7 @@ function twoStep(btn,label,ask,fn){
 }
 
 
-function cfgPayload(){const {per,tours,names,roster,lineup,mid}=S;const o={m:mid,per,tours,n:names,r:roster,l:lineup};if(LIVE_ON&&S.live){o.ch=S.ch;o.k=S.k}return'IMPC1;'+JSON.stringify(o)}
+function cfgPayload(){const {per,tours,names,roster,lineup,mid}=S;const o={m:mid,per,tours,n:names,r:roster,l:lineup};if(LIVE_ON){o.ch=S.ch;o.k=S.k}return'IMPC1;'+JSON.stringify(o)}
 function applyTable(o,n,quiet){
   let cnt=0,cur=false;
   for(const row of Array.isArray(o.b)?o.b:[]){
@@ -554,7 +555,7 @@ function route(){
   stopScan();$('mQr').hidden=true;$('mPaste').hidden=true;$('mRole').hidden=true;
   $('vHome').hidden=r!=='accueil';$('vMain').hidden=r!=='principal';$('vTable').hidden=!r.startsWith('table');
   $('linkBar').hidden=r==='accueil';
-  $('linkTxt').textContent=r==='principal'?'Interface principale':r.startsWith('table')?'Table '+r.slice(-1):'';
+  $('linkTxt').textContent=(r==='principal'?'Interface principale':r.startsWith('table')?'Table '+r.slice(-1):'')+' · version '+VERSION;
   document.title=r.startsWith('table')?'Table '+r.slice(-1)+' · IMP':'Feuille de match IMP';
   if(r==='principal'){bindMain();if(!liaisonBound){liaisonBound=true;bindLiaison()}fillMainCfg();loadEditor();render();recvInfo();if(!es)liveSub();else liveShow()}else if(es){es.close();es=null}
   if(r.startsWith('table')){const n=+r.slice(-1);if(T.n!==n||!tvBound)loadTable(n);bindTable();tvLoad();tvRender();tvLive(T.pending?'err':(Object.keys(T.sent).length?'on':'ready'));if(T.pending)doPush()}

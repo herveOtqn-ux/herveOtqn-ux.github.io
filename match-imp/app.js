@@ -25,7 +25,7 @@ const newMid=()=>Math.random().toString(36).slice(2,8);
 /* ---------- live link through Firebase Realtime Database (REST), end-to-end encrypted ---------- */
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const LIVE_ON=true;
-const VERSION='19';
+const VERSION='20';
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -265,7 +265,21 @@ function twoStep(btn,label,ask,fn){
 }
 
 
-function cfgPayload(){const {per,tours,names,roster,lineup,mid}=S;const o={m:mid,per,tours,n:names,r:roster,l:lineup};if(LIVE_ON){o.ch=S.ch;o.k=S.k}return'IMPC1;'+JSON.stringify(o)}
+function cfgPayload(){
+  const {per,tours,names,roster,lineup,mid}=S,trim=a=>{a=a.map(x=>(x||'').trim());while(a.length&&!a[a.length-1])a.pop();return a};
+  const o={m:mid,p:per,t:tours,n:[(names.club1||'').trim(),(names.club2||'').trim()],u:trim(roster.us),v:trim(roster.them),
+    l:lineup.map(x=>SEATS.map(k=>x[k].map(i=>i<0?'x':i).join('')).join('')).join(',')};
+  if(LIVE_ON){o.c=S.ch;o.k=S.k}
+  return'IMPC2;'+JSON.stringify(o);
+}
+const isCfg=t=>/^IMPC[12];/.test(t);
+function parseCfg(txt){
+  const a=parse(txt,'IMPC1;');if(a)return a;
+  const o=parse(txt,'IMPC2;');if(!o)return null;
+  const six=x=>[0,1,2,3,4,5].map(i=>typeof x?.[i]==='string'?x[i]:'');
+  const L=String(o.l||'').split(',').filter(Boolean).map(s=>{const r={};SEATS.forEach((k,i)=>{r[k]=[0,1].map(j=>{const ch=s[i*2+j];return ch===undefined||ch==='x'?-1:+ch})});return r});
+  return{m:o.m,per:o.p,tours:o.t,n:{club1:o.n?.[0]||'',club2:o.n?.[1]||''},r:{us:six(o.u),them:six(o.v)},l:L,ch:o.c,k:o.k};
+}
 function applyTable(o,n,quiet){
   let cnt=0,cur=false;
   for(const row of Array.isArray(o.b)?o.b:[]){
@@ -311,8 +325,8 @@ function recvInfo(){
 
 /* ================= QR CODES ================= */
 function showQr(title,text,payload){
-  const qr=qrcode(0,'M');qr.addData(payload,'Byte');qr.make();
-  $('qrBox').innerHTML=qr.createImgTag(6,8);
+  const qr=qrcode(0,'L');qr.addData(payload,'Byte');qr.make();
+  $('qrBox').innerHTML=qr.createImgTag(8,16);
   $('mQrT').textContent=title;$('mQrP').textContent=text;
   $('mQr').hidden=false;$('mQrClose').focus();
 }
@@ -326,7 +340,7 @@ async function scan(title,hint,cb){
   scanCb=cb;$('mScanT').textContent=title;$('mScanP').textContent=hint;$('scanMsg').textContent='';
   $('mScan').hidden=false;
   if(!navigator.mediaDevices?.getUserMedia){$('scanMsg').textContent='La caméra n\'est pas disponible sur cet appareil ou dans ce navigateur.';return}
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false})}
   catch(e){$('scanMsg').textContent='Accès à la caméra refusé. Autorisez la caméra pour cette page dans les réglages du navigateur.';return}
   const v=$('vid'),cv=$('cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
   v.srcObject=stream;await v.play().catch(()=>{});
@@ -334,9 +348,9 @@ async function scan(title,hint,cb){
   const tick=()=>{
     if(!stream)return;
     if(v.readyState>=2&&v.videoWidth){
-      const w=Math.min(800,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
+      const w=Math.min(1280,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
       cv.width=w;cv.height=h;ctx.drawImage(v,0,0,w,h);
-      const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+      const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
       if(code&&code.binaryData?.length){
         const txt=extract(new TextDecoder('utf-8').decode(new Uint8Array(code.binaryData)));
         const r=scanCb(txt);
@@ -354,7 +368,7 @@ const appUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 function extract(txt){
   txt=String(txt);const l=txt.match(/#recevoir=([A-Za-z0-9_-]+)/);
   if(l){try{return dec(l[1])}catch(e){return''}}
-  const m=txt.match(/IMP[CT]1;.*$/m);return m?m[0].trim():txt.trim();
+  const m=txt.match(/IMP(C[12]|T1);.*$/m);return m?m[0].trim():txt.trim();
 }
 const G={join:null,recv:null,cfg:null};
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},7000)}
@@ -395,7 +409,7 @@ function bindLiaison(){
     showQr('Préparer les tables','Chaque table scanne ce QR code, avec l\'appareil photo du téléphone ou avec l\'appli. Le téléphone demande ensuite : Table 1, Table 2 ou capitaine adverse. Match n° '+mid.toUpperCase(),appUrl()+'#recevoir='+enc(cfgPayload()));
   });
   const joinCb=G.join=txt=>{
-    const o=parse(txt,'IMPC1;');
+    const o=parseCfg(txt);
     if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de préparation.':'Ce QR code ne vient pas de la feuille de match.';
     const mid=String(o.m||'').toLowerCase();if(!/^[a-z0-9]{4,10}$/.test(mid))return'QR code de préparation illisible.';
     if(mid===S.mid&&!S.adv)return'C\'est votre propre match.';
@@ -407,7 +421,7 @@ function bindLiaison(){
   $('joinMatch').addEventListener('click',()=>scan('Rejoindre le match','Visez le QR code « Préparer les tables » du capitaine de l\'autre équipe.',joinCb));
   const recvCb=G.recv=n=>txt=>{
     const o=parse(txt,'IMPT1;');
-    if(!o){return txt.startsWith('IMPC1;')?'C\'est le QR code de préparation, pas celui d\'une table.':'Ce QR code ne vient pas de la feuille de match.'}
+    if(!o){return isCfg(txt)?'C\'est le QR code de préparation, pas celui d\'une table.':'Ce QR code ne vient pas de la feuille de match.'}
     if(+o.t!==n)return'C\'est le QR code de la table '+o.t+', pas de la table '+n+'.';
     if(o.m!==S.mid)return'Ce QR code vient d\'un autre match (n° '+String(o.m).toUpperCase().slice(0,10)+').';
     const cnt=applyTable(o,n,false);
@@ -416,7 +430,7 @@ function bindLiaison(){
   };
   for(const n of[1,2])$('scanT'+n).addEventListener('click',()=>scan('Recevoir la table '+n,'Visez le QR code affiché par la table '+n+'.',recvCb(n)));
   $('pasteMain').addEventListener('click',()=>paste('Coller un message reçu','Collez ici le message envoyé par une table (ou la préparation de l\'autre capitaine pour rejoindre son match).',txt=>{
-    if(txt.startsWith('IMPC1;'))return joinCb(txt);
+    if(isCfg(txt))return joinCb(txt);
     const o=parse(txt,'IMPT1;');if(!o)return'Ce texte ne vient pas de la feuille de match. Collez le message en entier.';
     const n=+o.t;if(n!==1&&n!==2)return'Message de table illisible.';
     return recvCb(n)(txt);
@@ -505,7 +519,7 @@ function bindTable(){
     showQr('Table '+T.n+' · '+cnt+' donne'+(cnt>1?'s':''),'L\'interface principale touche « Recevoir la table '+T.n+' » et scanne ce QR code.',appUrl()+'#recevoir='+enc('IMPT1;'+JSON.stringify({m:C().mid,t:T.n,b})));
   });
   const cfgCb=G.cfg=txt=>{
-    const o=parse(txt,'IMPC1;');
+    const o=parseCfg(txt);
     if(!o)return txt.startsWith('IMPT1;')?'C\'est le QR code d\'une table. Il faut celui de l\'interface principale.':'Ce QR code ne vient pas de la feuille de match.';
     const mid=String(o.m||'').slice(0,10),cfg={...cleanCfg({per:o.per,tours:o.tours,names:o.n,roster:o.r,lineup:o.l}),mid,ch:LIVE_ON&&okCh(o.ch)?o.ch:'',k:LIVE_ON&&okKey(o.k)?o.k:''};
     if(!T.cfg||T.cfg.mid!==mid){T.sent={};T.draft={};T.cur=0}
@@ -534,7 +548,7 @@ function incoming(code){
     const r=o?G.recv(+o.t===2?2:1)(txt):'Lien illisible.';
     toast(r===true?'Résultats de la table '+o.t+' enregistrés.':r);return;
   }
-  if(txt.startsWith('IMPC1;')){
+  if(isCfg(txt)){
     route();$('mRole').hidden=false;
     $('mRole').onclick=e=>{
       const b=e.target.closest('button[data-r]');if(!b)return;$('mRole').hidden=true;

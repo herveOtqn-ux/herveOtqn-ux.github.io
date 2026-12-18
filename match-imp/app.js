@@ -25,7 +25,7 @@ const newMid=()=>Math.random().toString(36).slice(2,8);
 /* ---------- live link through Firebase Realtime Database (REST), end-to-end encrypted ---------- */
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const LIVE_ON=true;
-const VERSION='24';
+const VERSION='25';
 function linkLabel(){const el=$('linkTxt');if(!el)return;const r=role||'';let t=(r==='principal'?'Interface principale':r.startsWith('table')?'Table '+r.slice(-1):'')+' · version '+VERSION;const mid=r==='principal'?S.mid:(r.startsWith('table')&&T.cfg?T.cfg.mid:'');if(mid)t+=' · match n° '+String(mid).toUpperCase();el.textContent=t}
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -256,7 +256,7 @@ function bindMain(){
   }
   $('per').addEventListener('change',resize);$('tours').addEventListener('change',resize);
   twoStep($('clearNames'),'Effacer les noms','Confirmer l\'effacement',()=>{S.names={club1:'',club2:''};S.roster=blankRoster();S.lineup=[];fit();fillMainCfg();render();touchCfg();$('saved').textContent='Noms effacés.'});
-  twoStep($('resetMatch'),'Nouveau match','Confirmer : tout effacer',()=>{S.boards.forEach((b,k)=>{for(const n of[1,2])if(b['s'+n]){b['s'+n]=false;putBoard(k,n)}});S.boards=[];S.cur=0;S.mid=newMid();S.recv={};S.adv=false;publishCfg(true);fillMainCfg();fit();loadEditor();render();recvInfo();saveLocal()});
+  twoStep($('resetMatch'),'Nouveau match','Confirmer : tout effacer',()=>{S.boards.forEach((b,k)=>{for(const n of[1,2])if(b['s'+n]){b['s'+n]=false;putBoard(k,n)}});S.boards=[];S.cur=0;S.mid=newMid();S.recv={};S.adv=false;publishCfg(true);clearTables();fillMainCfg();fit();loadEditor();render();recvInfo();saveLocal()});
 }
 function twoStep(btn,label,ask,fn){
   btn.addEventListener('click',()=>{
@@ -288,6 +288,7 @@ function publishCfg(now){
     liveShow();
   },now?0:800);
 }
+function clearTables(){if(!LIVE_ON||!okCh(S.ch))return;for(const t of['t1','t2'])fetch(FB+'m/'+S.ch+'/'+t+'.json',{method:'DELETE',cache:'no-store'}).catch(()=>{})}
 const isCfg=t=>/^IMPC[12];/.test(t);
 function parseCfg(txt){
   const a=parse(txt,'IMPC1;');if(a)return a;
@@ -311,11 +312,11 @@ let es=null,liveState='';
 function liveShow(){const el=$('liveTxt');if(!el)return;el.textContent=!S.live?'Direct par internet désactivé.':liveState==='on'?'En direct par internet : les résultats des tables arrivent tout seuls.':liveState==='err'?'Pas de connexion internet pour l\'instant : nouvel essai automatique…':'Connexion au direct…';el.className='live '+(S.live?liveState:'off');if(cfgPub==='rules'&&!S.adv)el.textContent+=' (Mise à jour automatique des tables : règle Firebase à ajouter.)'}
 function liveSub(){
   if(es){es.close();es=null}
-  liveState='';liveShow();
+  if(liveState!=='on'){liveState='';liveShow()}
   if(!S.live||!okCh(S.ch)||!okKey(S.k)||typeof EventSource==='undefined')return;
   es=new EventSource(FB+'m/'+S.ch+'.json');
   es.onopen=()=>{liveState='on';liveShow();publishCfg(true)};
-  es.onerror=()=>{liveState='err';liveShow()};
+  es.onerror=()=>{mainPoll()};
   const take=async(n,s)=>{
     if(typeof s!=='string')return;
     let o;try{o=await unseal(S.k,s)}catch(x){return}
@@ -324,16 +325,37 @@ function liveSub(){
   };
   const onData=e=>{
     let m;try{m=JSON.parse(e.data)}catch(x){return}
+    mainData(m);
+  };
+  es.addEventListener('put',onData);es.addEventListener('patch',onData);
+  es.addEventListener('cancel',()=>{liveState='err';liveShow()});
+}
+function mainData(m){
+  const take=async(n,s)=>{
+    if(typeof s!=='string')return;
+    let o;try{o=await unseal(S.k,s)}catch(x){return}
+    if(!o||o.m!==S.mid||o.t!==n)return;
+    applyTable(o,n,true);
+  };
+  {
     if(!m||typeof m.path!=='string')return;
     liveState='on';liveShow();
     if(m.path==='/'){if(m.data&&typeof m.data==='object'){take(1,m.data.t1);take(2,m.data.t2)}}
     else if(m.path==='/t1')take(1,m.data);
     else if(m.path==='/t2')take(2,m.data);
     if(S.adv){const c=m.path==='/'?m.data&&m.data.cfg:m.path==='/cfg'?m.data:null;if(typeof c==='string')advCfg(c)}
-  };
-  es.addEventListener('put',onData);es.addEventListener('patch',onData);
-  es.addEventListener('cancel',()=>{liveState='err';liveShow()});
+  }
 }
+let mpBusy=false;
+async function mainPoll(){
+  if(mpBusy||role!=='principal'||!S.live||!okCh(S.ch)||!okKey(S.k)||document.visibilityState==='hidden')return;
+  if(es&&es.readyState===1)return;
+  mpBusy=true;let ok=false;
+  try{const r=await fetch(FB+'m/'+S.ch+'.json',{cache:'no-store'});if(r.ok){ok=true;const d=await r.json();liveState='on';liveShow();if(cfgPub!=='ok'&&cfgPub!=='rules')publishCfg(true);mainData({path:'/',data:d||{}})}}catch(x){}
+  if(!ok){liveState='err';liveShow()}
+  mpBusy=false;
+}
+setInterval(mainPoll,8000);
 async function advCfg(s){
   let o;try{o=await unseal(S.k,s)}catch(x){return}
   const c=parseCfg('IMPC2;'+JSON.stringify(o));if(!c)return;
@@ -494,19 +516,7 @@ async function tableCfg(s,n,ch,k){
   if(fresh){T.sent={};T.draft={};T.cur=0;T.pending=false;toast('Nouveau match reçu : n° '+mid.toUpperCase()+'. La table repart à zéro.')}
   T.cfg=cfg;saveTable();tvLoad();tvRender();tvLive(fresh?'ready':(Object.keys(T.sent).length?'on':'ready'));linkLabel();
 }
-function tableSub(){
-  if(tes){tes.close();tes=null}
-  if(!T.cfg||!T.cfg.ch||typeof EventSource==='undefined')return;
-  const n=T.n,ch=T.cfg.ch,k=T.cfg.k;
-  tes=new EventSource(FB+'m/'+ch+'.json');
-  const onData=e=>{
-    let m;try{m=JSON.parse(e.data)}catch(x){return}
-    const s=m&&(m.path==='/'?m.data&&m.data.cfg:m.path==='/cfg'?m.data:null);
-    tableCfg(s,n,ch,k);
-  };
-  tes.addEventListener('put',onData);tes.addEventListener('patch',onData);
-  pollCfg();
-}
+function tableSub(){pollCfg()}
 async function pollCfg(){
   if(!role||!role.startsWith('table')||!T.cfg||!T.cfg.ch)return;
   const n=T.n,ch=T.cfg.ch,k=T.cfg.k;
@@ -514,11 +524,11 @@ async function pollCfg(){
 }
 function liveKick(){
   if(document.visibilityState==='hidden')return;
-  if(role&&role.startsWith('table')&&T.cfg&&T.cfg.ch){if(!tes||tes.readyState===2)tableSub();else pollCfg()}
+  if(role&&role.startsWith('table')&&T.cfg&&T.cfg.ch)pollCfg()
   else if(role==='principal'&&S.live&&(!es||es.readyState===2))liveSub();
 }
 document.addEventListener('visibilitychange',liveKick);addEventListener('focus',liveKick);addEventListener('pageshow',liveKick);
-setInterval(liveKick,20000);
+setInterval(liveKick,15000);
 function tvLive(st){const el=$('tvLive');if(!el)return;const on=T.cfg&&T.cfg.ch;el.hidden=!on;el.className='live '+(st==='ready'?'on':st);el.textContent=st==='ready'?'Direct activé : chaque donne enregistrée part au capitaine.':st==='on'?'Envoyé en direct au capitaine ✓':st==='err'?'Pas de réseau : envoi automatique dès que possible.':'Envoi en direct…'}
 function livePush(){if(!T.cfg||!T.cfg.ch)return;T.pending=true;saveTable();tvLive('wait');clearTimeout(pushTimer);pushTimer=setTimeout(doPush,300)}
 async function doPush(){
@@ -643,7 +653,6 @@ function route(){
   linkLabel();
   document.title=r.startsWith('table')?'Table '+r.slice(-1)+' · IMP':'Feuille de match IMP';
   if(r==='principal'){bindMain();if(!liaisonBound){liaisonBound=true;bindLiaison()}fillMainCfg();loadEditor();render();recvInfo();if(!es)liveSub();else liveShow()}else if(es){es.close();es=null}
-  if(!r.startsWith('table')&&tes){tes.close();tes=null}
   if(r.startsWith('table')){const n=+r.slice(-1);if(T.n!==n||!tvBound)loadTable(n);bindTable();tvLoad();tvRender();tableSub();tvLive(T.pending?'err':(Object.keys(T.sent).length?'on':'ready'));if(T.pending)doPush()}
   window.scrollTo(0,0);
 }

@@ -337,7 +337,7 @@ async function scan(title,hint,cb){
       cv.width=w;cv.height=h;ctx.drawImage(v,0,0,w,h);
       const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
       if(code&&code.binaryData?.length){
-        const txt=dec.decode(new Uint8Array(code.binaryData));
+        const txt=extract(new TextDecoder('utf-8').decode(new Uint8Array(code.binaryData)));
         const r=scanCb(txt);
         if(r===true){stopScan();return}
         if(typeof r==='string')$('scanMsg').textContent=r;
@@ -391,7 +391,7 @@ function bindLiaison(){
   });
   $('showCfg').addEventListener('click',()=>{
     const mid=S.mid;
-    showQr('Préparer les tables','Chaque table le scanne avec « Scanner le QR code de préparation ». Le capitaine adverse le scanne avec « Rejoindre le match de l\'autre équipe ». Match n° '+mid.toUpperCase(),cfgPayload());
+    showQr('Préparer les tables','Chaque table scanne ce QR code, avec l\'appareil photo du téléphone ou avec l\'appli. Le téléphone demande ensuite : Table 1, Table 2 ou capitaine adverse. Match n° '+mid.toUpperCase(),appUrl()+'#recevoir='+enc(cfgPayload()));
   });
   const joinCb=G.join=txt=>{
     const o=parse(txt,'IMPC1;');
@@ -501,7 +501,7 @@ function bindTable(){
   $('tvShowQr').addEventListener('click',()=>{
     const b=Object.keys(T.sent).map(Number).sort((a,b)=>a-b).map(k=>{const t=T.sent[k];return[k,t.l,t.c,t.d==='EO'?1:0,t.x,t.r]});
     const cnt=b.length;
-    showQr('Table '+T.n+' · '+cnt+' donne'+(cnt>1?'s':''),'L\'interface principale touche « Recevoir la table '+T.n+' » et scanne ce QR code.','IMPT1;'+JSON.stringify({m:C().mid,t:T.n,b}));
+    showQr('Table '+T.n+' · '+cnt+' donne'+(cnt>1?'s':''),'L\'interface principale touche « Recevoir la table '+T.n+' » et scanne ce QR code.',appUrl()+'#recevoir='+enc('IMPT1;'+JSON.stringify({m:C().mid,t:T.n,b})));
   });
   const cfgCb=G.cfg=txt=>{
     const o=parse(txt,'IMPC1;');

@@ -25,7 +25,7 @@ const newMid=()=>Math.random().toString(36).slice(2,8);
 /* ---------- live link through Firebase Realtime Database (REST), end-to-end encrypted ---------- */
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const LIVE_ON=true;
-const VERSION='20';
+const VERSION='21';
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -340,27 +340,36 @@ async function scan(title,hint,cb){
   scanCb=cb;$('mScanT').textContent=title;$('mScanP').textContent=hint;$('scanMsg').textContent='';
   $('mScan').hidden=false;
   if(!navigator.mediaDevices?.getUserMedia){$('scanMsg').textContent='La caméra n\'est pas disponible sur cet appareil ou dans ce navigateur.';return}
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false})}
   catch(e){$('scanMsg').textContent='Accès à la caméra refusé. Autorisez la caméra pour cette page dans les réglages du navigateur.';return}
   const v=$('vid'),cv=$('cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
   v.srcObject=stream;await v.play().catch(()=>{});
-  const dec=new TextDecoder('utf-8');
-  const tick=()=>{
+  let bd=null;
+  if('BarcodeDetector' in window){try{bd=new BarcodeDetector({formats:['qr_code']})}catch(e){bd=null}}
+  const started=Date.now();let hinted=false;
+  const loop=async()=>{
     if(!stream)return;
     if(v.readyState>=2&&v.videoWidth){
-      const w=Math.min(1280,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
-      cv.width=w;cv.height=h;ctx.drawImage(v,0,0,w,h);
-      const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
-      if(code&&code.binaryData?.length){
-        const txt=extract(new TextDecoder('utf-8').decode(new Uint8Array(code.binaryData)));
-        const r=scanCb(txt);
+      let txt=null;
+      if(bd){try{const c=await bd.detect(v);if(c&&c.length)txt=c[0].rawValue}catch(e){bd=null}}
+      if(!bd&&!txt){
+        const w=Math.min(1280,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
+        cv.width=w;cv.height=h;ctx.drawImage(v,0,0,w,h);
+        const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
+        if(code&&code.binaryData?.length)txt=new TextDecoder('utf-8').decode(new Uint8Array(code.binaryData));
+      }
+      if(!stream)return;
+      if(txt){
+        const r=scanCb(extract(txt));
         if(r===true){stopScan();return}
         if(typeof r==='string')$('scanMsg').textContent=r;
+      }else if(!hinted&&Date.now()-started>8000){
+        hinted=true;$('scanMsg').textContent='Ça ne lit pas ? Fermez cette fenêtre et visez le QR code avec l\'appareil photo du téléphone : ça marche aussi.';
       }
     }
-    raf=requestAnimationFrame(tick);
+    raf=requestAnimationFrame(loop);
   };
-  tick();
+  loop();
 }
 const enc=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))};

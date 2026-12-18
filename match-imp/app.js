@@ -113,7 +113,7 @@ function loadLocal(data){
   if(old){const g=k=>str(old[k]);S.names={club1:g('club1'),club2:g('club2')};S.roster={us:[g('p1a'),g('p1b'),g('p2a'),g('p2b'),'',''],them:[g('a1a'),g('a1b'),g('a2a'),g('a2b'),'','']}}
   if(!S.mid)S.mid=newMid();
   if(!okCh(S.ch)||!okKey(S.k)){S.ch=newCh();S.k=newKey()}
-  S.live=LIVE_ON&&S.live!==false;
+  S.live=LIVE_ON; // le direct est remis en marche à chaque ouverture
   fit();
 }
 

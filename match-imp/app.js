@@ -399,7 +399,7 @@ function parse(txt,prefix){
 /* share the app itself */
 function shareApp(){
   const url=location.origin+location.pathname.replace(/index\.html$/,'');
-  showQr('Partager l\'appli','Le joueur vise ce QR code avec l\'appareil photo de son téléphone : l\'appli s\'ouvre. Il peut ensuite l\'ajouter à son écran d\'accueil.',url);
+  showQr('Installer l\'appli','Ce QR code sert seulement à installer l\'appli sur un autre téléphone. Attention : il ne prépare pas les tables. Pour cela : Interface principale, puis « Avant le match : préparer les tables ».',url);
   $('mQrP').insertAdjacentHTML('beforeend','<br><span style="font-size:13px">'+esc(url)+'</span>');
 }
 $('shareHome').addEventListener('click',shareApp);

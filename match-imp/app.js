@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='35';
+const VERSION='36';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -341,11 +341,21 @@ function home(){
   if(es){es.close();es=null}
   $('title').textContent='Feuille de match IMP';
   const can=(ROLE==='cap'&&C)||(ROLE==='tab'&&T)||(ROLE==='voir'&&V);
-  $('goResume').hidden=!can;
+  $('goResume').hidden=!can;$('goDelete').hidden=!can;$('goDelete').textContent='Effacer ce match';delArm=0;
   if(can)$('goResume').textContent=ROLE==='cap'?'Reprendre ma feuille de capitaine ('+C.c1+' – '+C.c2+')':ROLE==='tab'?'Reprendre la table '+T.n+' ('+T.c1+' – '+T.c2+')':'Reprendre la feuille du match';
   show('vHome');
 }
 $('homeBtn').onclick=home;
+let delArm=0;
+$('goDelete').onclick=async()=>{
+  if(Date.now()-delArm>5000){delArm=Date.now();$('goDelete').textContent='Touchez encore pour effacer définitivement';return}
+  delArm=0;
+  if(ROLE==='cap'&&C){const code=C.code;fbDel(code,'t1');fbDel(code,'t2');fbDel(code,'cfg');C=null;localStorage.removeItem('imp2-cap')}
+  if(ROLE==='tab'){T=null;localStorage.removeItem('imp2-tab')}
+  if(ROLE==='voir'){V=null;localStorage.removeItem('imp2-voir')}
+  D={mid:'',t:{1:{},2:{}},seen:{1:0,2:0}};localStorage.removeItem('imp2-data');setRole('');
+  toast('Match effacé.');home();
+};
 $('goCap').onclick=()=>setupForm(false);
 $('goJoin').onclick=()=>{$('pickCard').hidden=true;$('joinMsg').textContent='';$('codeIn').value='';show('vJoin');setTimeout(()=>$('codeIn').focus(),100)};
 $('goResume').onclick=()=>{if(ROLE==='cap')openBoard();else if(ROLE==='tab')openTable();else openBoard()};

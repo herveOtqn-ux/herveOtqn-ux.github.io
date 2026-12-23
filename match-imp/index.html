@@ -90,6 +90,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <button class="big go" id="goCap">Je suis le capitaine<br><span style="font-weight:500;font-size:16px">Je crée un nouveau match</span></button>
     <button class="big alt" id="goJoin">Je suis à une table<br><span style="font-weight:500;font-size:16px">Je tape le code du capitaine</span></button>
     <button class="big soft" id="goResume" hidden>Reprendre le match en cours</button>
+    <button class="big danger" id="goDelete" hidden>Effacer ce match</button>
   </div>
   <p class="foot">Version <span class="ver"></span> · <a href="ancienne/">ancienne version</a></p>
 </section>
@@ -198,7 +199,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

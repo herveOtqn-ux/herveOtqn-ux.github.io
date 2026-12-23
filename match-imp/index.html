@@ -36,7 +36,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--felt)}
 .chips button.r{color:var(--red)}
 .chips button.r.on{background:var(--red);color:#fff;border-color:var(--red)}
 .chips button:disabled{opacity:.35}
-.codebox{font-size:44px;font-weight:800;letter-spacing:8px;text-align:center;color:var(--felt);margin:4px 0}
+.codebox{font-size:clamp(30px,11vw,48px);white-space:nowrap;font-weight:800;letter-spacing:.12em;text-align:center;color:var(--felt);margin:4px 0}
 .qr{display:flex;justify-content:center;margin:8px 0}
 .qr img{width:min(70vw,240px);height:auto;image-rendering:pixelated;background:#fff;padding:8px;border-radius:10px}
 .status{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -190,7 +190,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

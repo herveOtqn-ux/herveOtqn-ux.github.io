@@ -75,6 +75,10 @@ tr.tot td{background:var(--felt);color:#fff;font-weight:800}
 .foot a{color:var(--mute)}
 .duo{display:grid;grid-template-columns:1fr;gap:8px}
 .tl{font-size:15px;margin:4px 0;text-align:left}
+.hrow{display:flex;gap:10px;align-items:center;padding:12px}
+.hopen{flex:1;text-align:left;background:none;border:0;font-size:18px;color:var(--ink);padding:4px;cursor:pointer}
+.hdel{border:2px solid var(--red);color:var(--red);background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700}
+.hdel.arm{background:var(--red);color:#fff}
 details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 </style>
 </head>
@@ -91,6 +95,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <button class="big alt" id="goJoin">Je suis à une table<br><span style="font-weight:500;font-size:16px">Je tape le code du capitaine</span></button>
     <button class="big soft" id="goResume" hidden>Reprendre le match en cours</button>
     <button class="big danger" id="goDelete" hidden>Effacer ce match</button>
+    <button class="big soft" id="goHist" hidden>Matchs précédents</button>
   </div>
   <p class="foot">Version <span class="ver"></span> · <a href="ancienne/">ancienne version</a></p>
 </section>
@@ -122,6 +127,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 
 <!-- CAPITAINE / SPECTATEUR : FEUILLE -->
 <section id="vBoard" hidden>
+  <button class="big soft" id="histBack" hidden>← Retour aux matchs précédents</button>
   <div class="card" id="codeCard">
     <h2>Code du match</h2>
     <div class="codebox" id="codeTxt"></div>
@@ -151,6 +157,12 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <button class="big soft" id="editMatch">Modifier les clubs ou les donnes</button>
     <button class="big danger" id="newMatch">Nouveau match</button>
   </div>
+</section>
+
+<!-- HISTORIQUE -->
+<section id="vHist" hidden>
+  <p class="mute">Les matchs de cet appareil, du plus récent au plus ancien. Touchez un match pour revoir sa feuille.</p>
+  <div id="histList"></div>
 </section>
 
 <!-- TABLE : REJOINDRE -->
@@ -199,7 +211,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

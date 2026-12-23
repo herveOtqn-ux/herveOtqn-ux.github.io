@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='36';
+const VERSION='37';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,7 +81,7 @@ const saveC=()=>sv('imp2-cap',C),saveT=()=>sv('imp2-tab',T),saveV=()=>sv('imp2-v
 /* ---------- petits outils d'interface ---------- */
 let toastTimer;function toast(m,ms=3500){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,ms)}
 function chips(el,items,cur,onPick){el.innerHTML='';for(const[v,lab,cls,dis]of items){const b=document.createElement('button');b.type='button';b.textContent=lab;if(cls)b.className=cls;if(v===cur)b.classList.add('on');if(dis)b.disabled=true;b.onclick=()=>onPick(v);el.appendChild(b)}}
-function show(view){for(const v of['vHome','vSetup','vBoard','vJoin','vTable'])$(v).hidden=v!==view;$('homeBtn').hidden=view==='vHome';$('footVer').hidden=view==='vHome';scrollTo(0,0)}
+function show(view){for(const v of['vHome','vSetup','vBoard','vJoin','vTable','vHist'])$(v).hidden=v!==view;$('homeBtn').hidden=view==='vHome';$('footVer').hidden=view==='vHome';scrollTo(0,0)}
 document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
 const appUrl=()=>location.href.split('#')[0].split('?')[0];
 const SEATS=['a1n','a1s','a1e','a1o','a2n','a2s','a2e','a2o'];
@@ -150,8 +150,42 @@ async function publishCfg(){
   catch(e){cfgOk=false;setTimeout(publishCfg,15000)}
   renderBoard();
 }
-function cfgNow(){return ROLE==='cap'?C:(V&&V.cfg)}
+let VIEW=null; // match de l'historique affiché
+let HIST=ld('imp2-hist')||[];const saveH=()=>sv('imp2-hist',HIST);
+function cfgNow(){if(VIEW)return VIEW.cfg;return ROLE==='cap'?C:(V&&V.cfg)}
+function archive(cfg,s1,s2){
+  if(ROLE!=='cap'&&ROLE!=='voir')return;const mid=ROLE==='cap'?C.mid:cfg.m,code=curCode();if(!mid||!code)return;
+  const r={1:{},2:{}};let any=false;
+  for(const n of[1,2])for(let k=0;k<cfg.per*cfg.tours;k++){const e=eff(n,k);if(e){r[n][k]=toArr(e.t);any=true}}
+  if(!any)return;
+  const id=code+'-'+mid;let h=HIST.find(x=>x.id===id);
+  const c={c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,per:cfg.per,tours:cfg.tours};
+  if(h&&JSON.stringify(h.r)===JSON.stringify(r)&&JSON.stringify(h.cfg)===JSON.stringify(c))return;
+  if(!h){h={id,date:Date.now()};HIST.unshift(h)}
+  Object.assign(h,{cfg:c,r,s1,s2});HIST=HIST.slice(0,60);saveH();
+}
+const fdate=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+let hdel={};
+function openHistList(){
+  VIEW=null;if(es){es.close();es=null}
+  $('title').textContent='Matchs précédents';
+  const box=$('histList');
+  if(!HIST.length){box.innerHTML='<p class="mute">Aucun match enregistré.</p>'}
+  else box.innerHTML=HIST.map((h,i)=>`<div class="card hrow"><button class="hopen" data-i="${i}"><span class="mute">${esc(fdate(h.date))}</span><br><b>${esc(h.cfg.c1)} ${h.s1} – ${h.s2} ${esc(h.cfg.c2)}</b></button><button class="hdel" data-i="${i}">Effacer</button></div>`).join('');
+  box.querySelectorAll('.hopen').forEach(b=>b.onclick=()=>openHist(HIST[+b.dataset.i]));
+  box.querySelectorAll('.hdel').forEach(b=>b.onclick=()=>{const h=HIST[+b.dataset.i];
+    if(!hdel[h.id]||Date.now()-hdel[h.id]>5000){hdel[h.id]=Date.now();b.textContent='Sûr ?';b.classList.add('arm');return}
+    HIST=HIST.filter(x=>x!==h);saveH();toast('Match effacé de l\'historique.');openHistList()});
+  show('vHist');
+}
+function openHist(h){
+  VIEW=h;$('title').textContent='Match du '+new Date(h.date).toLocaleDateString('fr-FR');
+  $('capBtns').hidden=true;$('tapHint').hidden=true;$('codeCard').hidden=true;$('showCode').hidden=true;$('histBack').hidden=false;
+  show('vBoard');renderBoard();
+}
+$('histBack').onclick=openHistList;
 function openBoard(){
+  VIEW=null;$('histBack').hidden=true;
   const cap=ROLE==='cap',cfg=cfgNow();
   $('title').textContent=cap?'Feuille du capitaine':'Feuille du match';
   $('capBtns').hidden=!cap;$('tapHint').hidden=!cap;
@@ -162,7 +196,7 @@ function openBoard(){
   }
   show('vBoard');startListen();renderBoard();
 }
-function eff(n,k){const m=ROLE==='cap'&&C.man&&C.man[n]&&C.man[n][k];if(m)return{t:fromArr(m),man:true};const a=D.t[n]&&D.t[n][k];return a?{t:fromArr(a),man:false}:null}
+function eff(n,k){if(VIEW){const a=VIEW.r[n]&&VIEW.r[n][k];return a?{t:fromArr(a),man:false}:null}const m=ROLE==='cap'&&C.man&&C.man[n]&&C.man[n][k];if(m)return{t:fromArr(m),man:true};const a=D.t[n]&&D.t[n][k];return a?{t:fromArr(a),man:false}:null}
 function renderBoard(){
   if($('vBoard').hidden)return;const cfg=cfgNow();if(!cfg)return;
   const n1=cfg.c1||'Club 1',n2=cfg.c2||'Club 2';
@@ -172,7 +206,7 @@ function renderBoard(){
     st.push(cnt?`<span class="pill ok">Table ${n} : ${cnt} donne${cnt>1?'s':''} reçue${cnt>1?'s':''}${ago!==null?' · il y a '+(ago<1?'moins d\'1 min':ago+' min'):''}</span>`:`<span class="pill">Table ${n} : rien reçu</span>`)}
   if(ROLE==='cap'&&cfgOk===false)st.push('<span class="pill warn">Pas de réseau : nouvel essai bientôt</span>');
   if(liveState==='err')st.push('<span class="pill warn">Liaison internet coupée : nouvel essai…</span>');
-  $('status').innerHTML=st.join('');
+  $('status').innerHTML=VIEW?'':st.join('');
   let h='',T1=0,T2=0,lines=[];
   for(let m=0;m<cfg.tours;m++){
     let a=0,b=0;
@@ -193,7 +227,8 @@ function renderBoard(){
   $('verdict').textContent=T1||T2?vd:'Le match commence';
   const pls=[1,2].map(n=>tableLine(cfg,n)&&'Table '+n+' : '+tableLine(cfg,n)).filter(Boolean).join('\n');
   lastText=`Match ${n1} – ${n2}\n`+(pls?pls+'\n':'')+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`;
-  if(ROLE==='cap')$('rows').querySelectorAll('td.cell').forEach(td=>td.onclick=()=>editCell(+td.dataset.n,+td.dataset.k));
+  if(!VIEW)archive(cfg,T1,T2);
+  if(ROLE==='cap'&&!VIEW)$('rows').querySelectorAll('td.cell').forEach(td=>td.onclick=()=>editCell(+td.dataset.n,+td.dataset.k));
 }
 let lastText='';
 function editCell(n,k){
@@ -338,14 +373,15 @@ document.addEventListener('visibilitychange',wake);addEventListener('focus',wake
 
 /* =================== NAVIGATION =================== */
 function home(){
-  if(es){es.close();es=null}
+  VIEW=null;if(es){es.close();es=null}
+  $('goHist').hidden=!HIST.length;
   $('title').textContent='Feuille de match IMP';
   const can=(ROLE==='cap'&&C)||(ROLE==='tab'&&T)||(ROLE==='voir'&&V);
   $('goResume').hidden=!can;$('goDelete').hidden=!can;$('goDelete').textContent='Effacer ce match';delArm=0;
   if(can)$('goResume').textContent=ROLE==='cap'?'Reprendre ma feuille de capitaine ('+C.c1+' – '+C.c2+')':ROLE==='tab'?'Reprendre la table '+T.n+' ('+T.c1+' – '+T.c2+')':'Reprendre la feuille du match';
   show('vHome');
 }
-$('homeBtn').onclick=home;
+$('homeBtn').onclick=home;$('goHist').onclick=openHistList;
 let delArm=0;
 $('goDelete').onclick=async()=>{
   if(Date.now()-delArm>5000){delArm=Date.now();$('goDelete').textContent='Touchez encore pour effacer définitivement';return}

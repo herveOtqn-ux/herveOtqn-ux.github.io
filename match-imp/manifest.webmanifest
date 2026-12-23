@@ -1,7 +1,7 @@
 {
   "name": "Feuille de match IMP",
   "short_name": "Match IMP",
-  "description": "Feuille de match de bridge par équipes avec marque en IMP, liaison des tables par QR code.",
+  "description": "Feuille de match de bridge par équipes avec marque en IMP, résultats des tables en direct.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

@@ -149,7 +149,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div class="card">
     <h2>Rejoindre le match</h2>
     <p class="mute">Tapez le code affiché chez le capitaine (8 lettres et chiffres).</p>
-    <input type="text" id="codeIn" class="code-in" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234">
+    <input type="text" id="codeIn" class="code-in" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. K7P3 Q2XM">
     <button class="big go" id="joinBtn">Valider</button>
     <p class="mute" id="joinMsg" style="text-align:center"></p>
   </div>
@@ -190,7 +190,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='33';
+const VERSION='34';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -84,7 +84,10 @@ function chips(el,items,cur,onPick){el.innerHTML='';for(const[v,lab,cls,dis]of i
 function show(view){for(const v of['vHome','vSetup','vBoard','vJoin','vTable'])$(v).hidden=v!==view;$('homeBtn').hidden=view==='vHome';$('footVer').hidden=view==='vHome';scrollTo(0,0)}
 document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
 const appUrl=()=>location.href.split('#')[0].split('?')[0];
-const players=s=>String(s||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+const SEATS=['a1n','a1s','a1e','a1o','a2n','a2s','a2e','a2o'];
+const pair=(a,i)=>a&&a[i]&&a[i+1]?a[i]+' et '+a[i+1]:'';
+// a1 = table 1 [Nord, Sud, Est, Ouest] ; a2 = table 2 [Nord, Sud, Est, Ouest]
+function tableLine(cfg,n){const a=cfg['a'+n],ns=n===1?cfg.c1:cfg.c2,eo=n===1?cfg.c2:cfg.c1;if(!pair(a,0))return'';return`${pair(a,0)} (${ns}) contre ${pair(a,2)} (${eo})`}
 
 /* ---------- saisie d'une donne (gros boutons) ---------- */
 function entryUI(box,t,k,onChange){
@@ -115,10 +118,14 @@ const blankT=()=>({l:undefined,c:3,d:'NS',x:0,r:0});
 
 /* =================== CAPITAINE =================== */
 function setupForm(edit){
-  const c=edit?C:{c1:'',c2:'',per:8,tours:2,p1:'',p2:''};
+  const c=edit?C:{c1:'',c2:'',per:8,tours:2,a1:['','','',''],a2:['','','','']};
   $('setupTitle').textContent=edit?'Modifier le match':'Nouveau match';
   $('saveSetup').textContent=edit?'Enregistrer':'Créer le match';
-  $('namesBox').open=!!(c.p1||c.p2);$('c1').value=c.c1;$('c2').value=c.c2;$('p1').value=c.p1||'';$('p2').value=c.p2||'';
+  $('c1').value=c.c1;$('c2').value=c.c2;
+  SEATS.forEach((id,i)=>$(id).value=((i<4?c.a1:c.a2)||[])[i%4]||'');
+  const lab=()=>{const c1=$('c1').value.trim()||'votre club',c2=$('c2').value.trim()||'club adverse';
+    $('l1ns').textContent='Nord-Sud : '+c1;$('l1eo').textContent='Est-Ouest : '+c2;$('l2ns').textContent='Nord-Sud : '+c2;$('l2eo').textContent='Est-Ouest : '+c1};
+  $('c1').oninput=lab;$('c2').oninput=lab;lab();
   let per=c.per,tours=c.tours;
   const dp=()=>chips($('perChips'),PERS.map(n=>[n,String(n)]),per,v=>{per=v;dp()});
   const dt=()=>chips($('toursChips'),TOURS.map(n=>[n,String(n)]),tours,v=>{tours=v;dt()});
@@ -126,16 +133,19 @@ function setupForm(edit){
   $('saveSetup').onclick=()=>{
     const c1=$('c1').value.trim(),c2=$('c2').value.trim();
     if(!c1||!c2){toast('Indiquez le nom des deux clubs.');return}
-    if(edit){Object.assign(C,{c1,c2,per,tours,p1:$('p1').value.trim(),p2:$('p2').value.trim()})}
-    else{C={code:newCode(),mid:newMid(),c1,c2,per,tours,p1:$('p1').value.trim(),p2:$('p2').value.trim(),man:{1:{},2:{}},showCode:true};D={mid:C.mid,t:{1:{},2:{}},seen:{1:0,2:0}};saveD()}
-    saveC();setRole('cap');publishCfg();openBoard();
+    const v=SEATS.map(id=>$(id).value.trim());const miss=SEATS.find((id,i)=>!v[i]);
+    if(miss){toast('Indiquez les 4 joueurs de chaque table.');$(miss).focus();return}
+    const a1=v.slice(0,4),a2=v.slice(4);
+    if(edit){Object.assign(C,{c1,c2,per,tours,a1,a2})}
+    else{C={code:newCode(),mid:newMid(),c1,c2,per,tours,a1,a2,man:{1:{},2:{}},showCode:true};D={mid:C.mid,t:{1:{},2:{}},seen:{1:0,2:0}};saveD()}
+    $('toast').hidden=true;saveC();setRole('cap');publishCfg();openBoard();
   };
   show('vSetup');
 }
 let cfgOk=null;
 async function publishCfg(){
   if(!C)return;
-  try{await fbPut(C.code,'cfg',{m:C.mid,c1:C.c1,c2:C.c2,per:C.per,tours:C.tours,p1:C.p1,p2:C.p2});cfgOk=true}
+  try{await fbPut(C.code,'cfg',{m:C.mid,c1:C.c1,c2:C.c2,per:C.per,tours:C.tours,a1:C.a1,a2:C.a2});cfgOk=true}
   catch(e){cfgOk=false;setTimeout(publishCfg,15000)}
   renderBoard();
 }
@@ -155,7 +165,7 @@ function eff(n,k){const m=ROLE==='cap'&&C.man&&C.man[n]&&C.man[n][k];if(m)return
 function renderBoard(){
   if($('vBoard').hidden)return;const cfg=cfgNow();if(!cfg)return;
   const n1=cfg.c1||'Club 1',n2=cfg.c2||'Club 2';
-  $('n1').textContent=n1;$('n2').textContent=n2;$('pl1').textContent=players(cfg.p1).join(', ');$('pl2').textContent=players(cfg.p2).join(', ');$('h1').textContent=n1.slice(0,10);$('h2').textContent=n2.slice(0,10);
+  $('n1').textContent=n1;$('n2').textContent=n2;$('tl1').textContent=tableLine(cfg,1)||'joueurs non indiqués';$('tl2').textContent=tableLine(cfg,2)||'joueurs non indiqués';$('h1').textContent=n1.slice(0,10);$('h2').textContent=n2.slice(0,10);
   const st=[];
   for(const n of[1,2]){const cnt=Object.keys(D.t[n]||{}).length,ago=D.seen[n]?Math.round((Date.now()-D.seen[n])/60000):null;
     st.push(cnt?`<span class="pill ok">Table ${n} : ${cnt} donne${cnt>1?'s':''} reçue${cnt>1?'s':''}${ago!==null?' · il y a '+(ago<1?'moins d\'1 min':ago+' min'):''}</span>`:`<span class="pill">Table ${n} : rien reçu</span>`)}
@@ -180,7 +190,7 @@ function renderBoard(){
   $('rows').innerHTML=h;$('v1').textContent=T1;$('v2').textContent=T2;
   const vd=T1>T2?`${n1} gagne de ${T1-T2} IMP`:T2>T1?`${n2} gagne de ${T2-T1} IMP`:'Égalité';
   $('verdict').textContent=T1||T2?vd:'Le match commence';
-  const pls=[cfg.p1&&n1+' : '+players(cfg.p1).join(', '),cfg.p2&&n2+' : '+players(cfg.p2).join(', ')].filter(Boolean).join('\n');
+  const pls=[1,2].map(n=>tableLine(cfg,n)&&'Table '+n+' : '+tableLine(cfg,n)).filter(Boolean).join('\n');
   lastText=`Match ${n1} – ${n2}\n`+(pls?pls+'\n':'')+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`;
   if(ROLE==='cap')$('rows').querySelectorAll('td.cell').forEach(td=>td.onclick=()=>editCell(+td.dataset.n,+td.dataset.k));
 }
@@ -213,7 +223,7 @@ async function onData(all){
   }
   saveD();renderBoard();
 }
-function cleanCfg(c){const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';return{m:s(c.m,10),c1:s(c.c1,60),c2:s(c.c2,60),p1:s(c.p1,300),p2:s(c.p2,300),per:PERS.includes(c.per)?c.per:8,tours:TOURS.includes(c.tours)?c.tours:2}}
+function cleanCfg(c){const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';return{m:s(c.m,10),c1:s(c.c1,60),c2:s(c.c2,60),a1:[0,1,2,3].map(i=>s((c.a1||[])[i],60)),a2:[0,1,2,3].map(i=>s((c.a2||[])[i],60)),per:PERS.includes(c.per)?c.per:8,tours:TOURS.includes(c.tours)?c.tours:2}}
 async function startListen(){
   if(es){es.close();es=null}
   const code=curCode();if(!code)return;
@@ -239,7 +249,7 @@ setInterval(()=>{if(ROLE==='cap'||ROLE==='voir'){if(ROLE==='cap'&&(!es||es.ready
 $('hideCode').onclick=()=>{C.showCode=false;saveC();openBoard()};
 $('showCode').onclick=()=>{C.showCode=true;saveC();openBoard()};
 $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);toast('Résultat copié : collez-le dans un SMS ou un e-mail.')}catch(e){prompt('Copiez ce texte :',lastText)}};
-$('editMatch').onclick=()=>setupForm(true);$('editNames').onclick=()=>{setupForm(true);$('namesBox').open=true};
+$('editMatch').onclick=()=>setupForm(true);$('editNames').onclick=()=>{setupForm(true);setTimeout(()=>$('players').scrollIntoView({behavior:'smooth'}),50)};
 let newArm=0;
 $('newMatch').onclick=()=>{
   if(Date.now()-newArm>4000){newArm=Date.now();$('newMatch').textContent='Touchez encore pour tout effacer';setTimeout(()=>$('newMatch').textContent='Nouveau match',4000);return}
@@ -258,12 +268,12 @@ async function tryJoin(raw){
   const c=res.data?await unseal(res.key,res.data):null;
   if(!c){$('joinMsg').textContent='Code inconnu. Vérifiez le code affiché chez le capitaine.';return}
   const cfg=cleanCfg(c);$('joinMsg').textContent='Match trouvé : '+cfg.c1+' contre '+cfg.c2;
-  $('pick1').innerHTML=`Table 1<br><span style="font-weight:500;font-size:16px">${esc(cfg.c1)} en Nord-Sud</span>`;
-  $('pick2').innerHTML=`Table 2<br><span style="font-weight:500;font-size:16px">${esc(cfg.c2)} en Nord-Sud</span>`;
+  $('pick1').innerHTML=`Table 1<br><span style="font-weight:500;font-size:16px">${esc(tableLine(cfg,1)||cfg.c1+' en Nord-Sud')}</span>`;
+  $('pick2').innerHTML=`Table 2<br><span style="font-weight:500;font-size:16px">${esc(tableLine(cfg,2)||cfg.c2+' en Nord-Sud')}</span>`;
   $('pickCard').hidden=false;$('pickCard').scrollIntoView({behavior:'smooth'});
   const pick=n=>{
     if(T&&T.code===code&&T.n===n&&T.mid===cfg.m){}else T={code,n,mid:cfg.m,b:{},cur:0,pend:false};
-    Object.assign(T,{c1:cfg.c1,c2:cfg.c2,per:cfg.per,tours:cfg.tours});saveT();setRole('tab');openTable();
+    Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,per:cfg.per,tours:cfg.tours});saveT();setRole('tab');openTable();
   };
   $('pick1').onclick=()=>pick(1);$('pick2').onclick=()=>pick(2);
   $('pickV').onclick=()=>{V={code,cfg};saveV();D={mid:cfg.m,t:{1:{},2:{}},seen:{1:0,2:0}};saveD();setRole('voir');openBoard()};
@@ -283,8 +293,8 @@ function renderValid(){$('valid').disabled=draft.l===undefined;$('valid').style.
 function renderTable(){
   const k=T.cur;$('bNum').textContent='Donne '+(k+1)+' / '+totalT();
   $('bInfo').textContent='Donneur '+DEALER[k%4]+' · '+VTXT[vulOf(k)];
-  const ns=T.n===1?T.c1:T.c2,eo=T.n===1?T.c2:T.c1;
-  $('tWho').textContent=`Nord-Sud : ${ns} · Est-Ouest : ${eo}`;
+  const ns=T.n===1?T.c1:T.c2,eo=T.n===1?T.c2:T.c1,a=T['a'+T.n];
+  $('tWho').innerHTML=pair(a,0)?`<b>Nord-Sud</b> : ${esc(pair(a,0))} (${esc(ns)})<br><b>Est-Ouest</b> : ${esc(pair(a,2))} (${esc(eo)})`:`Nord-Sud : ${esc(ns)} · Est-Ouest : ${esc(eo)}`;
   $('prev').disabled=k===0;$('next').disabled=k>=totalT()-1;
   let h='';for(let i=0;i<totalT();i++)h+=`<button class="${T.b[i]?'done':''}${i===k?' cur':''}" data-k="${i}">${i+1}</button>`;
   $('dots').innerHTML=h;$('dots').querySelectorAll('button').forEach(b=>b.onclick=()=>{T.cur=+b.dataset.k;saveT();loadDraft();renderTable()});
@@ -316,7 +326,7 @@ async function checkCfg(){
     if(c){const cfg=cleanCfg(c);
       const fresh=cfg.m!==T.mid;
       if(fresh){T.mid=cfg.m;T.b={};T.cur=0;T.pend=false;toast('Nouveau match : la table repart à zéro.',5000)}
-      Object.assign(T,{c1:cfg.c1,c2:cfg.c2,per:cfg.per,tours:cfg.tours});let moved=false;if(T.cur>=totalT()){T.cur=0;moved=true}saveT();
+      Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,per:cfg.per,tours:cfg.tours});let moved=false;if(T.cur>=totalT()){T.cur=0;moved=true}saveT();
       if(!$('vTable').hidden){if(fresh||moved)loadDraft();renderTable()}}
   }catch(e){}
   checking=false;

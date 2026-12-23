@@ -73,6 +73,8 @@ tr.tot td{background:var(--felt);color:#fff;font-weight:800}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#13201a;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;z-index:30;max-width:92vw;text-align:center}
 .foot{text-align:center;font-size:14px;color:var(--mute);margin-top:20px}
 .foot a{color:var(--mute)}
+.duo{display:grid;grid-template-columns:1fr;gap:8px}
+.tl{font-size:15px;margin:4px 0;text-align:left}
 details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 </style>
 </head>
@@ -104,12 +106,14 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <div class="chips" id="perChips"></div>
     <label>Nombre de manches</label>
     <div class="chips" id="toursChips"></div>
-    <details id="namesBox" style="margin-top:14px"><summary>Noms des joueurs (facultatif)</summary>
-      <label for="p1">Joueurs de votre club</label>
-      <textarea id="p1" rows="2" maxlength="300" placeholder="Ex. : Hervé, Martine, Paul, Anne"></textarea>
-      <label for="p2">Joueurs du club adverse</label>
-      <textarea id="p2" rows="2" maxlength="300" placeholder="Séparés par des virgules"></textarea>
-    </details>
+    <div id="players">
+    <h2 style="margin-top:22px">Joueurs – Table 1</h2>
+    <label id="l1ns"></label><div class="duo"><input type="text" id="a1n" maxlength="60" placeholder="Nord : prénom et nom" autocomplete="off"><input type="text" id="a1s" maxlength="60" placeholder="Sud : prénom et nom" autocomplete="off"></div>
+    <label id="l1eo"></label><div class="duo"><input type="text" id="a1e" maxlength="60" placeholder="Est : prénom et nom" autocomplete="off"><input type="text" id="a1o" maxlength="60" placeholder="Ouest : prénom et nom" autocomplete="off"></div>
+    <h2 style="margin-top:22px">Joueurs – Table 2</h2>
+    <label id="l2ns"></label><div class="duo"><input type="text" id="a2n" maxlength="60" placeholder="Nord : prénom et nom" autocomplete="off"><input type="text" id="a2s" maxlength="60" placeholder="Sud : prénom et nom" autocomplete="off"></div>
+    <label id="l2eo"></label><div class="duo"><input type="text" id="a2e" maxlength="60" placeholder="Est : prénom et nom" autocomplete="off"><input type="text" id="a2o" maxlength="60" placeholder="Ouest : prénom et nom" autocomplete="off"></div>
+    </div>
     <button class="big go" id="saveSetup">Créer le match</button>
   </div>
 </section>
@@ -127,11 +131,13 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div class="card">
     <div class="status" id="status"></div>
     <div class="score">
-      <div><div class="n" id="n1"></div><div class="v" id="v1">0</div><div class="mute" id="pl1" style="font-size:14px"></div></div>
+      <div><div class="n" id="n1"></div><div class="v" id="v1">0</div></div>
       <div class="sep">–</div>
-      <div><div class="n" id="n2"></div><div class="v" id="v2">0</div><div class="mute" id="pl2" style="font-size:14px"></div></div>
+      <div><div class="n" id="n2"></div><div class="v" id="v2">0</div></div>
     </div>
     <div class="verdict" id="verdict"></div>
+    <p class="tl"><b>Table 1</b> : <span id="tl1"></span></p>
+    <p class="tl"><b>Table 2</b> : <span id="tl2"></span></p>
   </div>
   <div class="card" style="padding:10px">
     <table><thead><tr><th>Donne</th><th>Table 1</th><th>Table 2</th><th id="h1"></th><th id="h2"></th></tr></thead><tbody id="rows"></tbody></table>
@@ -139,7 +145,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   </div>
   <button class="big soft" id="copyRes">Copier le résultat (pour SMS ou e-mail)</button>
   <div id="capBtns">
-    <button class="big soft" id="editNames">Noms des joueurs</button>
+    <button class="big soft" id="editNames">Changer les joueurs (entre deux manches)</button>
     <button class="big soft" id="editMatch">Modifier les clubs ou les donnes</button>
     <button class="big danger" id="newMatch">Nouveau match</button>
   </div>
@@ -191,7 +197,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

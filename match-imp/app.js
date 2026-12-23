@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='34';
+const VERSION='35';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -118,7 +118,8 @@ const blankT=()=>({l:undefined,c:3,d:'NS',x:0,r:0});
 
 /* =================== CAPITAINE =================== */
 function setupForm(edit){
-  const c=edit?C:{c1:'',c2:'',per:8,tours:2,a1:['','','',''],a2:['','','','']};
+  const c=edit?C:{c1:C&&C.c1||'',c2:'',per:C&&C.per||8,tours:C&&C.tours||2,a1:['','','',''],a2:['','','','']};
+  $('setupNote').hidden=edit||!C;if(C&&!edit)$('setupNote').textContent='Le match précédent ('+C.c1+' – '+C.c2+') sera remplacé. Les tables devront taper le nouveau code.';
   $('setupTitle').textContent=edit?'Modifier le match':'Nouveau match';
   $('saveSetup').textContent=edit?'Enregistrer':'Créer le match';
   $('c1').value=c.c1;$('c2').value=c.c2;
@@ -345,7 +346,7 @@ function home(){
   show('vHome');
 }
 $('homeBtn').onclick=home;
-$('goCap').onclick=()=>{if(C){setRole('cap');openBoard()}else setupForm(false)};
+$('goCap').onclick=()=>setupForm(false);
 $('goJoin').onclick=()=>{$('pickCard').hidden=true;$('joinMsg').textContent='';$('codeIn').value='';show('vJoin');setTimeout(()=>$('codeIn').focus(),100)};
 $('goResume').onclick=()=>{if(ROLE==='cap')openBoard();else if(ROLE==='tab')openTable();else openBoard()};
 

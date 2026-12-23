@@ -87,7 +87,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div class="card">
     <h2>Bienvenue</h2>
     <p class="mute">Qui êtes-vous pour ce match ?</p>
-    <button class="big go" id="goCap">Je suis le capitaine<br><span style="font-weight:500;font-size:16px">Je crée le match</span></button>
+    <button class="big go" id="goCap">Je suis le capitaine<br><span style="font-weight:500;font-size:16px">Je crée un nouveau match</span></button>
     <button class="big alt" id="goJoin">Je suis à une table<br><span style="font-weight:500;font-size:16px">Je tape le code du capitaine</span></button>
     <button class="big soft" id="goResume" hidden>Reprendre le match en cours</button>
   </div>
@@ -98,6 +98,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <section id="vSetup" hidden>
   <div class="card">
     <h2 id="setupTitle">Nouveau match</h2>
+    <p class="mute" id="setupNote" hidden></p>
     <label for="c1">Votre club</label>
     <input type="text" id="c1" maxlength="60" placeholder="Ex. : Viry-Châtillon" autocomplete="off">
     <label for="c2">Club adverse</label>
@@ -197,7 +198,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='32';
+const VERSION='33';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -118,7 +118,7 @@ function setupForm(edit){
   const c=edit?C:{c1:'',c2:'',per:8,tours:2,p1:'',p2:''};
   $('setupTitle').textContent=edit?'Modifier le match':'Nouveau match';
   $('saveSetup').textContent=edit?'Enregistrer':'Créer le match';
-  $('c1').value=c.c1;$('c2').value=c.c2;$('p1').value=c.p1||'';$('p2').value=c.p2||'';
+  $('namesBox').open=!!(c.p1||c.p2);$('c1').value=c.c1;$('c2').value=c.c2;$('p1').value=c.p1||'';$('p2').value=c.p2||'';
   let per=c.per,tours=c.tours;
   const dp=()=>chips($('perChips'),PERS.map(n=>[n,String(n)]),per,v=>{per=v;dp()});
   const dt=()=>chips($('toursChips'),TOURS.map(n=>[n,String(n)]),tours,v=>{tours=v;dt()});
@@ -155,7 +155,7 @@ function eff(n,k){const m=ROLE==='cap'&&C.man&&C.man[n]&&C.man[n][k];if(m)return
 function renderBoard(){
   if($('vBoard').hidden)return;const cfg=cfgNow();if(!cfg)return;
   const n1=cfg.c1||'Club 1',n2=cfg.c2||'Club 2';
-  $('n1').textContent=n1;$('n2').textContent=n2;$('h1').textContent=n1.slice(0,10);$('h2').textContent=n2.slice(0,10);
+  $('n1').textContent=n1;$('n2').textContent=n2;$('pl1').textContent=players(cfg.p1).join(', ');$('pl2').textContent=players(cfg.p2).join(', ');$('h1').textContent=n1.slice(0,10);$('h2').textContent=n2.slice(0,10);
   const st=[];
   for(const n of[1,2]){const cnt=Object.keys(D.t[n]||{}).length,ago=D.seen[n]?Math.round((Date.now()-D.seen[n])/60000):null;
     st.push(cnt?`<span class="pill ok">Table ${n} : ${cnt} donne${cnt>1?'s':''} reçue${cnt>1?'s':''}${ago!==null?' · il y a '+(ago<1?'moins d\'1 min':ago+' min'):''}</span>`:`<span class="pill">Table ${n} : rien reçu</span>`)}
@@ -180,7 +180,8 @@ function renderBoard(){
   $('rows').innerHTML=h;$('v1').textContent=T1;$('v2').textContent=T2;
   const vd=T1>T2?`${n1} gagne de ${T1-T2} IMP`:T2>T1?`${n2} gagne de ${T2-T1} IMP`:'Égalité';
   $('verdict').textContent=T1||T2?vd:'Le match commence';
-  lastText=`Match ${n1} – ${n2}\n`+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`;
+  const pls=[cfg.p1&&n1+' : '+players(cfg.p1).join(', '),cfg.p2&&n2+' : '+players(cfg.p2).join(', ')].filter(Boolean).join('\n');
+  lastText=`Match ${n1} – ${n2}\n`+(pls?pls+'\n':'')+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`;
   if(ROLE==='cap')$('rows').querySelectorAll('td.cell').forEach(td=>td.onclick=()=>editCell(+td.dataset.n,+td.dataset.k));
 }
 let lastText='';
@@ -238,7 +239,7 @@ setInterval(()=>{if(ROLE==='cap'||ROLE==='voir'){if(ROLE==='cap'&&(!es||es.ready
 $('hideCode').onclick=()=>{C.showCode=false;saveC();openBoard()};
 $('showCode').onclick=()=>{C.showCode=true;saveC();openBoard()};
 $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);toast('Résultat copié : collez-le dans un SMS ou un e-mail.')}catch(e){prompt('Copiez ce texte :',lastText)}};
-$('editMatch').onclick=()=>setupForm(true);
+$('editMatch').onclick=()=>setupForm(true);$('editNames').onclick=()=>{setupForm(true);$('namesBox').open=true};
 let newArm=0;
 $('newMatch').onclick=()=>{
   if(Date.now()-newArm>4000){newArm=Date.now();$('newMatch').textContent='Touchez encore pour tout effacer';setTimeout(()=>$('newMatch').textContent='Nouveau match',4000);return}

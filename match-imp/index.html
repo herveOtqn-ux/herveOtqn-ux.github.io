@@ -104,11 +104,11 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <div class="chips" id="perChips"></div>
     <label>Nombre de manches</label>
     <div class="chips" id="toursChips"></div>
-    <details style="margin-top:14px"><summary>Noms des joueurs (facultatif)</summary>
+    <details id="namesBox" style="margin-top:14px"><summary>Noms des joueurs (facultatif)</summary>
       <label for="p1">Joueurs de votre club</label>
-      <textarea id="p1" rows="2" maxlength="300" placeholder="Un nom par ligne ou séparés par des virgules"></textarea>
+      <textarea id="p1" rows="2" maxlength="300" placeholder="Ex. : Hervé, Martine, Paul, Anne"></textarea>
       <label for="p2">Joueurs du club adverse</label>
-      <textarea id="p2" rows="2" maxlength="300"></textarea>
+      <textarea id="p2" rows="2" maxlength="300" placeholder="Séparés par des virgules"></textarea>
     </details>
     <button class="big go" id="saveSetup">Créer le match</button>
   </div>
@@ -127,9 +127,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div class="card">
     <div class="status" id="status"></div>
     <div class="score">
-      <div><div class="n" id="n1"></div><div class="v" id="v1">0</div></div>
+      <div><div class="n" id="n1"></div><div class="v" id="v1">0</div><div class="mute" id="pl1" style="font-size:14px"></div></div>
       <div class="sep">–</div>
-      <div><div class="n" id="n2"></div><div class="v" id="v2">0</div></div>
+      <div><div class="n" id="n2"></div><div class="v" id="v2">0</div><div class="mute" id="pl2" style="font-size:14px"></div></div>
     </div>
     <div class="verdict" id="verdict"></div>
   </div>
@@ -139,6 +139,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   </div>
   <button class="big soft" id="copyRes">Copier le résultat (pour SMS ou e-mail)</button>
   <div id="capBtns">
+    <button class="big soft" id="editNames">Noms des joueurs</button>
     <button class="big soft" id="editMatch">Modifier les clubs ou les donnes</button>
     <button class="big danger" id="newMatch">Nouveau match</button>
   </div>
@@ -190,7 +191,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

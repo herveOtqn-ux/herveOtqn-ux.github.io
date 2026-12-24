@@ -131,6 +131,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <button class="big go" id="goCap">Je suis le capitaine<br><span style="font-weight:500;font-size:16px">Je crée un nouveau match</span></button>
     <button class="big alt" id="goJoin">Je suis à une table<br><span style="font-weight:500;font-size:16px">Je tape le code du capitaine</span></button>
     <button class="big soft" id="goResume" hidden>Reprendre le match en cours</button>
+    <button class="big soft" id="goResumeTab" hidden>Reprendre la table</button>
     <button class="big danger" id="goDelete" hidden>Effacer ce match</button>
     <button class="big soft" id="goHist" hidden>Matchs précédents</button>
     <button class="big soft" id="goHelp">Mode opératoire (tuto)</button>
@@ -179,6 +180,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 
 <!-- CAPITAINE / SPECTATEUR : FEUILLE -->
 <section id="vBoard" hidden>
+  <button class="big go" id="toTab" hidden>Saisir les donnes de ma table</button>
   <button class="big soft" id="histBack" hidden>← Retour aux matchs précédents</button>
   <div class="card" id="codeCard">
     <h2>Code du match</h2>
@@ -302,6 +304,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div class="card" id="entry"></div>
   <button class="big go" id="valid">Valider la donne</button>
   <p class="sent" id="sent"></p>
+  <button class="big soft" id="toCap" hidden>Voir ma feuille de capitaine</button>
   <div class="card"><div class="mute">Donnes jouées (touchez pour corriger) :</div><div class="dots" id="dots"></div></div>
 </section>
 
@@ -319,7 +322,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=49"></script>
+<script src="app.js?v=51"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

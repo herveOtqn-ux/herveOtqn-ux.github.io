@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='49';
+const VERSION='51';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -327,13 +327,13 @@ function seasonTable(){
     <button class="big go" id="printSeason">Imprimer ou enregistrer en PDF</button><button class="big soft" id="copySeason">Copier le tableau (pour e-mail)</button></div>`;
 }
 function openHist(h){
-  VIEW=h;$('title').textContent='Match du '+new Date(h.date).toLocaleDateString('fr-FR');
+  VIEW=h;$('toTab').hidden=true;$('title').textContent='Match du '+new Date(h.date).toLocaleDateString('fr-FR');
   $('capBtns').hidden=true;$('tapHint').hidden=true;$('codeCard').hidden=true;$('showCode').hidden=true;$('histBack').hidden=false;
   show('vBoard');renderBoard();
 }
 $('histBack').onclick=openHistList;
 function openBoard(){
-  VIEW=null;$('histBack').hidden=true;
+  VIEW=null;$('histBack').hidden=true;$('toTab').hidden=!(ROLE==='cap'&&T&&C&&T.code===C.code);if(T)$('toTab').textContent='Saisir les donnes de la table '+T.n;
   const cap=ROLE==='cap',cfg=cfgNow();
   $('title').textContent=cap?'Feuille du capitaine':'Feuille du match';
   $('capBtns').hidden=!cap;$('tapHint').hidden=!cap;
@@ -512,7 +512,7 @@ $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryJoin($('codeIn'
 
 let draft=null;
 function openTable(){
-  $('title').textContent='Table '+T.n;
+  $('title').textContent='Table '+T.n;$('toCap').hidden=!(C&&C.code===T.code);
   show('vTable');loadDraft();renderTable();checkCfg();if(T.pend)push();
 }
 const totalT=()=>T.per*T.tours;
@@ -568,9 +568,12 @@ function home(){
   VIEW=null;if(es){es.close();es=null}
   $('goHist').hidden=!HIST.length;
   $('title').textContent='Feuille de match IMP';
-  const can=(ROLE==='cap'&&C)||(ROLE==='tab'&&T)||(ROLE==='voir'&&V);
-  $('goResume').hidden=!can;$('goDelete').hidden=!can;$('goDelete').textContent='Effacer ce match';delArm=0;
-  if(can)$('goResume').textContent=ROLE==='cap'?'Reprendre ma feuille de capitaine ('+C.c1+' – '+C.c2+')':ROLE==='tab'?'Reprendre la table '+T.n+' ('+T.c1+' – '+T.c2+')':'Reprendre la feuille du match';
+  if(T&&C&&T.code!==C.code&&ROLE==='cap'){T=null;localStorage.removeItem('imp2-tab')} // ancienne table d'un autre match
+  const showV=!C&&!T&&V;
+  $('goResume').hidden=!(C||showV);
+  if(C)$('goResume').textContent='Reprendre ma feuille de capitaine ('+C.c1+' – '+C.c2+')';else if(showV)$('goResume').textContent='Reprendre la feuille du match';
+  $('goResumeTab').hidden=!T;if(T)$('goResumeTab').textContent='Reprendre la table '+T.n+' ('+T.c1+' – '+T.c2+')';
+  $('goDelete').hidden=!(C||T||V);$('goDelete').textContent='Effacer ce match';delArm=0;
   show('vHome');
 }
 $('homeBtn').onclick=home;
@@ -586,15 +589,16 @@ let delArm=0;
 $('goDelete').onclick=async()=>{
   if(Date.now()-delArm>5000){delArm=Date.now();$('goDelete').textContent='Touchez encore pour effacer définitivement';return}
   delArm=0;
-  if(ROLE==='cap'&&C){const code=C.code;fbDel(code,'t1');fbDel(code,'t2');fbDel(code,'cfg');C=null;localStorage.removeItem('imp2-cap')}
-  if(ROLE==='tab'){T=null;localStorage.removeItem('imp2-tab')}
-  if(ROLE==='voir'){V=null;localStorage.removeItem('imp2-voir')}
+  if(C){const code=C.code;fbDel(code,'t1');fbDel(code,'t2');fbDel(code,'cfg');C=null;localStorage.removeItem('imp2-cap')}
+  T=null;localStorage.removeItem('imp2-tab');V=null;localStorage.removeItem('imp2-voir');
   D={mid:'',t:{1:{},2:{}},seen:{1:0,2:0}};localStorage.removeItem('imp2-data');setRole('');
   toast('Match effacé.');home();
 };
 $('goCap').onclick=()=>setupForm(false);
 $('goJoin').onclick=()=>{$('pickCard').hidden=true;$('joinMsg').textContent='';$('codeIn').value='';show('vJoin');setTimeout(()=>$('codeIn').focus(),100)};
-$('goResume').onclick=()=>{if(ROLE==='cap')openBoard();else if(ROLE==='tab')openTable();else openBoard()};
+$('goResume').onclick=()=>{if(C){setRole('cap');openBoard()}else if(V){setRole('voir');openBoard()}};
+$('toCap').onclick=()=>{setRole('cap');openBoard()};$('toTab').onclick=()=>{setRole('tab');openTable()};
+$('goResumeTab').onclick=()=>{if(T){setRole('tab');openTable()}};
 
 const hl=location.hash.match(/listes=([A-Za-z0-9_-]+)/);
 if(hl){try{const o=JSON.parse(new TextDecoder().decode(b64d(hl[1])));let n=0;

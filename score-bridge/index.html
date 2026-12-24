@@ -66,6 +66,8 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
 @media(min-width:700px){.menu .main{grid-column:1/-1}}
 body .menu .stop b{color:var(--red)}
 .menu .armed{border:2px solid var(--red)}
+#prep.joining>:not(#join),#prep:not(.joining)>#join{display:none}
+#warn{color:var(--red);font-weight:600;margin:-8px 0 18px}
 #back{margin-bottom:10px;color:var(--accent)}
 </style>
 <main id="p-accueil" hidden><div class="menu" id="menu"></div></main>
@@ -140,19 +142,21 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <button class="btn" id="dQuit">Quitter ce tournoi</button>
   </div>
   <div id="prep">
-    <details class="nm live" id="join" style="margin:0 0 18px"><summary>Rejoindre un tournoi avec un code</summary>
+    <div id="join"><h2>Rejoindre un tournoi</h2>
       <p class="lab">Code donné par l’organisateur</p><input class="fld code" id="jCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD 2345" aria-label="Code du tournoi">
       <p class="lab" style="margin-top:14px">Ce téléphone suit</p><div class="seg" id="jRole"></div>
       <p class="lab" style="margin-top:14px">Numéro</p><div class="seg wraps block" id="jNum"></div>
       <button class="btn big" id="jGo">Rejoindre</button><p id="jMsg" role="status" style="margin:0 0 12px;font-weight:600"></p>
-    </details>
-    <h2>Préparer le tournoi</h2>
+    </div>
+    <h2>Nouveau tournoi</h2>
+    <div class="seg block" id="typ"></div>
     <p class="lab">Nombre de paires</p>
     <div class="donne"><button class="btn" id="nLess" aria-label="Une paire de moins">−</button><div><b id="nPairs"></b><span id="nInfo"></span></div><button class="btn" id="nMore" aria-label="Une paire de plus">+</button></div>
     <div id="mvBox"><p class="lab" style="margin-top:14px">Mouvement</p><div class="seg block" id="mvt"></div></div>
     <div id="free"><p class="lab" style="margin-top:14px">Nombre de tours</p><div class="seg wraps block" id="hR"></div>
     <p class="lab">Donnes par tour</p><div class="seg wraps block" id="hM"></div></div>
     <div class="sum" id="hSum"></div>
+    <p id="warn" role="status"></p>
     <details class="nm" id="dir" style="margin:0 0 18px"><summary id="dirSum"></summary>
       <p>Dans votre liste d’adhérents (Excel, Numbers), copiez les colonnes licence, nom et prénom, puis collez-les ici. Vous pouvez aussi choisir un fichier CSV.</p>
       <textarea class="fld" id="paste" aria-label="Liste des joueurs à ajouter" placeholder="Licence   Nom   Prénom"></textarea>
@@ -161,8 +165,8 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
       <div class="two"><button class="btn" id="dirCopy">Copier le fichier</button><button class="btn" id="dirDel">Effacer le fichier</button></div>
       <p class="lab" style="margin-top:12px">Seuls la licence, le nom et le prénom sont gardés, uniquement sur cet appareil.</p>
     </details>
-    <h2>Inscription des paires</h2>
-    <p class="lab">Tapez la licence : le nom et le prénom s’affichent. Ou tapez le nom.</p>
+    <h2>Les paires</h2>
+    <p class="lab">Tapez la licence, le nom s’affiche. Les noms sont facultatifs.</p>
     <div id="slot1"><div class="names" id="names"></div></div>
     <button class="btn big" id="hStart">Commencer le tournoi</button>
   </div>
@@ -177,13 +181,15 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <button class="btn big" id="nextR"></button>
     <details class="nm live" id="phones"><summary>Relier les téléphones</summary>
       <div id="noLink"><p>Chaque paire ou chaque table voit alors où aller et envoie ses résultats ici, en direct.</p><button class="btn big" id="mkCode">Créer le code du tournoi</button></div>
-      <div id="linked"><p>Sur chaque téléphone : scannez ce code, ou ouvrez cette page et touchez « Rejoindre un tournoi avec un code ».</p><div class="codebig" id="codeBig"></div><div id="qr"></div><p class="lab net" id="oNet" role="status"></p><button class="btn" id="copyLink">Copier le lien</button></div>
+      <div id="linked"><p>Sur chaque téléphone : scannez ce code, ou ouvrez cette page et touchez « Rejoindre un tournoi ».</p><div class="codebig" id="codeBig"></div><div id="qr"></div><p class="lab net" id="oNet" role="status"></p><button class="btn" id="copyLink">Copier le lien</button></div>
     </details>
-    <div class="two"><button class="btn" id="copyMv">Copier les déplacements</button><button class="btn" id="hStop">Terminer le tournoi</button></div>
+    <button class="btn" id="hStop" style="width:100%">Terminer le tournoi</button>
+    <details class="nm" id="more2"><summary>Autres outils</summary>
+    <button class="btn" id="copyMv">Copier les déplacements</button>
     <details class="nm" id="guide"><summary>Fiche de déplacement d’une paire</summary>
       <p class="lab">Paire</p><div class="seg wraps block" id="gp"></div><h2 id="gName"></h2><ul class="route" id="route"></ul>
       <button class="btn" id="copyG">Copier les fiches de toutes les paires</button></details>
-    <details class="nm"><summary>Corriger les noms des paires</summary><div id="slot2"></div></details>
+    <details class="nm"><summary>Corriger les noms des paires</summary><div id="slot2"></div></details></details>
   </div>
 </main>
 
@@ -249,7 +255,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     </div>
     <div>
       <section class="block"><h2>Résultat</h2><div class="outs" id="outs"></div></section>
-      <section class="block"><h2>Détail de la marque</h2><dl class="det" id="det"></dl></section>
+      <section class="block" id="detBox"><h2>Détail de la marque</h2><dl class="det" id="det"></dl></section>
       <div class="two"><button class="btn" id="copy">Copier le résultat</button><button class="btn" id="del">Supprimer ce résultat</button><button class="btn" id="pass">Noter « passe générale »</button></div>
     </div>
   </div>
@@ -2685,7 +2691,7 @@ const KD = {"4":[[7,0,0],[1,5,3],[4,6,5],[2,3,6]],"5":[[9,0,0],[7,8,1],[5,3,2],[
 const KR = {4: [6,7], 5: [8,9], 6: [8,9,10,11], 7: [12,13], 8: [12,13,14,15]};
 // 3 tables (5 ou 6 paires) : chaque tour = [table, NS, EO, série]. Au dernier tour, les tables se partagent la série 5.
 const XD = [[[1,6,1,1],[2,5,2,4],[3,4,3,2]], [[1,6,2,2],[2,1,3,4],[3,5,4,3]], [[1,6,3,3],[2,2,4,1],[3,1,5,2]], [[1,6,4,4],[2,3,5,1],[3,2,1,3]], [[1,6,5,5],[2,4,1,5],[3,3,2,5]]];
-const HNEW = () => ({on:false, mode:'K', g:1, n:8, R:6, m:4, cur:0, view:'rank', b:1, pl:Array.from({length:20}, () => [{l:'', n:''}, {l:'', n:''}]), res:{}});
+const HNEW = () => ({on:false, type:'R', mode:'K', g:1, n:8, R:6, m:4, cur:0, view:'rank', b:1, pl:Array.from({length:20}, () => [{l:'', n:''}, {l:'', n:''}]), res:{}});
 let hw = HNEW();
 const autoVul = () => { const v = VUL[(st.b - 1) % 16]; return v === 'T' || v === (isNS(st.by) ? 'N' : 'E'); };
 try {
@@ -2836,8 +2842,10 @@ function free(mode) {
   set({});
 }
 function conf(n) {
-  hw.n = n; free(hw.pref || 'K');
+  hw.n = n; pick();
 }
+// Ronde de France : Hérédia de 7 à 12 paires, classique à 5 ou 6
+const pick = () => free(hw.type === 'R' ? 'H' : hw.pref || 'K');
 function drawNames() {
   $(hw.on ? 'slot2' : 'slot1').append($('names'));
   if ($('names').children.length !== hw.n) $('names').replaceChildren(...seq(1, hw.n).map(p => {
@@ -2865,23 +2873,32 @@ function drawCards() {
     const c = el('button'), m = x.bye ? 0 : missing(x).length, d = donnes(x).replace('d', 'D');
     c.append(el('h3', x.t < 0 ? 'Relais' : 'Table ' + (x.t + 1)), el('span', x.bye ? (x.t < 0 ? '' : 'Relais') : m ? (hw.m - m) + '/' + hw.m + ' notées' : 'Terminée', 'st'));
     if (x.bye) { c.disabled = true; c.append(el('p', name(x.bye) + ' se repose ce tour')); return c; }
-    [['NS', x.ns], ['EO', x.eo]].forEach(([k, p]) => { const l = el('p'); l.append(el('i', k), el('b', name(p))); if (hw.cur < hw.R - 1) { const [a, z] = dest(p, hw.cur); l.append(el('small', 'Ensuite : ' + a.replace(/^[TR]/, m => m.toLowerCase()) + (z ? ', ' + z.split(', contre')[0] : ''))); } c.append(l); });
+    [['NS', x.ns], ['EO', x.eo]].forEach(([k, p]) => { const l = el('p'); l.append(el('i', k), el('b', name(p))); c.append(l); });
     const sh = tablesOf(hw.cur).filter(y => y.t !== x.t && y.first === x.first && !y.bye).map(y => y.t + 1);
     c.append(el('p', d + (sh.length ? ', à partager avec la table ' + sh.join(' et ') : '')));
     if (x.order) c.lastChild.append(el('small', 'Ordre de jeu : ' + x.order.join(', ') + '. Passez chaque étui joué à la table ' + x.pass + '.'));
-    else if (boardsTo(x)) c.lastChild.append(el('small', 'Ensuite, les étuis ' + boardsTo(x)));
     if (!m) c.className = 'ok'; c.onclick = () => go(x.r, x.t, missing(x)[0] || x.first, 'table'); return c;
   }));
 }
 function drawHowell() {
   $('dev').hidden = !DEV; $('prep').hidden = hw.on; $('live').hidden = !hw.on || DEV; if (DEV) return drawDev(); drawNames(); drawLink();
   if (!hw.on) {
-    $('nPairs').textContent = hw.n + ' paires'; $('nInfo').textContent = Math.floor(hw.n / 2) + ' tables qui jouent' + (hw.n % 2 ? ', avec relais' : '');
+    $('nPairs').textContent = hw.n + ' paires'; $('nInfo').textContent = Math.floor(hw.n / 2) + ' tables' + (hw.n % 2 ? ', avec un relais' : '');
     const X = nT() === 3; $('mvBox').hidden = !HD[hw.n] && !X;
     $('mvt').replaceChildren(); choices($('mvt'), [['K', 'Classique : les étuis bougent'], X ? ['S', 'Suédois : mêmes étuis à chaque tour'] : ['H', 'Hérédia : étuis fixes']], m => { hw.pref = m; free(m); }); mark($('mvt'), hw.mode);
     [...$('hM').children].forEach(b => b.hidden = X && +b.dataset.v < 3); $('free').hidden = isH();
     $('nLess').disabled = hw.n <= 4; $('nMore').disabled = hw.n >= 20;
     $('hR').replaceChildren(); choices($('hR'), rOpts().map(r => [r, r]), r => { hw.R = +r; set({}); }); mark($('hR'), hw.R); mark($('hM'), hw.m);
+    const ronde = hw.type === 'R', no = ronde && (hw.n < 5 || hw.n > 12); mark($('typ'), hw.type);
+    $('hStart').disabled = no; $('warn').hidden = !(no || (ronde && hw.n === 5));
+    $('warn').textContent = hw.n === 5 ? 'Attention : 20 donnes par paire. Une Ronde de l’après-midi en demande au moins 24.' : hw.n < 5 ? 'Pas assez de paires pour une Ronde de France. Choisissez « Tournoi libre ».' : 'Au-delà de 12 paires, le Hérédia n’est pas prévu. Choisissez « Tournoi libre », ou un Mitchell dans FFBClubNet.';
+    if (ronde) $('mvBox').hidden = $('free').hidden = true;
+    if (no) { $('hSum').replaceChildren(el('b', 'Ronde de France'), 'De 5 à 12 paires.'); return; }
+    if (ronde) {
+      const j = route(1).filter(x => !x.bye).length * hw.m;
+      $('hSum').replaceChildren(el('b', j + ' donnes par paire'), isH() ? 'Howell Hérédia : ' + hw.R + ' tours de ' + hw.m + ' donnes. Installez ' + nSer() + ' tables avec ' + hw.m + ' étuis sur chacune ; les étuis n’en bougent pas.' : 'Howell classique : 3 tables, 5 tours de 5 donnes, 25 étuis. Les paires et les étuis changent de table.');
+      return;
+    }
     if (isH()) {
       const S = nSer(), j = route(1).filter(x => !x.bye).length;
       $('hSum').replaceChildren(el('b', 'Hérédia, ' + j * hw.m + ' donnes jouées'), 'Installez ' + S + ' tables numérotées, avec ' + hw.m + ' étuis fixes sur chacune : ' + nB() + ' étuis en tout. ' + hw.R + ' tours de ' + hw.m + ' donnes' + (hw.n % 2 ? ', chaque paire a un tour de relais' : '') + '. ' + (j === hw.n - 1 ? 'Chaque paire rencontre toutes les autres.' : 'Chaque paire en rencontre ' + j + ' autres sur ' + (hw.n - 1) + '.'));
@@ -2901,7 +2918,7 @@ function drawHowell() {
     $('hSum').replaceChildren(el('b', nB() + ' donnes'), 'Environ ' + Math.floor(min / 60) + ' h ' + String(Math.round(min % 60 / 5) * 5 % 60).padStart(2, '0') + '. ' + (full ? 'Howell complet : chaque paire rencontre toutes les autres.' : 'Howell raccourci : chaque paire rencontre ' + hw.R + ' adversaires sur ' + (2 * nT() - 1) + '.'));
     return;
   }
-  $('lSum').replaceChildren(el('b', hw.cur < 0 ? 'Duplication' : 'Tour ' + (hw.cur + 1) + ' sur ' + hw.R), hw.cur < 0 ? 'Chaque paire duplique les étuis de la table qui porte son numéro.' : (isH() ? 'Howell Hérédia, ' + hw.n + ' paires. Les étuis restent sur leur table, seules les paires bougent. ' : (isK() ? 'Howell classique, ' : '') + hw.n + ' paires. ' + (hw.mode === 'S' ? 'Les mêmes étuis tournent entre les tables pendant le tour. ' : 'Les paires et les étuis changent de table à chaque tour. ')) + 'Touchez une table ou une paire pour noter ses résultats.');
+  $('lSum').replaceChildren(el('b', hw.cur < 0 ? 'Duplication' : 'Tour ' + (hw.cur + 1) + ' sur ' + hw.R), hw.cur < 0 ? 'Chaque paire duplique les étuis de la table qui porte son numéro.' : (isH() ? 'Howell Hérédia, ' + hw.n + ' paires. Les étuis restent sur leur table, seules les paires bougent. ' : (isK() ? 'Howell classique, ' : '') + hw.n + ' paires. ' + (hw.mode === 'S' ? 'Les mêmes étuis tournent entre les tables pendant le tour. ' : 'Les paires et les étuis changent de table à chaque tour. ')) + 'Touchez une table pour noter ses donnes.');
   $('rounds').replaceChildren(); choices($('rounds'), [...(isH() ? [[-1, 'Dupl.']] : []), ...seq(0, hw.R - 1).map(r => [r, (r + 1) + (roundDone(r) ? ' ✓' : '')])], r => { hw.cur = r; set({}); }); mark($('rounds'), hw.cur);
   const end = hw.cur === hw.R - 1; $('nextR').textContent = end ? 'Voir le classement' : 'Placer les paires pour le tour ' + (hw.cur + 2);
   if (!$('hStop').dataset.ok) $('hStop').textContent = Object.keys(hw.res).length ? 'Terminer le tournoi' : 'Modifier la préparation';
@@ -3115,6 +3132,7 @@ $('dQuit').onclick = () => { const b = $('dQuit'); if (Date.now() - b.dataset.ok
 document.addEventListener('visibilitychange', () => { if (!document.hidden && net) soon(0); });
 addEventListener('online', () => net && soon(0));
 choices($('by2'), [[false, 'Voir par table'], [true, 'Voir par paire']], v => { hw.pv = v; set({}); });
+choices($('typ'), [['R', 'Ronde de France'], ['L', 'Tournoi libre']], t => { hw.type = t; pick(); });
 choices($('hM'), [1,2,3,4,5,6,7,8].map(n => [n, n]), m => { hw.m = m; set({}); });
 choices($('view'), [['rank', 'Classement'], ['board', 'Donne par donne']], v => { hw.view = v; set({}); });
 $('nLess').onclick = () => conf(hw.n - 1); $('nMore').onclick = () => conf(hw.n + 1);
@@ -3155,17 +3173,16 @@ let last = null, seen = null, popping = false;
 const PAGES = ['howell', 'calcul', 'feuille', 'bareme'];
 // La touche « retour » du téléphone revient à la page précédente de l'appli
 addEventListener('popstate', e => { if (e.state && e.state.tab) { popping = true; set({tab: e.state.tab}); popping = false; scrollTo(0, 0); } });
-let armed = 0, armT = 0;
+let armed = 0, armT = 0, joining = false;
 function drawMenu() {
   const go = tab => () => { set({tab}); scrollTo(0, 0); }, L = [];
   if (hw.on) L.push([DEV ? 'Reprendre ma place' : 'Reprendre le tournoi', (DEV ? (net.role === 'p' ? name(net.n) : 'Table ' + net.n) + ', ' : hw.n + ' paires, ') + (hw.cur < 0 ? 'duplication' : 'tour ' + (hw.cur + 1) + ' sur ' + hw.R), go('howell')]);
   else {
-    L.push(['Organiser un tournoi Howell', 'Inscrire les paires, puis suivre les déplacements et les résultats', () => { $('join').open = false; go('howell')(); }]);
-    if (CAN) L.push(['Rejoindre un tournoi', 'Avec le code donné par l’organisateur', () => { $('join').open = true; go('howell')(); }]);
-    L.push(['Calculer une marque', 'Contrat, résultat et score immédiat', go('calcul')]);
+    L.push(['Nouveau tournoi', 'Ronde de France ou tournoi libre', () => { joining = false; go('howell')(); }]);
+    if (CAN) L.push(['Rejoindre un tournoi', 'Avec le code affiché par l’organisateur', () => { joining = true; go('howell')(); }]);
+    L.push(['Calculer une marque', 'Score immédiat, feuille de marque et barème', go('calcul')]);
   }
-  if (!DEV) L.push(hw.on ? ['Classement', 'En pourcentage, mis à jour à chaque résultat', () => { hw.view = 'rank'; go('feuille')(); }] : ['Feuille de marque', sheet.length ? sheet.length + (sheet.length > 1 ? ' donnes notées' : ' donne notée') : 'Les donnes notées et les totaux', go('feuille')]);
-  L.push(['Barème', 'Tous les scores, contrats et chutes', go('bareme')]);
+  if (!DEV && hw.on) L.push(['Classement', 'En pourcentage, mis à jour à chaque résultat', () => { hw.view = 'rank'; go('feuille')(); }]);
   if (hw.on) {
     const wait = net && DEV && Object.keys(net.dirty).length;
     L.push([armed ? 'Touchez encore pour confirmer' : DEV ? 'Quitter ce tournoi' : 'Annuler le tournoi', wait ? 'Attention : des résultats ne sont pas encore envoyés' : DEV ? 'Seul ce téléphone quitte le tournoi' : 'Efface les résultats et garde les noms des paires', () => {
@@ -3186,10 +3203,11 @@ function render() {
   $('score').textContent = sg(p); $('score').className = p < 0 ? 'neg' : '';
   if (last !== null && last !== p) { void $('score').offsetWidth; $('score').classList.add('pop'); }
   last = p;
+  $('pass').textContent = hw.on ? 'Passe générale' : 'Noter « passe générale »';
   $('camp').textContent = st.diff < 0 ? (-st.diff) + ' de chute' : st.diff ? st.diff + ' de mieux' : 'juste fait';
   const x = hw.on && seat(st.r, st.t), had = hw.on ? hw.res[key(st.r, st.t, st.b)] : sheet.find(r => r.b === st.b);
   $('where').hidden = !hw.on; if (x) $('where').textContent = 'Tour ' + (st.r + 1) + ', table ' + (st.t + 1) + ' : ' + name(x.ns) + ' (NS) contre ' + name(x.eo) + ' (EO)';
-  $('del').hidden = !had;
+  $('del').hidden = !had; $('vul').hidden = $('detBox').hidden = $('copy').hidden = hw.on;
   $('less').disabled = st.diff <= -(st.l + 6); $('more').disabled = st.diff >= 7 - st.l;
 
   $('bNum').textContent = 'Donne ' + st.b;
@@ -3225,7 +3243,10 @@ function render() {
   $('count').textContent = sheet.length && !hw.on ? '(' + sheet.length + ')' : '';
   if (st.tab === 'feuille') hw.on ? drawHwSheet() : drawSheet();
   if (st.tab === 'bareme') drawTables();
-  $('t-feuille').hidden = DEV;
+  const tabs = hw.on ? (DEV || st.tab === 'accueil' || st.tab === 'calcul' ? [] : ['howell', 'feuille']) : st.tab === 'accueil' || st.tab === 'howell' ? [] : ['calcul', 'feuille', 'bareme'];
+  PAGES.forEach(t => $('t-' + t).hidden = !tabs.includes(t)); document.querySelector('.tabs').hidden = !tabs.length;
+  $('t-howell').textContent = 'Tables'; $('t-feuille').firstChild.textContent = hw.on ? 'Classement ' : 'Feuille ';
+  $('prep').classList.toggle('joining', joining);
   scan();
   store();
 }
@@ -3325,14 +3346,14 @@ function drawTables() {
     (r, vul, d) => set({c: cs.includes(st.c) ? st.c : cs[cs.length - 1], diff: r, vul, d, tab: 'calcul'}), (r, v, d) => cs.includes(st.c) && same(r, v, d))),
     table('Chutes', Array.from({length: l + 6}, (_, i) => -i - 1), 'Chute', (r, v, d) => down(-r, v, d), (r, vul, d) => set({diff: r, vul, d, tab: 'calcul'}), same));
 }
-if (!hw.on && (!hw.pref || (hw.mode === 'C' && nT() > 2 && nT() < 9))) free(hw.pref || 'K');
+if (!hw.on && (hw.type === 'R' || !hw.pref || (hw.mode === 'C' && nT() > 2 && nT() < 9))) pick();
 drawDir(); drawJoin();
 function fromLink() {
   const m = /^#t-([A-Z2-9]{8})$/i.exec(location.hash); if (!m || !CAN) return;
   if (DEV && net && net.code === cleanCode(m[1])) return;
   if (hw.on && !DEV) { toast('Un tournoi est déjà en cours sur cet appareil'); return; }
   if (DEV) { net = null; try { localStorage.removeItem(DEVKEY); sessionStorage.removeItem('sb-dev'); } catch (e) {} location.reload(); return; }
-  st.tab = 'howell'; $('join').open = true; $('jCode').value = showCode(cleanCode(m[1])); render();
+  st.tab = 'howell'; joining = true; $('jCode').value = showCode(cleanCode(m[1])); render();
 }
 render(); fromLink(); addEventListener('hashchange', fromLink);
 if (net) soon(0);

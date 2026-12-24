@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='52';
+const VERSION='53';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,6 +76,7 @@ let T=ld('imp2-tab');              // table
 let V=ld('imp2-voir');             // capitaine adverse
 let D=ld('imp2-data')||{mid:'',t:{1:{},2:{}},seen:{1:0,2:0}}; // résultats reçus
 const setRole=r=>{ROLE=r;sv('imp2-role',r)};
+let DEV=ld('imp2-dev');if(!DEV){DEV=newCode()+newCode();sv('imp2-dev',DEV)} // identifiant de cet appareil
 const saveC=()=>sv('imp2-cap',C),saveT=()=>sv('imp2-tab',T),saveV=()=>sv('imp2-voir',V),saveD=()=>sv('imp2-data',D);
 
 /* ---------- petits outils d'interface ---------- */
@@ -488,23 +489,48 @@ $('newMatch').onclick=()=>{
 };
 
 /* =================== TABLE =================== */
+let pickTimer=null;
 async function tryJoin(raw){
+  clearTimeout(pickTimer);
   const code=normCode(raw);$('codeIn').value=code.length>4?showCode(code):code;
   if(code.length!==8){$('joinMsg').textContent='Le code a 8 lettres et chiffres.';return}
   $('joinMsg').textContent='Recherche du match…';$('pickCard').hidden=true;
-  let res;try{res=await fbGet(code,'cfg')}catch(e){$('joinMsg').textContent='Pas de connexion internet. Réessayez.';return}
-  const c=res.data?await unseal(res.key,res.data):null;
+  let res;try{res=await fbGet(code,'')}catch(e){$('joinMsg').textContent='Pas de connexion internet. Réessayez.';return}
+  const all=res.data||{},c=all.cfg?await unseal(res.key,all.cfg):null;
   if(!c){$('joinMsg').textContent='Code inconnu. Vérifiez le code affiché chez le capitaine.';return}
   const cfg=cleanCfg(c);$('joinMsg').textContent='Match trouvé : '+cfg.c1+' contre '+cfg.c2;
-  $('pick1').innerHTML=`Table 1<br><span style="font-weight:500;font-size:16px">${esc(tableLine(cfg,1)||cfg.c1+' en Nord-Sud')}</span>`;
-  $('pick2').innerHTML=`Table 2<br><span style="font-weight:500;font-size:16px">${esc(tableLine(cfg,2)||cfg.c2+' en Nord-Sud')}</span>`;
-  $('pickCard').hidden=false;$('pickCard').scrollIntoView({behavior:'smooth'});
+  const st={};for(const n of[1,2]){const o=all['t'+n]?await unseal(res.key,all['t'+n]):null;st[n]=o&&o.m===cfg.m?o:null}
+  const taken=n=>st[n]&&st[n].d&&st[n].d!==DEV;
   const pick=n=>{
-    if(T&&T.code===code&&T.n===n&&T.mid===cfg.m){}else T={code,n,mid:cfg.m,b:{},cur:0,pend:false};
-    Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,L:cfg.L,per:cfg.per,tours:cfg.tours});saveT();setRole('tab');openTable();
+    clearTimeout(pickTimer);
+    if(!(T&&T.code===code&&T.n===n&&T.mid===cfg.m))T={code,n,mid:cfg.m,b:{},cur:0,pend:false};
+    if(st[n]&&st[n].b&&typeof st[n].b==='object')for(const[k,a]of Object.entries(st[n].b)){const ki=int(k,0,47);if(ki!==null&&fromArr(a)&&!T.b[ki])T.b[ki]=a}
+    while(T.b[T.cur]&&T.cur<cfg.per*cfg.tours-1)T.cur++;
+    Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,L:cfg.L,per:cfg.per,tours:cfg.tours});T.pend=true;saveT();setRole('tab');openTable();
   };
-  $('pick1').onclick=()=>pick(1);$('pick2').onclick=()=>pick(2);
-  $('pickV').onclick=()=>{V={code,cfg};saveV();D={mid:cfg.m,t:{1:{},2:{}},seen:{1:0,2:0}};saveD();setRole('voir');openBoard()};
+  const label=n=>`Table ${n}<br><span style="font-weight:500;font-size:16px">${esc(tableLine(cfg,n)||(n===1?cfg.c1:cfg.c2)+' en Nord-Sud')}</span>`;
+  const arm={};
+  const drawAll=()=>{
+    $('autoMsg').hidden=true;$('autoGo').hidden=true;$('autoOther').hidden=true;
+    for(const n of[1,2]){const b=$('pick'+n);b.hidden=false;b.className='big '+(taken(n)?'taken':'go');
+      b.innerHTML=label(n)+(taken(n)?'<br><span style="font-size:15px">Déjà prise par un autre téléphone</span>':'');
+      b.onclick=()=>{if(!taken(n))return pick(n);
+        if(!arm[n]||Date.now()-arm[n]>5000){arm[n]=Date.now();b.querySelector('span:last-child').textContent='Touchez encore pour la reprendre ici (si l\'autre téléphone ne marche plus)';return}
+        pick(n)}}
+    $('pickV').hidden=false;
+  };
+  $('pickCard').hidden=false;
+  const free=[1,2].filter(n=>!taken(n));
+  if(free.length===1){
+    const n=free[0],o=n===1?2:1;
+    for(const k of[1,2])$('pick'+k).hidden=true;$('pickV').hidden=true;
+    $('autoMsg').hidden=false;$('autoMsg').innerHTML=`La <b>table ${o}</b> est déjà prise.<br>Ce téléphone devient la <b>table ${n}</b>.`;
+    $('autoGo').hidden=false;$('autoGo').innerHTML=label(n);$('autoGo').onclick=()=>pick(n);
+    $('autoOther').hidden=false;$('autoOther').onclick=()=>{clearTimeout(pickTimer);drawAll()};
+    pickTimer=setTimeout(()=>pick(n),4000);
+  }else{drawAll();if(!free.length)$('autoMsg').hidden=false,$('autoMsg').innerHTML='Les deux tables sont déjà prises.'}
+  $('pickCard').scrollIntoView({behavior:'smooth'});
+  $('pickV').onclick=()=>{clearTimeout(pickTimer);V={code,cfg};saveV();D={mid:cfg.m,t:{1:{},2:{}},seen:{1:0,2:0}};saveD();setRole('voir');openBoard()};
 }
 $('joinBtn').onclick=()=>tryJoin($('codeIn').value);
 $('codeIn').addEventListener('input',()=>{const c=normCode($('codeIn').value);if(c.length===8)tryJoin(c)});
@@ -543,7 +569,7 @@ $('valid').onclick=()=>{
 let pushing=false,pushTimer=null;
 async function push(){
   if(!T||!T.pend||pushing)return;pushing=true;const snap=JSON.stringify(T.b);
-  try{await fbPut(T.code,'t'+T.n,{m:T.mid,b:T.b});if(JSON.stringify(T.b)===snap){T.pend=false;saveT()}}
+  try{await fbPut(T.code,'t'+T.n,{m:T.mid,b:T.b,d:DEV});if(JSON.stringify(T.b)===snap){T.pend=false;saveT()}}
   catch(e){clearTimeout(pushTimer);pushTimer=setTimeout(()=>{pushTimer=null;push()},10000)}
   pushing=false;if(ROLE==='tab'&&!$('vTable').hidden)renderTable();if(T.pend&&!pushTimer)setTimeout(push,1000);
 }
@@ -553,7 +579,7 @@ async function checkCfg(){
   try{const{data,key}=await fbGet(T.code,'cfg');const c=data?await unseal(key,data):null;
     if(c){const cfg=cleanCfg(c);
       const fresh=cfg.m!==T.mid;
-      if(fresh){T.mid=cfg.m;T.b={};T.cur=0;T.pend=false;toast('Nouveau match : la table repart à zéro.',5000)}
+      if(fresh){T.mid=cfg.m;T.b={};T.cur=0;T.pend=true;setTimeout(push,500);toast('Nouveau match : la table repart à zéro.',5000)}
       Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,L:cfg.L,per:cfg.per,tours:cfg.tours});let moved=false;if(T.cur>=totalT()){T.cur=0;moved=true}saveT();
       if(!$('vTable').hidden){if(fresh||moved)loadDraft();renderTable()}}
   }catch(e){}
@@ -576,7 +602,7 @@ function home(){
   $('goDelete').hidden=!(C||T||V);$('goDelete').textContent='Effacer ce match';delArm=0;
   show('vHome');
 }
-$('homeBtn').onclick=home;
+$('homeBtn').onclick=()=>{clearTimeout(pickTimer);home()};
 let helpFrom=null,helpTitle='';
 const remember=()=>{if($('vHelp').hidden&&$('vContact').hidden){helpFrom=['vHome','vSetup','vBoard','vJoin','vTable','vHist'].find(v=>!$(v).hidden);helpTitle=$('title').textContent;helpY=scrollY}};
 const openHelp=()=>{remember();$('title').textContent='Mode opératoire';show('vHelp')};
@@ -597,7 +623,7 @@ $('goDelete').onclick=async()=>{
 $('goCap').onclick=()=>setupForm(false);
 $('goJoin').onclick=()=>{$('pickCard').hidden=true;$('joinMsg').textContent='';$('codeIn').value='';show('vJoin');setTimeout(()=>$('codeIn').focus(),100)};
 $('goResume').onclick=()=>{if(C){setRole('cap');openBoard()}else if(V){setRole('voir');openBoard()}};
-const playAt=n=>{T={code:C.code,n,mid:C.mid,b:{},cur:0,pend:false,c1:C.c1,c2:C.c2,a1:C.a1,a2:C.a2,L:C.L,per:C.per,tours:C.tours};saveT();setRole('tab');openTable();toast('Ce téléphone sert aussi de table '+n+'. Votre feuille de capitaine reste accessible.',5000)};
+const playAt=n=>{T={code:C.code,n,mid:C.mid,b:{},cur:0,pend:true,c1:C.c1,c2:C.c2,a1:C.a1,a2:C.a2,L:C.L,per:C.per,tours:C.tours};saveT();setRole('tab');openTable();toast('Ce téléphone sert aussi de table '+n+'. Votre feuille de capitaine reste accessible.',5000)};
 $('play1').onclick=()=>playAt(1);$('play2').onclick=()=>playAt(2);
 $('toCap').onclick=()=>{setRole('cap');openBoard()};$('toTab').onclick=()=>{setRole('tab');openTable()};
 $('goResumeTab').onclick=()=>{if(T){setRole('tab');openTable()}};

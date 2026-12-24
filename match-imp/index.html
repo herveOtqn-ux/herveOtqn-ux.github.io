@@ -96,6 +96,7 @@ select{width:100%;font-size:19px;padding:13px 12px;border:2px solid var(--line);
 .help h3{font-size:19px;margin:20px 0 6px;color:var(--felt)}.help li{margin:6px 0}.help ol,.help ul{padding-left:22px}
 .htab td,.htab th{text-align:left;font-size:15px;vertical-align:top}
 header button+button{margin-left:6px}
+.big.taken{background:#eef0ee;color:var(--mute);border:2px dashed var(--line)}
 details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 #printArea{display:none}
 @media print{
@@ -291,6 +292,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   </div>
   <div class="card" id="pickCard" hidden>
     <h2>Vous êtes à quelle table ?</h2>
+    <p id="autoMsg" hidden style="font-size:19px;text-align:center"></p>
+    <button class="big go" id="autoGo" hidden></button>
+    <button class="big soft" id="autoOther" hidden style="font-size:16px;padding:10px">Autre choix</button>
     <button class="big go" id="pick1"></button>
     <button class="big go" id="pick2"></button>
     <button class="big soft" id="pickV">Je suis le capitaine adverse : voir la feuille</button>
@@ -328,7 +332,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

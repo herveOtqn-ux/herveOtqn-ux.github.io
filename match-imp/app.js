@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='38';
+const VERSION='39';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -117,7 +117,12 @@ function entryUI(box,t,k,onChange){
 const blankT=()=>({l:undefined,c:3,d:'NS',x:0,r:0});
 
 /* =================== CAPITAINE =================== */
-let ROST=ld('imp2-rosters')||{};const rkey=s=>String(s||'').trim().toLowerCase();
+let ROST=ld('imp2-rosters')||{},RNAME=ld('imp2-clubnames')||{};
+const STOP=new Set(['bridge','club','de','du','des','la','le','l','d','et']);
+const rkey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).join('');
+function findRoster(name){const k=rkey(name);if(!k)return null;if(ROST[k])return ROST[k];if(k.length<4)return null;
+  const hit=Object.keys(ROST).find(x=>x.includes(k)||k.includes(x));return hit?ROST[hit]:null}
+function clubList(){const dl=$('clubs');if(dl)dl.innerHTML=Object.keys(RNAME).map(k=>`<option value="${esc(RNAME[k])}">`).join('')}
 const SEATTEAM=[1,1,2,2,2,2,1,1]; // équipe de chaque place : a1n a1s a1e a1o a2n a2s a2e a2o
 function setupForm(edit){
   const c=edit?C:{c1:C&&C.c1||'',c2:'',per:C&&C.per||8,tours:C&&C.tours||2,a1:['','','',''],a2:['','','','']};
@@ -126,7 +131,7 @@ function setupForm(edit){
   $('saveSetup').textContent=edit?'Enregistrer':'Créer le match';
   $('c1').value=c.c1;$('c2').value=c.c2;
   const seatVal=SEATS.map((id,i)=>((i<4?c.a1:c.a2)||[])[i%4]||'');
-  const R={1:[...(ROST[rkey(c.c1)]||[])],2:[...(ROST[rkey(c.c2)]||[])]};
+  const R={1:[...(findRoster(c.c1)||[])],2:[...(findRoster(c.c2)||[])]};clubList();
   seatVal.forEach((v,i)=>{if(v&&!R[SEATTEAM[i]].includes(v))R[SEATTEAM[i]].push(v)});
   const cur=()=>SEATS.map(id=>$(id).value);
   const drawSeats=()=>{
@@ -148,7 +153,7 @@ function setupForm(edit){
   const lab=()=>{const c1=$('c1').value.trim()||'votre club',c2=$('c2').value.trim()||'club adverse';
     $('r1t').textContent='Joueurs de '+c1;$('r2t').textContent='Joueurs de '+c2;
     $('l1ns').textContent='Nord-Sud : '+c1;$('l1eo').textContent='Est-Ouest : '+c2;$('l2ns').textContent='Nord-Sud : '+c2;$('l2eo').textContent='Est-Ouest : '+c1};
-  const club=t=>()=>{lab();const k=rkey($('c'+t).value);if(!R[t].length&&ROST[k]){R[t]=[...ROST[k]];drawRoster(t);drawSeats()}};
+  const club=t=>()=>{lab();const r=findRoster($('c'+t).value);if(!R[t].length&&r){R[t]=[...r];drawRoster(t);drawSeats()}};
   $('c1').oninput=lab;$('c2').oninput=lab;$('c1').onchange=club(1);$('c2').onchange=club(2);
   lab();drawRoster(1);drawRoster(2);drawSeats();
   let per=c.per,tours=c.tours;
@@ -161,7 +166,7 @@ function setupForm(edit){
     if(rkey(c1)===rkey(c2)){toast('Les deux clubs doivent avoir des noms différents.');return}
     const v=cur();const miss=SEATS.find((id,i)=>!v[i]);
     if(miss){toast('Choisissez les 4 joueurs de chaque table.');$(miss).focus();return}
-    ROST[rkey(c1)]=R[1].slice(0,30);ROST[rkey(c2)]=R[2].slice(0,30);sv('imp2-rosters',ROST);
+    ROST[rkey(c1)]=R[1].slice(0,30);ROST[rkey(c2)]=R[2].slice(0,30);RNAME[rkey(c1)]=c1;RNAME[rkey(c2)]=c2;sv('imp2-rosters',ROST);sv('imp2-clubnames',RNAME);
     const a1=v.slice(0,4),a2=v.slice(4);
     if(edit){Object.assign(C,{c1,c2,per,tours,a1,a2})}
     else{C={code:newCode(),mid:newMid(),c1,c2,per,tours,a1,a2,man:{1:{},2:{}},showCode:true};D={mid:C.mid,t:{1:{},2:{}},seen:{1:0,2:0}};saveD()}
@@ -423,6 +428,12 @@ $('goCap').onclick=()=>setupForm(false);
 $('goJoin').onclick=()=>{$('pickCard').hidden=true;$('joinMsg').textContent='';$('codeIn').value='';show('vJoin');setTimeout(()=>$('codeIn').focus(),100)};
 $('goResume').onclick=()=>{if(ROLE==='cap')openBoard();else if(ROLE==='tab')openTable();else openBoard()};
 
+const hl=location.hash.match(/listes=([A-Za-z0-9_-]+)/);
+if(hl){try{const o=JSON.parse(new TextDecoder().decode(b64d(hl[1])));let n=0;
+  if(Array.isArray(o))for(const e of o){if(!e||typeof e.c!=='string'||!Array.isArray(e.j))continue;const k=rkey(e.c);if(!k)continue;
+    const cur=ROST[k]||[];for(const p of e.j)if(typeof p==='string'&&p.trim()&&!cur.some(x=>x.toLowerCase()===p.trim().toLowerCase()))cur.push(p.trim().slice(0,60));
+    ROST[k]=cur.slice(0,30);RNAME[k]=RNAME[k]||e.c.slice(0,60);n++}
+  sv('imp2-rosters',ROST);sv('imp2-clubnames',RNAME);history.replaceState(null,'',appUrl());setTimeout(()=>toast(n+' équipes enregistrées sur cet appareil.',5000),300)}catch(e){}}
 const hm=location.hash.match(/code=([A-Za-z0-9]+)/);
 if(hm){history.replaceState(null,'',appUrl());$('pickCard').hidden=true;show('vJoin');$('codeIn').value=hm[1];tryJoin(hm[1])}
 else if(ROLE==='cap'&&C)openBoard();

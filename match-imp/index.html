@@ -112,9 +112,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <h2 id="setupTitle">Nouveau match</h2>
     <p class="mute" id="setupNote" hidden></p>
     <label for="c1">Votre club</label>
-    <input type="text" id="c1" maxlength="60" placeholder="Ex. : Viry-Châtillon" autocomplete="off">
+    <input type="text" id="c1" maxlength="60" placeholder="Ex. : Viry-Châtillon" autocomplete="off" list="clubs">
     <label for="c2">Club adverse</label>
-    <input type="text" id="c2" maxlength="60" placeholder="Ex. : Juvisy" autocomplete="off">
+    <input type="text" id="c2" maxlength="60" placeholder="Ex. : Juvisy" autocomplete="off" list="clubs"><datalist id="clubs"></datalist>
     <label>Donnes par manche</label>
     <div class="chips" id="perChips"></div>
     <label>Nombre de manches</label>
@@ -224,7 +224,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

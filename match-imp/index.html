@@ -186,8 +186,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div class="card" id="codeCard">
     <h2>Code du match</h2>
     <div class="codebox" id="codeTxt"></div>
-    <p class="mute" style="text-align:center">Chaque table ouvre l'appli, touche <b>« Je suis à une table »</b> et tape ce code.<br>Ou elle scanne ce QR code avec l'appareil photo du téléphone.</p>
+    <p class="mute" style="text-align:center">Le plus simple : <b>envoyer le match</b> à l'autre table, qui n'a qu'à toucher le lien. Ou elle scanne ce QR code avec l'appareil photo, ou tape ce code dans l'appli.</p>
     <div class="qr" id="qrBox"></div>
+    <button class="big go" id="shareCode">Envoyer le match par SMS ou WhatsApp</button>
     <button class="big soft" id="hideCode">Masquer le code</button>
   </div>
   <button class="big soft" id="showCode" hidden>Afficher le code du match</button>
@@ -254,7 +255,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <li>Toucher <b>« Créer le match »</b> : un <b>code de 8 caractères</b> s'affiche.</li></ol>
     <h3>3. Chaque table rejoint le match</h3>
     <ol><li>Toucher <b>« Je suis à une table »</b>.</li>
-    <li>Taper le <b>code</b> du capitaine (ou scanner son QR code avec l'appareil photo).</li>
+    <li>Toucher le <b>lien reçu par SMS ou WhatsApp</b>, ou scanner le QR code avec l'appareil photo, ou taper le <b>code</b> du capitaine.</li>
     <li>Toucher <b>Table 1</b> ou <b>Table 2</b>.</li></ol>
     <p><b>Le capitaine joue aussi ?</b> Sur sa feuille, il touche <b>Table 1</b> ou <b>Table 2</b> sous « Vous jouez aussi ? ». Ensuite, un bouton permet de passer de sa table à sa feuille.</p>
     <p>Le capitaine adverse tape le même code puis touche <b>« Voir la feuille »</b>.</p>
@@ -332,7 +333,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=53"></script>
+<script src="app.js?v=54"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

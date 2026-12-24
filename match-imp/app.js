@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='53';
+const VERSION='54';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -474,6 +474,9 @@ async function poll(){
 }
 setInterval(()=>{if(ROLE==='cap'||ROLE==='voir'){if(ROLE==='cap'&&(!es||es.readyState===2)&&!$('vBoard').hidden)startListen();else poll()}},8000);
 
+$('shareCode').onclick=async()=>{const url=appUrl()+'#code='+C.code,txt=`Match ${C.c1} – ${C.c2} : touchez ce lien pour ouvrir la feuille de match (code ${showCode(C.code)}).`;
+  if(navigator.share){try{await navigator.share({title:'Feuille de match IMP',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(txt+' '+url);toast('Lien copié : collez-le dans un SMS ou WhatsApp.',5000)}catch(e){prompt('Copiez ce message :',txt+' '+url)}};
 $('hideCode').onclick=()=>{C.showCode=false;saveC();openBoard()};
 $('showCode').onclick=()=>{C.showCode=true;saveC();openBoard()};
 $('printRes').onclick=printMatch;

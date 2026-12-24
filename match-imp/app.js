@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='54';
+const VERSION='55';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -390,6 +390,7 @@ function renderBoard(){
   lastText=`Match ${n1} – ${n2}\n`+(pls?pls+'\n':'')+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`+
     (played?`\nDonnes jouées : ${played} · gagnées ${n1} ${w1}, ${n2} ${w2}, égales ${eq}`+(top.length?'\nPlus gros écarts : '+top.map(s=>`donne ${s.k+1} ${s.imp} IMP (${s.c})`).join(', '):''):'');
   if(!VIEW)archive(cfg,T1,T2,MS);
+  gsShow();if(!VIEW&&ROLE==='cap'&&GS&&played===cfg.per*cfg.tours)gsSend(true);
   if(ROLE==='cap'&&!VIEW)$('rows').querySelectorAll('td.cell').forEach(td=>td.onclick=()=>editCell(+td.dataset.n,+td.dataset.k));
 }
 let lastText='';
@@ -421,6 +422,40 @@ function printMatch(){
   ${Object.keys(seg[1]).length?`<p class="pm"><b>Segments joués</b> — ${esc(n1)} : ${Object.entries(seg[1]).map(([p,n])=>esc(p)+' '+n).join(', ')}<br>${esc(n2)} : ${Object.entries(seg[2]).map(([p,n])=>esc(p)+' '+n).join(', ')}</p>`:''}
   <div class="sig"><div>Signature du capitaine<br>${esc(n1)}</div><div>Signature du capitaine<br>${esc(n2)}</div></div>`);
 }
+/* ---------- archivage dans Google Sheets (script Google du capitaine) ---------- */
+let GS=ld('imp2-gs')||'';
+function matchData(){
+  const cfg=cfgNow();if(!cfg)return null;const n1=cfg.c1,n2=cfg.c2,rows=[],MS=[];let T1=0,T2=0,played=0;
+  for(let m=0;m<cfg.tours;m++){let a=0,b=0;for(let i=0;i<cfg.per;i++){const k=m*cfg.per+i,v=vulOf(k),e1=eff(1,k),e2=eff(2,k);if(!e1&&!e2)continue;
+    const s1=e1?score(e1.t,v):'',s2=e2?score(e2.t,v):'';let i1='',i2='';
+    if(e1&&e2){played++;const d=s1-s2,imp=toImp(d);if(d>0){a+=imp;i1=imp}else if(d<0){b+=imp;i2=imp}else{i1=0;i2=0}}
+    rows.push([k+1,DEALER[k%4]+' · '+(v==='personne'?'Pers.':v==='tous'?'Tous':v),e1?ctxt(e1.t):'',s1,e2?ctxt(e2.t):'',s2,i1,i2])}
+    MS.push([a,b]);T1+=a;T2+=b}
+  const seg=segments(cfg,null),sg=t=>Object.entries(seg[t]).map(([p,n])=>p+' '+n).join(', ');
+  const date=new Date(VIEW?VIEW.date:Date.now());
+  const place=[];for(let m=0;m<(cfg.L?cfg.tours:1);m++)for(const t of[1,2])if(tableLine(cfg,t,m))place.push((cfg.L&&cfg.tours>1?'Manche '+(m+1)+', table ':'Table ')+t+' : '+tableLine(cfg,t,m));
+  return{id:(VIEW?VIEW.id:curCode()+'-'+(ROLE==='cap'?C.mid:'')),date:date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+    dateCourte:date.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}),c1:n1,c2:n2,manches:MS,total1:T1,total2:T2,
+    verdict:T1>T2?`${n1} gagne de ${T1-T2} IMP`:T2>T1?`${n2} gagne de ${T2-T1} IMP`:'Égalité',
+    joueurs:place.join(' | '),placement:place,segments:Object.keys(seg[1]).length?n1+' : '+sg(1)+' — '+n2+' : '+sg(2):'',lignes:rows,played,total:cfg.per*cfg.tours};
+}
+function gsAsk(){
+  const v=prompt("Collez ici le lien d'archivage affiché par votre script Google (il commence par https://script.google.com/ et contient « cle= ») :",GS||'');
+  if(v===null)return false;const s=v.trim();
+  if(!s){GS='';sv('imp2-gs','');toast('Archivage Google Sheets désactivé.');gsShow();return false}
+  if(!/^https:\/\/script\.google\.com\/.+\/exec\?cle=[A-Za-z0-9]{10,}$/.test(s)){toast("Ce lien n'est pas un lien d'archivage valide.",5000);return false}
+  GS=s;sv('imp2-gs',GS);toast('Lien d\'archivage enregistré sur cet appareil.');gsShow();return true}
+let gsLast='';
+async function gsSend(auto){
+  if(!GS){if(auto||!gsAsk())return}
+  const d=matchData();if(!d||!d.lignes.length){if(!auto)toast('Aucune donne à archiver pour l\'instant.');return}
+  const sig=JSON.stringify(d.lignes)+d.c1+d.c2;if(auto&&sig===gsLast)return;
+  const u=new URL(GS),cle=u.searchParams.get('cle');u.search='';
+  try{await fetch(u.toString(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...d,cle})});gsLast=sig;
+    toast(auto?'Match terminé : archivé dans Google Sheets.':'Envoyé dans Google Sheets. Il apparaît dans votre classeur d\'ici quelques secondes.',5000)}
+  catch(e){if(!auto)toast('Envoi impossible : vérifiez internet.',5000)}
+}
+function gsShow(){const b=$('gsBtn');if(!b)return;b.hidden=!(ROLE==='cap'||VIEW);b.textContent=GS?'Envoyer dans Google Sheets':'Archivage Google Sheets (régler)';$('gsChange').hidden=!GS||!(ROLE==='cap'||VIEW)}
 function printSeason(){seasonTable();const t=$('season').querySelector('table');if(!t)return;
   printHTML(`<h1>Récapitulatif des matchs</h1><p class="pm">Imprimé le ${new Date().toLocaleDateString('fr-FR')}</p><table class="bd">${t.innerHTML}</table>`)}
 function editCell(n,k){
@@ -479,7 +514,7 @@ $('shareCode').onclick=async()=>{const url=appUrl()+'#code='+C.code,txt=`Match $
   try{await navigator.clipboard.writeText(txt+' '+url);toast('Lien copié : collez-le dans un SMS ou WhatsApp.',5000)}catch(e){prompt('Copiez ce message :',txt+' '+url)}};
 $('hideCode').onclick=()=>{C.showCode=false;saveC();openBoard()};
 $('showCode').onclick=()=>{C.showCode=true;saveC();openBoard()};
-$('printRes').onclick=printMatch;
+$('printRes').onclick=printMatch;$('gsBtn').onclick=()=>gsSend(false);$('gsChange').onclick=()=>gsAsk();
 $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);toast('Résultat copié : collez-le dans un SMS ou un e-mail.')}catch(e){prompt('Copiez ce texte :',lastText)}};
 $('editMatch').onclick=()=>setupForm(true);$('editNames').onclick=()=>{setupForm(true);setTimeout(()=>$('players').scrollIntoView({behavior:'smooth'}),50)};
 let newArm=0;

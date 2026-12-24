@@ -213,6 +213,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   </div>
   <div class="card" id="synth" hidden></div>
   <button class="big go" id="printRes">Imprimer ou enregistrer en PDF</button>
+  <button class="big soft" id="gsBtn" hidden>Archivage Google Sheets</button>
+  <button class="big soft" id="gsChange" hidden style="font-size:15px;padding:8px">Changer le lien d'archivage</button>
   <button class="big soft" id="copyRes">Copier le résultat (pour SMS ou e-mail)</button>
   <div id="capBtns">
     <button class="big soft" id="editNames">Changer les joueurs (entre deux manches)</button>
@@ -333,7 +335,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

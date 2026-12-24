@@ -64,6 +64,8 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
 .menu span{color:var(--muted);font-size:15px}
 .menu .main{background:var(--felt);color:#fffcf4;border-color:var(--felt)}.menu .main span{color:#e6efe8}
 @media(min-width:700px){.menu .main{grid-column:1/-1}}
+body .menu .stop b{color:var(--red)}
+.menu .armed{border:2px solid var(--red)}
 #back{margin-bottom:10px;color:var(--accent)}
 </style>
 <main id="p-accueil" hidden><div class="menu" id="menu"></div></main>
@@ -3153,6 +3155,7 @@ let last = null, seen = null, popping = false;
 const PAGES = ['howell', 'calcul', 'feuille', 'bareme'];
 // La touche « retour » du téléphone revient à la page précédente de l'appli
 addEventListener('popstate', e => { if (e.state && e.state.tab) { popping = true; set({tab: e.state.tab}); popping = false; scrollTo(0, 0); } });
+let armed = 0, armT = 0;
 function drawMenu() {
   const go = tab => () => { set({tab}); scrollTo(0, 0); }, L = [];
   if (hw.on) L.push([DEV ? 'Reprendre ma place' : 'Reprendre le tournoi', (DEV ? (net.role === 'p' ? name(net.n) : 'Table ' + net.n) + ', ' : hw.n + ' paires, ') + (hw.cur < 0 ? 'duplication' : 'tour ' + (hw.cur + 1) + ' sur ' + hw.R), go('howell')]);
@@ -3163,7 +3166,15 @@ function drawMenu() {
   }
   if (!DEV) L.push(hw.on ? ['Classement', 'En pourcentage, mis à jour à chaque résultat', () => { hw.view = 'rank'; go('feuille')(); }] : ['Feuille de marque', sheet.length ? sheet.length + (sheet.length > 1 ? ' donnes notées' : ' donne notée') : 'Les donnes notées et les totaux', go('feuille')]);
   L.push(['Barème', 'Tous les scores, contrats et chutes', go('bareme')]);
-  $('menu').replaceChildren(...L.map(([a, b, f], i) => { const k = el('button', null, i ? '' : 'main'); k.append(el('b', a), el('span', b)); k.onclick = f; return k; }));
+  if (hw.on) {
+    const wait = net && DEV && Object.keys(net.dirty).length;
+    L.push([armed ? 'Touchez encore pour confirmer' : DEV ? 'Quitter ce tournoi' : 'Annuler le tournoi', wait ? 'Attention : des résultats ne sont pas encore envoyés' : DEV ? 'Seul ce téléphone quitte le tournoi' : 'Efface les résultats et garde les noms des paires', () => {
+      if (!armed) { armed = Date.now(); clearTimeout(armT); armT = setTimeout(() => { armed = 0; if (st.tab === 'accueil') drawMenu(); }, 5000); return drawMenu(); }
+      if (Date.now() - armed < 700) return; // double appui involontaire
+      clearTimeout(armT); armed = 0; const b = $(DEV ? 'dQuit' : 'hStop'); b.dataset.ok = 1; b.onclick();
+    }, armed ? 'stop armed' : 'stop']);
+  }
+  $('menu').replaceChildren(...L.map(([a, b, f, c], i) => { const k = el('button', null, c || (i ? '' : 'main')); k.append(el('b', a), el('span', b)); k.onclick = f; return k; }));
 }
 function render() {
   if (st.tab !== seen) { try { popping || seen === null ? history.replaceState({tab: st.tab}, '') : history.pushState({tab: st.tab}, ''); } catch (e) {} seen = st.tab; }

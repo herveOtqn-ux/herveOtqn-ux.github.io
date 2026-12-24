@@ -120,7 +120,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 </style>
 </head>
 <body>
-<header><h1 id="title">Feuille de match IMP</h1><button id="helpBtn">Tuto</button><button id="homeBtn" hidden>Accueil</button></header>
+<header><h1 id="title">Feuille de match IMP</h1><button id="helpBtn">Aide</button><button id="homeBtn" hidden>Accueil</button></header>
 <main>
 
 <!-- ACCUEIL -->
@@ -219,6 +219,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div id="histList"></div>
 </section>
 
+<!-- CONTACT -->
+<section id="vContact" hidden>
+  <div class="card" style="text-align:center">
+    <h2>Besoin d'aide ?</h2>
+    <p style="font-size:21px;margin:18px 0">Contactez <b>M. Hervé Outurquin</b>.</p>
+    <button class="big go" id="contactBack">Retour</button>
+  </div>
+</section>
+
 <!-- AIDE -->
 <section id="vHelp" hidden>
   <div class="card help">
@@ -310,7 +319,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

@@ -289,7 +289,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <div class="seg block" id="view"></div>
     <div id="vRank"><p class="lab" id="rInfo"></p><table class="rk"><thead><tr><th></th><th>Paire</th><th>%</th><th>Points</th></tr></thead><tbody id="rank"></tbody></table></div>
     <div id="vBoard"><div class="donne"><button class="btn" id="dPrev" aria-label="Donne précédente">−</button><div><b id="dNum"></b><span id="dInfo"></span></div><button class="btn" id="dNext" aria-label="Donne suivante">+</button></div><ul class="res" id="bRes"></ul></div>
-    <div class="two"><button class="btn" id="copyRank">Copier le classement</button></div>
+    <div class="two"><button class="btn" id="copyRank">Copier le classement</button><button class="btn" id="ffb">Fichier pour FFBClubNet</button></div>
     <p class="lab" style="margin-top:14px">Résultats enregistrés uniquement sur cet appareil.</p>
   </div>
   <div id="sSheet">
@@ -3220,6 +3220,7 @@ function render() {
   if (st.tab === 'accueil') drawMenu();
   $('home').hidden = st.tab === 'accueil'; $('back').hidden = !hw.on;
   if (st.tab === 'howell') drawHowell();
+  $('ffb').hidden = /claude/.test(location.hostname);
   $('hSheet').hidden = !hw.on; $('sSheet').hidden = hw.on;
   $('count').textContent = sheet.length && !hw.on ? '(' + sheet.length + ')' : '';
   if (st.tab === 'feuille') hw.on ? drawHwSheet() : drawSheet();
@@ -3290,6 +3291,17 @@ const line = r => r.l + suit(r.c).s + ' X'.slice(0, r.d ? 2 : 0) + (r.d === 2 ? 
 $('copy').onclick = () => copy('Donne ' + st.b + ' : ' + line(st) + ' par ' + SEATS[st.by] + ' (' + (st.vul ? 'vulnérable' : 'non vulnérable') + ') → ' + sg(points(st.l, st.c, st.diff, st.vul, st.d)), 'Résultat copié');
 $('copyMv').onclick = () => copy(seq(0, hw.R - 1).map(r => 'Tour ' + (r + 1) + '\n' + tablesOf(r).map(x => x.bye ? 'Relais : ' + name(x.bye) : 'Table ' + (x.t + 1) + ' : ' + name(x.ns) + ' (NS) contre ' + name(x.eo) + ' (EO), ' + donnes(x) + (boardsTo(x) ? ' ; ensuite les étuis ' + boardsTo(x) : '')).join('\n')).join('\n\n'), 'Déplacements copiés');
 $('copyG').onclick = () => copy(seq(1, hw.n).map(p => name(p) + '\n' + (isH() && p <= nSer() ? 'Duplication : table ' + p + ', donnes ' + ((p - 1) * hw.m + 1) + ' à ' + p * hw.m + '\n' : '') + route(p).map(x => 'Tour ' + (x.r + 1) + ' : ' + (x.bye ? 'relais' : 'table ' + (x.t + 1) + (x.ns === p ? ' NS' : ' EO') + ', contre la paire ' + (x.ns === p ? x.eo : x.ns) + ', ' + donnes(x))).join('\n')).join('\n\n'), 'Fiches copiées');
+// Export lu par le petit programme Windows qui remplit le .bws de FFBClubNet (aucun nom, aucune licence)
+function ffbText() {
+  const C = {SA: 'NT', P: 'S', C: 'H', K: 'D', T: 'C'}, L = seq(1, nB()).flatMap(b => scoreBoard(b).map(x => {
+    const r = x.rec; return [x.r + 1, x.t + 1, b, x.ns, x.eo, ...(r.pass ? ['', 'PASS', ''] : [r.by, r.l + ' ' + C[r.c] + (r.d ? ' ' + 'x'.repeat(r.d) : ''), r.diff === 0 ? '=' : r.diff > 0 ? '+' + r.diff : String(r.diff)])].join(';'); }));
+  return ['SCOREBRIDGE;1;' + hw.mode + ';' + hw.n, 'tour;table;donne;NS;EO;declarant;contrat;resultat', ...L].join('\r\n') + '\r\n';
+}
+$('ffb').onclick = () => {
+  if (!Object.keys(hw.res).length) return toast('Aucun résultat à exporter');
+  const d = new Date(), z = n => String(n).padStart(2, '0'), a = el('a'); a.href = URL.createObjectURL(new Blob([ffbText()], {type: 'text/plain'}));
+  a.download = 'Score_Bridge_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Fichier téléchargé');
+};
 $('copyRank').onclick = () => copy(['Place\tPaire\t%\tPoints\tLicence 1\tLicence 2', ...ranking().map(x => [x.pc === null ? '' : x.rk, name(x.p), pct(x.pc), x.max ? x.pts + ' sur ' + x.max : '', ...hw.pl[x.p - 1].map(q => q.l)].join('\t'))].join('\n'), 'Classement copié');
 $('copyAll').onclick = () => {
   const [n, e] = totals();

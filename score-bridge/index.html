@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b5c3c">
 <meta name="referrer" content="no-referrer">
-<meta name="claude:search" content="Calculateur de marque au bridge. On touche un contrat dans la grille, le résultat et le score s'affichent aussitôt, avec la vulnérabilité calculée selon la donne. Une feuille de marque garde les donnes notées et les totaux Nord-Sud et Est-Ouest. Organise aussi un tournoi de bridge par paires en Howell Hérédia (étuis fixes, 7 à 12 paires) ou en Howell ordinaire, de 2 à 10 tables : inscription des paires par numéro de licence, déplacements à chaque tour, saisie des donnes et classement en pourcentage. Barème complet des contrats, contres et chutes. Page crème et vert tapis de cartes.">
+<meta name="claude:search" content="Calculateur de marque au bridge. On touche un contrat dans la grille, le résultat et le score s'affichent aussitôt, avec la vulnérabilité calculée selon la donne. Une feuille de marque garde les donnes notées et les totaux Nord-Sud et Est-Ouest. Organise aussi un tournoi de bridge par paires en Howell classique (paires et étuis changent de table) ou en Howell Hérédia (étuis fixes), de 2 à 10 tables : inscription des paires par numéro de licence, déplacements à chaque tour, saisie des donnes et classement en pourcentage. Barème complet des contrats, contres et chutes. Page crème et vert tapis de cartes.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;600;700&display=swap">
 <style>
@@ -38,13 +38,16 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
 
 <style>
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1 1 260px}
+#home{color:var(--accent)}
+@media(min-width:760px){.brand{justify-content:flex-start}}
 .tabs{display:flex;gap:2px;background:var(--soft);padding:4px;border-radius:12px;flex:1 1 300px;max-width:500px}
 .tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;font-weight:600;font-size:15px;padding:0 2px}
 @media(max-width:480px){.tabs button{font-size:14px}}
 .tabs button[aria-selected=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #0003}
 </style>
 <header class="top">
-  <h1>Score Bridge</h1>
+  <div class="brand"><h1>Score Bridge</h1><button class="btn" id="home">Accueil</button></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-howell" aria-controls="p-howell">Howell</button>
     <button role="tab" id="t-calcul" aria-controls="p-calcul">Calcul</button>
@@ -52,6 +55,18 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
     <button role="tab" id="t-bareme" aria-controls="p-bareme">Barème</button>
   </div>
 </header>
+
+<style>
+.menu{display:grid;gap:12px}
+@media(min-width:700px){.menu{grid-template-columns:1fr 1fr}}
+.menu button{text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px;min-height:84px;line-height:1.35}
+.menu b{display:block;font:600 20px/1.2 var(--title);margin-bottom:3px}
+.menu span{color:var(--muted);font-size:15px}
+.menu .main{background:var(--felt);color:#fffcf4;border-color:var(--felt)}.menu .main span{color:#e6efe8}
+@media(min-width:700px){.menu .main{grid-column:1/-1}}
+#back{margin-bottom:10px;color:var(--accent)}
+</style>
+<main id="p-accueil" hidden><div class="menu" id="menu"></div></main>
 
 <style>
 .names{display:grid;gap:10px 16px;margin-bottom:20px}
@@ -95,11 +110,13 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
 .next p{margin:10px 0 0;line-height:1.35;overflow-wrap:anywhere}
 .next p b{display:block;font-size:20px;color:var(--accent)}
 .cards p small{display:block;padding-left:32px;font-size:14px;color:var(--muted)}
+.cards p:last-child small{padding-left:0}
 .places{list-style:none;margin:0 0 16px;padding:0}
 .places button{width:100%;text-align:left;background:none;border:0;display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-top:1px solid var(--line);padding:11px 0;line-height:1.35}
 .places button:disabled{color:inherit;cursor:default}
 .places button>*{overflow-wrap:anywhere}
 .places .to{text-align:right;font-weight:700;font-size:18px;color:var(--accent)}
+#rest{margin-bottom:16px}#rest p{margin:0;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
 .places small{font-size:14px;color:var(--muted)}
 .places small:last-child{text-align:right}
 .route{list-style:none;padding:0;margin:0 0 14px}
@@ -154,6 +171,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <div class="seg block" id="by2"></div>
     <div class="cards" id="cards"></div>
     <ul class="places" id="places"></ul>
+    <div id="rest"></div>
     <button class="btn big" id="nextR"></button>
     <details class="nm live" id="phones"><summary>Relier les téléphones</summary>
       <div id="noLink"><p>Chaque paire ou chaque table voit alors où aller et envoie ses résultats ici, en direct.</p><button class="btn big" id="mkCode">Créer le code du tournoi</button></div>
@@ -207,6 +225,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
 .two{display:flex;flex-wrap:wrap;gap:8px}.two .btn{flex:1 1 150px}
 </style>
 <main id="p-calcul" role="tabpanel" aria-labelledby="t-calcul">
+  <button class="btn" id="back">‹ Revenir au tournoi</button>
   <p class="lab" id="where"></p>
   <section class="hero" aria-live="polite">
     <div class="head" id="head"></div>
@@ -2652,14 +2671,17 @@ const ORGKEY = 'score-bridge-v2', DEVKEY = 'score-bridge-appareil';
 let DEV = false, net = null; // net = {code, role, n, dirty, gone}
 try { const o = JSON.parse(localStorage.getItem(ORGKEY)); DEV = sessionStorage.getItem('sb-dev') === '1' || (!!localStorage.getItem(DEVKEY) && !(o && o.hw && o.hw.on)); DEV = DEV && !!localStorage.getItem(DEVKEY); } catch (e) {}
 const KEY = DEV ? DEVKEY : ORGKEY;
-let st = {l:4, c:'P', d:0, by:'S', b:1, vul:false, diff:0, tab:'calcul', r:0, t:0, ord:'table'}, sheet = [];
+let st = {l:4, c:'P', d:0, by:'S', b:1, vul:false, diff:0, tab:'accueil', r:0, t:0, ord:'table'}, sheet = [];
 // Mouvements Howell : [tables][tours] = une ligne [NS, EO, série d'étuis] par table.
 // Une valeur inférieure au nombre de tours avance d'un cran à chaque tour ; les autres paires restent en place.
 const HW = {"2":{"3":[[0,3,0],[1,2,0]]},"3":{"4":[[2,5,0],[1,4,2],[0,3,3]],"5":[[0,5,4],[1,4,4],[2,3,4]]},"4":{"7":[[3,4,0],[1,7,1],[2,6,4],[5,0,6]]},"5":{"6":[[3,8,0],[0,7,2],[2,6,3],[5,4,4],[1,9,5]],"7":[[0,7,2],[6,3,3],[5,9,4],[2,4,5],[1,8,6]],"9":[[7,9,0],[0,3,1],[6,2,2],[8,1,7],[5,4,8]]},"6":{"8":[[3,4,0],[6,0,1],[2,9,2],[1,8,3],[5,10,4],[7,11,5]],"9":[[0,8,0],[6,10,2],[5,11,3],[2,9,5],[7,4,6],[3,1,7]],"10":[[1,9,1],[3,4,2],[0,7,3],[8,10,5],[2,6,7],[5,11,9]],"11":[[9,3,0],[10,7,2],[4,2,3],[8,1,8],[0,11,9],[5,6,10]]},"7":{"8":[[2,12,0],[4,13,1],[0,3,2],[7,10,3],[1,8,4],[5,11,5],[6,9,7]],"9":[[8,9,2],[5,11,3],[0,4,4],[3,12,5],[1,7,6],[6,13,7],[2,10,8]],"10":[[4,11,0],[9,3,1],[8,0,3],[6,13,5],[5,2,6],[7,12,7],[1,10,8]],"11":[[1,6,0],[9,5,2],[3,4,4],[2,10,5],[12,8,6],[11,0,7],[13,7,9]],"12":[[8,10,1],[1,6,3],[5,4,4],[0,12,6],[2,11,9],[9,13,10],[3,7,11]],"13":[[7,1,0],[6,9,1],[2,10,4],[5,4,8],[12,8,9],[0,11,11],[3,13,12]]},"8":{"10":[[3,0,0],[13,6,2],[12,9,3],[5,1,4],[11,4,5],[15,8,6],[10,2,7],[14,7,9]],"11":[[4,13,0],[1,11,1],[10,7,2],[5,15,4],[8,14,6],[2,3,7],[0,6,8],[9,12,10]],"12":[[0,10,0],[9,6,2],[11,4,3],[15,3,4],[14,8,5],[13,2,9],[12,7,10],[5,1,11]],"13":[[5,1,3],[15,8,4],[13,7,6],[2,0,8],[12,4,9],[6,3,10],[11,10,11],[14,9,12]],"14":[[8,6,0],[13,14,2],[5,2,3],[4,0,4],[12,3,5],[11,10,6],[9,15,8],[7,1,12]],"15":[[4,14,0],[7,10,1],[15,12,4],[3,2,5],[8,1,6],[13,11,8],[5,9,9],[0,6,14]]},"9":{"10":[[2,11,0],[7,16,1],[3,13,3],[5,17,4],[9,14,5],[1,12,6],[0,4,7],[6,10,8],[8,15,9]],"11":[[5,0,0],[10,7,1],[12,1,2],[15,6,4],[17,9,5],[16,3,6],[13,8,7],[11,4,8],[14,2,10]],"12":[[15,5,1],[14,2,3],[4,9,4],[11,8,5],[13,1,6],[16,3,7],[17,10,8],[7,6,9],[12,0,11]],"13":[[9,16,1],[3,7,3],[4,6,5],[11,15,6],[0,1,7],[5,14,9],[12,17,10],[8,13,11],[2,10,12]],"14":[[0,14,1],[10,16,2],[4,15,3],[1,6,4],[8,9,5],[12,17,6],[2,5,9],[7,3,12],[13,11,13]],"15":[[12,9,0],[16,5,2],[17,11,5],[1,2,6],[6,14,7],[8,10,8],[13,7,9],[15,3,10],[4,0,14]],"16":[[7,16,0],[10,3,1],[14,12,2],[4,8,5],[13,2,7],[6,9,9],[1,0,12],[5,11,13],[15,17,14]],"17":[[7,8,0],[2,4,2],[1,14,3],[16,10,4],[11,17,8],[5,0,12],[12,9,13],[6,15,14],[13,3,16]]},"10":{"12":[[0,4,0],[10,18,2],[6,15,3],[1,3,4],[7,16,5],[11,19,6],[2,14,7],[9,13,8],[8,17,10],[5,12,11]],"13":[[9,1,0],[8,18,1],[4,16,2],[3,15,3],[7,17,4],[10,0,5],[12,14,6],[6,5,8],[2,13,11],[11,19,12]],"14":[[4,17,0],[1,12,1],[11,16,2],[10,18,3],[5,6,4],[13,19,7],[3,7,9],[9,15,10],[0,2,11],[8,14,12]],"15":[[6,18,0],[3,16,1],[2,10,2],[14,19,3],[9,0,6],[8,11,7],[5,7,10],[1,15,11],[4,17,12],[12,13,14]],"16":[[10,18,1],[3,8,4],[5,15,5],[14,11,6],[4,6,8],[12,17,9],[7,19,10],[2,1,11],[13,16,12],[9,0,14]],"17":[[7,15,1],[6,4,2],[5,2,4],[14,13,5],[0,11,6],[8,1,8],[10,17,11],[3,16,13],[9,18,14],[12,19,16]],"18":[[19,2,1],[3,1,4],[15,9,5],[0,11,6],[17,14,8],[10,6,10],[18,13,11],[16,8,13],[12,7,14],[4,5,15]],"19":[[12,11,0],[17,7,1],[16,4,3],[14,3,4],[0,13,5],[19,10,6],[5,9,9],[18,2,16],[1,15,17],[6,8,18]]}};
 // Mouvement Howell Hérédia : [paires] = [séries d'étuis, donnes par série, tours], chaque tour = [table, NS, EO].
 // Les étuis sont fixes : la série 3 reste à la table 3. Tableaux publiés par bridgeinter.net (guide Howell).
 const HD = {"7":[7,4,[[[3,5,2],[4,6,1],[6,4,3]],[[1,3,2],[5,4,1],[6,5,7]],[[2,7,4],[5,2,6],[7,1,3]],[[5,3,7],[6,2,1],[7,6,5]],[[2,1,5],[3,4,6],[4,7,2]],[[1,5,4],[2,6,3],[3,1,7]],[[1,7,6],[4,3,5],[7,2,4]]]],"8":[8,4,[[[4,7,2],[6,8,1],[7,4,6],[8,3,5]],[[1,6,3],[2,5,4],[3,2,8],[5,1,7]],[[1,7,4],[2,8,3],[4,1,5],[8,2,6]],[[3,6,1],[5,4,8],[6,3,7],[7,5,2]],[[1,8,5],[2,7,6],[6,2,4],[7,1,3]],[[3,5,7],[4,6,8],[5,3,2],[8,4,1]]]],"9":[9,3,[[[2,4,6],[4,1,5],[5,8,7],[7,3,2]],[[5,2,6],[6,7,4],[7,5,9],[9,1,3]],[[3,6,5],[5,3,9],[6,2,1],[7,4,8]],[[1,8,3],[4,7,9],[5,4,1],[8,5,2]],[[2,3,7],[3,8,1],[8,9,6],[9,2,4]],[[1,9,2],[2,8,5],[4,6,3],[8,1,7]],[[1,5,4],[2,1,9],[3,7,2],[9,6,8]],[[6,9,8],[7,6,1],[8,4,3],[9,5,7]],[[1,7,6],[3,9,4],[4,2,8],[6,3,5]]]],"10":[10,3,[[[2,5,4],[3,2,6],[4,9,8],[5,10,1],[10,3,7]],[[1,3,5],[2,6,1],[4,2,10],[5,4,8],[6,7,9]],[[1,6,8],[3,9,4],[5,7,2],[6,10,3],[8,1,5]],[[1,4,10],[4,5,7],[5,9,6],[6,8,1],[7,3,2]],[[4,6,3],[7,1,9],[8,7,4],[9,10,5],[10,2,8]],[[2,8,3],[3,1,7],[8,6,10],[9,2,4],[10,5,9]],[[1,9,2],[2,10,7],[3,8,5],[7,4,6],[9,1,3]],[[6,5,2],[7,8,10],[8,3,9],[9,7,6],[10,4,1]]]],"11":[10,3,[[[2,6,3],[3,1,7],[5,11,8],[7,5,9],[8,2,4]],[[1,11,4],[2,8,10],[6,7,2],[8,6,1],[10,3,5]],[[1,3,7],[4,11,2],[6,1,9],[8,10,5],[9,4,6]],[[3,5,11],[4,6,8],[5,4,10],[9,1,3],[10,9,2]],[[3,9,4],[4,10,1],[7,8,3],[9,5,2],[10,7,11]],[[1,9,6],[3,2,8],[7,4,1],[8,3,11],[9,10,7]],[[2,9,11],[4,5,7],[5,2,6],[6,10,3],[10,8,1]],[[1,2,10],[2,1,5],[5,7,9],[6,4,8],[7,11,6]],[[1,8,5],[2,7,4],[3,6,10],[4,3,9]]]],"12":[10,3,[[[1,9,11],[2,3,7],[5,4,8],[6,10,1],[8,2,6],[9,12,5]],[[1,7,4],[3,8,1],[5,2,10],[6,3,11],[8,5,9],[10,6,12]],[[2,8,10],[4,12,1],[5,11,6],[6,7,9],[7,3,5],[9,2,4]],[[1,12,3],[3,10,5],[4,9,2],[5,1,7],[7,4,6],[10,11,8]],[[1,2,8],[2,4,12],[3,9,6],[4,10,3],[9,7,11],[10,1,5]],[[2,5,11],[3,7,2],[4,6,8],[7,10,12],[8,1,3],[10,9,4]],[[1,6,10],[3,11,4],[6,5,2],[7,1,9],[8,12,7],[9,8,3]],[[2,6,1],[4,5,7],[5,3,9],[6,8,12],[7,11,2],[8,4,10]]]]};
-const HNEW = () => ({on:false, mode:'H', g:1, n:8, R:6, m:4, cur:0, view:'rank', b:1, pl:Array.from({length:20}, () => [{l:'', n:''}, {l:'', n:''}]), res:{}});
+// Mouvement Howell classique (même guide) : [tables] = [NS, EO, série] du tour 1. Paires et étuis avancent d'un numéro à chaque tour.
+const KD = {"4":[[7,0,0],[1,5,3],[4,6,5],[2,3,6]],"5":[[9,0,0],[7,8,1],[5,3,2],[2,6,7],[1,4,8]],"6":[[11,0,0],[5,10,2],[4,8,6],[1,2,7],[9,7,8],[3,6,10]],"7":[[13,0,0],[5,8,2],[4,10,3],[3,12,4],[6,11,9],[1,2,10],[7,9,11]],"8":[[15,0,0],[6,11,1],[3,7,4],[8,14,6],[2,4,10],[13,1,12],[10,9,13],[12,5,14]]};
+const KR = {4: [6,7], 5: [8,9], 6: [8,9,10,11], 7: [12,13], 8: [12,13,14,15]};
+const HNEW = () => ({on:false, mode:'K', g:1, n:8, R:6, m:4, cur:0, view:'rank', b:1, pl:Array.from({length:20}, () => [{l:'', n:''}, {l:'', n:''}]), res:{}});
 let hw = HNEW();
 const autoVul = () => { const v = VUL[(st.b - 1) % 16]; return v === 'T' || v === (isNS(st.by) ? 'N' : 'E'); };
 try {
@@ -2674,8 +2696,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
 const store = () => { if (stale) return; try { localStorage.setItem(KEY, JSON.stringify({st, sheet, hw, net})); } catch (e) {} };
 
 // ---------- Howell ----------
+const isK = () => hw.mode === 'K' && !!KD[Math.ceil(hw.n / 2)], rOpts = () => isK() ? KR[nT()].filter(r => !(hw.n % 2) || r > nT() + 2) : Object.keys(HW[nT()]).map(Number);
 const isH = () => hw.mode === 'H' && !!HD[hw.n], nT = () => Math.ceil(hw.n / 2), mv = () => HW[nT()][hw.R];
-const nSer = () => isH() ? HD[hw.n][0] : hw.R, nB = () => nSer() * hw.m;
+const nSer = () => isH() ? HD[hw.n][0] : isK() ? 2 * nT() - 1 : hw.R, nB = () => nSer() * hw.m;
 const name = p => { const x = hw.pl[p - 1].map(q => q.n).filter(Boolean).join(' et '); return x ? p + ' ' + x : 'Paire ' + p; };
 
 // ---------- fichier des joueurs : { licence: [nom, prénom] } ----------
@@ -2732,8 +2755,9 @@ function tablesOf(r) {
     const L = HD[hw.n][2][r].map(([t, ns, eo]) => ({r, t: t - 1, ns, eo, first: (t - 1) * hw.m + 1, last: t * hw.m, bye: 0}));
     return [...L, ...seq(1, hw.n).filter(p => !L.some(x => x.ns === p || x.eo === p)).map(p => ({r, t: -p, ns: p, eo: 0, bye: p}))];
   }
-  return mv().map(([a, b, c], t) => {
-    const q = v => (v >= hw.R ? v : (v + r) % hw.R) + 1, ns = q(a), eo = q(b), k = (c + r) % hw.R;
+  const M = nSer();
+  return (isK() ? KD[nT()] : mv()).map(([a, b, c], t) => {
+    const q = v => (v >= M ? v : (v + r) % M) + 1, ns = q(a), eo = q(b), k = (c + r) % M;
     return {r, t, ns, eo, first: k * hw.m + 1, last: (k + 1) * hw.m, bye: ns > hw.n ? eo : eo > hw.n ? ns : 0};
   });
 }
@@ -2745,6 +2769,13 @@ const linesOf = b => seq(0, hw.R - 1).flatMap(tablesOf).filter(x => !x.bye && x.
 const donnes = x => 'donne' + (x.last > x.first ? 's ' + x.first + ' à ' + x.last : ' ' + x.first);
 const at = (p, r) => tablesOf(r).find(x => x.ns === p || x.eo === p);
 const place = (p, x) => x.bye ? 'Relais' : 'Table ' + (x.t + 1) + ' ' + (x.ns === p ? 'Nord-Sud' : 'Est-Ouest');
+// Où vont les étuis de la table après le tour r
+function boardsTo(x) {
+  if (isH() || x.r >= hw.R - 1) return '';
+  const y = tablesOf(x.r + 1).find(y => y.first === x.first); return y ? (y.t === x.t ? 'restent ici' : 'vont à la table ' + (y.t + 1)) : 'vont au relais';
+}
+// Séries d'étuis posées au relais pendant le tour r, et leur table au tour suivant
+const resting = r => isH() ? [] : seq(0, nSer() - 1).map(k => ({first: k * hw.m + 1, last: (k + 1) * hw.m})).filter(z => !tablesOf(r).some(x => x.first === z.first && !x.bye)).map(z => ({...z, to: r < hw.R - 1 ? tablesOf(r + 1).find(x => x.first === z.first && !x.bye) : null}));
 // Où va la paire après le tour r (un relais est annoncé avec la place qui suit)
 function dest(p, r) {
   if (r >= hw.R - 1) return ['Tournoi fini', ''];
@@ -2785,13 +2816,14 @@ function undoOne(k) {
   return () => { const {[k]: x, ...rest} = hw.res; restore({sheet, st: old.st, hw: {...hw, cur: old.hw.cur, fin: old.hw.fin, res: was ? {...rest, [k]: was} : rest}}); };
 }
 function free(mode) {
-  hw.mode = mode;
+  const T = nT(); hw.mode = mode === 'H' && HD[hw.n] ? 'H' : KD[T] ? 'K' : 'C';
   if (isH()) { hw.R = HD[hw.n][2].length; hw.m = HD[hw.n][1]; }
-  else { hw.R = Object.keys(HW[nT()]).map(Number).filter(r => r * 2 <= 27).pop(); hw.m = Math.min(8, Math.floor(27 / hw.R)); }
+  else if (isK()) { hw.R = hw.n % 2 ? {4: 7, 5: 9, 6: 9, 7: 13, 8: 13}[T] : {4: 6, 5: 8, 6: 8, 7: 12, 8: 12}[T]; hw.m = {4: 4, 5: 3, 6: 3, 7: 2, 8: 2}[T]; }
+  else { hw.R = rOpts().filter(r => r * 2 <= 27).pop(); hw.m = Math.min(8, Math.floor(27 / hw.R)); }
   set({});
 }
 function conf(n) {
-  hw.n = n; free(HD[n] ? 'H' : 'C');
+  hw.n = n; free(hw.pref || 'K');
 }
 function drawNames() {
   $(hw.on ? 'slot2' : 'slot1').append($('names'));
@@ -2823,6 +2855,7 @@ function drawCards() {
     [['NS', x.ns], ['EO', x.eo]].forEach(([k, p]) => { const l = el('p'); l.append(el('i', k), el('b', name(p))); if (hw.cur < hw.R - 1) { const [a, z] = dest(p, hw.cur); l.append(el('small', 'Ensuite : ' + a.replace(/^[TR]/, m => m.toLowerCase()) + (z ? ', ' + z.split(', contre')[0] : ''))); } c.append(l); });
     const sh = tablesOf(hw.cur).filter(y => y.t !== x.t && y.first === x.first && !y.bye).map(y => y.t + 1);
     c.append(el('p', d + (sh.length ? ', à partager avec la table ' + sh.join(' et ') : '')));
+    if (boardsTo(x)) c.lastChild.append(el('small', 'Ensuite, les étuis ' + boardsTo(x)));
     if (!m) c.className = 'ok'; c.onclick = () => go(x.r, x.t, missing(x)[0] || x.first, 'table'); return c;
   }));
 }
@@ -2832,24 +2865,32 @@ function drawHowell() {
     $('nPairs').textContent = hw.n + ' paires'; $('nInfo').textContent = Math.floor(hw.n / 2) + ' tables qui jouent' + (hw.n % 2 ? ', avec relais' : '');
     $('mvBox').hidden = !HD[hw.n]; mark($('mvt'), hw.mode); $('free').hidden = isH();
     $('nLess').disabled = hw.n <= 4; $('nMore').disabled = hw.n >= 20;
-    $('hR').replaceChildren(); choices($('hR'), Object.keys(HW[nT()]).map(r => [r, r]), r => { hw.R = +r; set({}); }); mark($('hR'), hw.R); mark($('hM'), hw.m);
+    $('hR').replaceChildren(); choices($('hR'), rOpts().map(r => [r, r]), r => { hw.R = +r; set({}); }); mark($('hR'), hw.R); mark($('hM'), hw.m);
     if (isH()) {
       const S = nSer(), j = route(1).filter(x => !x.bye).length;
       $('hSum').replaceChildren(el('b', 'Hérédia, ' + j * hw.m + ' donnes jouées'), 'Installez ' + S + ' tables numérotées, avec ' + hw.m + ' étuis fixes sur chacune : ' + nB() + ' étuis en tout. ' + hw.R + ' tours de ' + hw.m + ' donnes' + (hw.n % 2 ? ', chaque paire a un tour de relais' : '') + '. ' + (j === hw.n - 1 ? 'Chaque paire rencontre toutes les autres.' : 'Chaque paire en rencontre ' + j + ' autres sur ' + (hw.n - 1) + '.'));
+      return;
+    }
+    if (isK()) {
+      const T = nT(), M = nSer(), off = seq(1, hw.n).map(p => route(p).filter(x => x.bye).length), hi = Math.max(...off), lo = Math.min(...off), c = (hw.R - hi) * hw.m, d = (hw.R - lo) * hw.m;
+      $('hSum').replaceChildren(el('b', 'Classique, ' + (c === d ? c : c + ' à ' + d) + ' donnes jouées'), T + ' tables et ' + nB() + ' étuis préparés à l’avance. À chaque tour, les paires et les étuis changent de table ; ' + (M - T) + ' séries attendent au relais.' + (hw.n % 2 ? ' La table 1 sert de relais.' : ' La paire ' + hw.n + ' reste à la table 1 en Nord-Sud.'));
       return;
     }
     const min = nB() * 7.5, full = hw.R === 2 * nT() - 1;
     $('hSum').replaceChildren(el('b', nB() + ' donnes'), 'Environ ' + Math.floor(min / 60) + ' h ' + String(Math.round(min % 60 / 5) * 5 % 60).padStart(2, '0') + '. ' + (full ? 'Howell complet : chaque paire rencontre toutes les autres.' : 'Howell raccourci : chaque paire rencontre ' + hw.R + ' adversaires sur ' + (2 * nT() - 1) + '.'));
     return;
   }
-  $('lSum').replaceChildren(el('b', hw.cur < 0 ? 'Duplication' : 'Tour ' + (hw.cur + 1) + ' sur ' + hw.R), hw.cur < 0 ? 'Chaque paire duplique les étuis de la table qui porte son numéro.' : (isH() ? 'Howell Hérédia, ' + hw.n + ' paires. Les étuis restent sur leur table, seules les paires bougent. ' : hw.n + ' paires, ' + nB() + ' donnes. ') + 'Touchez une table ou une paire pour noter ses résultats.');
+  $('lSum').replaceChildren(el('b', hw.cur < 0 ? 'Duplication' : 'Tour ' + (hw.cur + 1) + ' sur ' + hw.R), hw.cur < 0 ? 'Chaque paire duplique les étuis de la table qui porte son numéro.' : (isH() ? 'Howell Hérédia, ' + hw.n + ' paires. Les étuis restent sur leur table, seules les paires bougent. ' : (isK() ? 'Howell classique, ' : '') + hw.n + ' paires. Les paires et les étuis changent de table à chaque tour. ') + 'Touchez une table ou une paire pour noter ses résultats.');
   $('rounds').replaceChildren(); choices($('rounds'), [...(isH() ? [[-1, 'Dupl.']] : []), ...seq(0, hw.R - 1).map(r => [r, (r + 1) + (roundDone(r) ? ' ✓' : '')])], r => { hw.cur = r; set({}); }); mark($('rounds'), hw.cur);
   const end = hw.cur === hw.R - 1; $('nextR').textContent = end ? 'Voir le classement' : 'Placer les paires pour le tour ' + (hw.cur + 2);
+  if (!$('hStop').dataset.ok) $('hStop').textContent = Object.keys(hw.res).length ? 'Terminer le tournoi' : 'Modifier la préparation';
   const f = hw.fin && hw.fin.r === hw.cur ? seat(hw.fin.r, hw.fin.t) : null; $('next').hidden = !f;
-  if (f) $('next').replaceChildren(el('h2', 'Table ' + (f.t + 1) + ' terminée, allez maintenant :'), ...[f.ns, f.eo].map(p => { const [a, z] = dest(p, f.r), l = el('p', name(p)); l.append(el('b', a), z); return l; }));
+  if (f) $('next').replaceChildren(el('h2', 'Table ' + (f.t + 1) + ' terminée, allez maintenant :'), ...[f.ns, f.eo].map(p => { const [a, z] = dest(p, f.r), l = el('p', name(p)); l.append(el('b', a), z); return l; }), ...(boardsTo(f) ? [boardsLine(f)] : []));
   const pv = hw.pv && hw.cur >= 0; $('by2').hidden = hw.cur < 0; mark($('by2'), !!hw.pv); $('cards').hidden = pv; $('places').hidden = !pv;
   $('places').replaceChildren(...(pv ? seq(1, hw.n) : []).map(p => { const x = at(p, hw.cur), li = el('li'), l = el('button'); li.append(l); l.disabled = !!x.bye; l.onclick = () => go(x.r, x.t, missing(x)[0] || x.first, 'table'); l.append(el('b', name(p)), el('span', x.bye ? 'Relais' : 'Table ' + (x.t + 1) + (x.ns === p ? ' NS' : ' EO'), 'to'));
     if (!x.bye) l.append(el('small', 'contre ' + name(x.ns === p ? x.eo : x.ns)), el('small', donnes(x))); return li; }));
+  const Z = hw.cur >= 0 ? resting(hw.cur) : []; $('rest').hidden = !Z.length;
+  $('rest').replaceChildren(el('h2', 'Étuis au relais pendant ce tour'), ...Z.map(z => el('p', donnes(z).replace('d', 'D') + (z.to ? ' : à la table ' + (z.to.t + 1) + ' au tour suivant' : ''))));
   drawCards();
   if (hw.g > hw.n) hw.g = 1;
   $('gp').replaceChildren(); choices($('gp'), seq(1, hw.n).map(p => [p, p]), p => { hw.g = p; set({}); }); mark($('gp'), hw.g); $('gName').textContent = name(hw.g);
@@ -2989,9 +3030,11 @@ function drawDev() {
     $('dBoards').replaceChildren(); choices($('dBoards'), seq(x.first, x.last).map(b => [b, b + (hw.res[key(r, x.t, b)] ? ' ✓' : '')]), b => go(r, x.t, b, 'table'));
   }
   const who = P ? [net.n] : play ? [x.ns, x.eo] : [], th = $('dThen'); th.hidden = !who.length;
-  th.replaceChildren(el('h2', play && !left.length ? 'Allez maintenant' : 'Tour suivant'), ...who.map(p => { const [a, z] = dest(p, r), l = el('p', P ? '' : name(p)); l.append(el('b', a), z); return l; }));
+  th.replaceChildren(el('h2', play && !left.length ? 'Allez maintenant' : 'Tour suivant'), ...who.map(p => { const [a, z] = dest(p, r), l = el('p', P ? '' : name(p)); l.append(el('b', a), z); return l; }), ...(play && boardsTo(x) ? [boardsLine(x)] : []));
   $('dBack').disabled = r <= 0; $('dFwd').disabled = r >= hw.R - 1; netInfo();
 }
+const boardsLine = x => { const l = el('p', 'Étuis ' + x.first + ' à ' + x.last), t = boardsTo(x);
+  l.append(el('b', t.replace('vont à la table', 'À la table').replace('vont au relais', 'Au relais').replace('restent ici', 'Restent ici'))); return l; };
 let jr = 'p', jn = 0;
 function drawJoin() {
   mark($('jRole'), jr); $('jNum').replaceChildren(); choices($('jNum'), seq(1, jr === 'p' ? 20 : 10).map(n => [n, n]), n => { jn = n; drawJoin(); }); mark($('jNum'), jn);
@@ -3050,7 +3093,7 @@ $('dQuit').onclick = () => { const b = $('dQuit'); if (Date.now() - b.dataset.ok
 document.addEventListener('visibilitychange', () => { if (!document.hidden && net) soon(0); });
 addEventListener('online', () => net && soon(0));
 choices($('by2'), [[false, 'Voir par table'], [true, 'Voir par paire']], v => { hw.pv = v; set({}); });
-choices($('mvt'), [['H', 'Hérédia'], ['C', 'Howell ordinaire']], m => free(m));
+choices($('mvt'), [['K', 'Classique : les étuis bougent'], ['H', 'Hérédia : étuis fixes']], m => { hw.pref = m; free(m); });
 choices($('hM'), [1,2,3,4,5,6,7,8].map(n => [n, n]), m => { hw.m = m; set({}); });
 choices($('view'), [['rank', 'Classement'], ['board', 'Donne par donne']], v => { hw.view = v; set({}); });
 $('nLess').onclick = () => conf(hw.n - 1); $('nMore').onclick = () => conf(hw.n + 1);
@@ -3065,6 +3108,8 @@ $('file').onchange = async e => {
 };
 $('dirCopy').onclick = () => copy(['Licence\tNom\tPrénom', ...Object.entries(dir).map(([k, v]) => [k, ...v].join('\t'))].join('\n'), 'Fichier copié');
 $('dirDel').onclick = () => { const old = dir; dir = {}; saveDir(); $('impMsg').textContent = ''; drawDir(); notes(); toast('Fichier effacé', () => { dir = old; saveDir(); drawDir(); render(); }); };
+$('home').onclick = () => { set({tab: 'accueil'}); scrollTo(0, 0); };
+$('back').onclick = () => { set({tab: st.ord === 'donne' && !DEV ? 'feuille' : 'howell'}); scrollTo(0, 0); };
 $('hStart').onclick = () => { hw.on = true; hw.pv = true; hw.fin = null; hw.cur = 0; hw.b = 1; hw.res = {}; hw.view = 'rank'; const x = tablesOf(0).find(y => !y.bye); set({t: x.t, r: 0, b: x.first, ord: 'table', diff: 0, d: 0}); scrollTo(0, 0); };
 $('nextR').onclick = () => { if (hw.cur < hw.R - 1) { hw.cur++; hw.fin = null; hw.pv = true; set({}); } else { hw.view = 'rank'; set({tab: 'feuille'}); } scrollTo(0, 0); };
 $('hStop').onclick = () => {
@@ -3074,7 +3119,7 @@ $('hStop').onclick = () => {
   delete btn.dataset.ok; btn.textContent = 'Terminer le tournoi';
   const linked = !!net; if (linked) closeLive();
   const old = snap(), n = Object.keys(hw.res).length; hw = {...hw, on: false, res: {}, cur: 0};
-  set({b: Math.max(0, ...sheet.map(r => r.b)) + 1, diff: 0, d: 0}); scrollTo(0, 0); toast(n ? 'Tournoi terminé, résultats effacés' : 'Tournoi terminé', linked ? null : () => restore(old));
+  set({b: Math.max(0, ...sheet.map(r => r.b)) + 1, diff: 0, d: 0}); scrollTo(0, 0); toast(n ? 'Tournoi terminé, résultats effacés' : 'Retour à la préparation', linked ? null : () => restore(old));
 };
 choices($('lev'), [1,2,3,4,5,6,7].map(n => [n, n]), l => set({l, diff: 0}));
 for (let i = 0; i < 14; i++) { const b = el('button'); b.append(el('span'), el('small')); b.onclick = () => set({diff: i - st.l - 6}); $('outs').append(b); }
@@ -3084,8 +3129,24 @@ $('bPrev').onclick = () => hw.on ? go(st.r, st.t, st.b - 1, st.ord) : set({b: st
 $('bNext').onclick = () => hw.on ? go(st.r, st.t, st.b + 1, st.ord) : set({b: st.b + 1});
 
 // ---------- rendu ----------
-let last = null;
+let last = null, seen = null, popping = false;
+const PAGES = ['howell', 'calcul', 'feuille', 'bareme'];
+// La touche « retour » du téléphone revient à la page précédente de l'appli
+addEventListener('popstate', e => { if (e.state && e.state.tab) { popping = true; set({tab: e.state.tab}); popping = false; scrollTo(0, 0); } });
+function drawMenu() {
+  const go = tab => () => { set({tab}); scrollTo(0, 0); }, L = [];
+  if (hw.on) L.push([DEV ? 'Reprendre ma place' : 'Reprendre le tournoi', (DEV ? (net.role === 'p' ? name(net.n) : 'Table ' + net.n) + ', ' : hw.n + ' paires, ') + (hw.cur < 0 ? 'duplication' : 'tour ' + (hw.cur + 1) + ' sur ' + hw.R), go('howell')]);
+  else {
+    L.push(['Organiser un tournoi Howell', 'Inscrire les paires, puis suivre les déplacements et les résultats', () => { $('join').open = false; go('howell')(); }]);
+    if (CAN) L.push(['Rejoindre un tournoi', 'Avec le code donné par l’organisateur', () => { $('join').open = true; go('howell')(); }]);
+    L.push(['Calculer une marque', 'Contrat, résultat et score immédiat', go('calcul')]);
+  }
+  if (!DEV) L.push(hw.on ? ['Classement', 'En pourcentage, mis à jour à chaque résultat', () => { hw.view = 'rank'; go('feuille')(); }] : ['Feuille de marque', sheet.length ? sheet.length + (sheet.length > 1 ? ' donnes notées' : ' donne notée') : 'Les donnes notées et les totaux', go('feuille')]);
+  L.push(['Barème', 'Tous les scores, contrats et chutes', go('bareme')]);
+  $('menu').replaceChildren(...L.map(([a, b, f], i) => { const k = el('button', null, i ? '' : 'main'); k.append(el('b', a), el('span', b)); k.onclick = f; return k; }));
+}
 function render() {
+  if (st.tab !== seen) { try { popping || seen === null ? history.replaceState({tab: st.tab}, '') : history.pushState({tab: st.tab}, ''); } catch (e) {} seen = st.tab; }
   const s = suit(st.c), p = points(st.l, st.c, st.diff, st.vul, st.d);
   mark($('bids'), st.l + st.c); mark($('dbl'), st.d); mark($('by'), st.by); mark($('vul'), st.vul); mark($('lev'), st.l);
   $('bids').querySelectorAll('.r').forEach(x => x.style.color = x.parentNode.dataset.v === st.l + st.c ? 'inherit' : '');
@@ -3124,7 +3185,9 @@ function render() {
   }
   $('det').replaceChildren(...L.map(([a, b]) => { const d = el('div'); d.append(el('dt', a), el('dd', sg(b))); return d; }));
 
-  ['howell','calcul','feuille','bareme'].forEach(t => { $('p-' + t).hidden = t !== st.tab; $('t-' + t).setAttribute('aria-selected', t === st.tab); });
+  ['accueil', ...PAGES].forEach(t => { $('p-' + t).hidden = t !== st.tab; if (t !== 'accueil') $('t-' + t).setAttribute('aria-selected', t === st.tab); });
+  if (st.tab === 'accueil') drawMenu();
+  $('home').hidden = st.tab === 'accueil'; $('back').hidden = !hw.on;
   if (st.tab === 'howell') drawHowell();
   $('hSheet').hidden = !hw.on; $('sSheet').hidden = hw.on;
   $('count').textContent = sheet.length && !hw.on ? '(' + sheet.length + ')' : '';
@@ -3134,7 +3197,7 @@ function render() {
   scan();
   store();
 }
-['howell','calcul','feuille','bareme'].forEach(t => $('t-' + t).onclick = () => { set({tab: t}); scrollTo(0, 0); });
+PAGES.forEach(t => $('t-' + t).onclick = () => { set({tab: t}); scrollTo(0, 0); });
 
 // ---------- feuille ----------
 const nsOf = r => r.pass ? 0 : points(r.l, r.c, r.diff, r.vul, r.d) * (isNS(r.by) ? 1 : -1);
@@ -3194,7 +3257,7 @@ function copy(txt, ok) {
 }
 const line = r => r.l + suit(r.c).s + ' X'.slice(0, r.d ? 2 : 0) + (r.d === 2 ? 'X' : '') + ' ' + resTxt(r.diff);
 $('copy').onclick = () => copy('Donne ' + st.b + ' : ' + line(st) + ' par ' + SEATS[st.by] + ' (' + (st.vul ? 'vulnérable' : 'non vulnérable') + ') → ' + sg(points(st.l, st.c, st.diff, st.vul, st.d)), 'Résultat copié');
-$('copyMv').onclick = () => copy(seq(0, hw.R - 1).map(r => 'Tour ' + (r + 1) + '\n' + tablesOf(r).map(x => x.bye ? 'Relais : ' + name(x.bye) : 'Table ' + (x.t + 1) + ' : ' + name(x.ns) + ' (NS) contre ' + name(x.eo) + ' (EO), ' + donnes(x)).join('\n')).join('\n\n'), 'Déplacements copiés');
+$('copyMv').onclick = () => copy(seq(0, hw.R - 1).map(r => 'Tour ' + (r + 1) + '\n' + tablesOf(r).map(x => x.bye ? 'Relais : ' + name(x.bye) : 'Table ' + (x.t + 1) + ' : ' + name(x.ns) + ' (NS) contre ' + name(x.eo) + ' (EO), ' + donnes(x) + (boardsTo(x) ? ' ; ensuite les étuis ' + boardsTo(x) : '')).join('\n')).join('\n\n'), 'Déplacements copiés');
 $('copyG').onclick = () => copy(seq(1, hw.n).map(p => name(p) + '\n' + (isH() && p <= nSer() ? 'Duplication : table ' + p + ', donnes ' + ((p - 1) * hw.m + 1) + ' à ' + p * hw.m + '\n' : '') + route(p).map(x => 'Tour ' + (x.r + 1) + ' : ' + (x.bye ? 'relais' : 'table ' + (x.t + 1) + (x.ns === p ? ' NS' : ' EO') + ', contre la paire ' + (x.ns === p ? x.eo : x.ns) + ', ' + donnes(x))).join('\n')).join('\n\n'), 'Fiches copiées');
 $('copyRank').onclick = () => copy(['Place\tPaire\t%\tPoints\tLicence 1\tLicence 2', ...ranking().map(x => [x.pc === null ? '' : x.rk, name(x.p), pct(x.pc), x.max ? x.pts + ' sur ' + x.max : '', ...hw.pl[x.p - 1].map(q => q.l)].join('\t'))].join('\n'), 'Classement copié');
 $('copyAll').onclick = () => {
@@ -3219,6 +3282,7 @@ function drawTables() {
     (r, vul, d) => set({c: cs.includes(st.c) ? st.c : cs[cs.length - 1], diff: r, vul, d, tab: 'calcul'}), (r, v, d) => cs.includes(st.c) && same(r, v, d))),
     table('Chutes', Array.from({length: l + 6}, (_, i) => -i - 1), 'Chute', (r, v, d) => down(-r, v, d), (r, vul, d) => set({diff: r, vul, d, tab: 'calcul'}), same));
 }
+if (!hw.on && !hw.pref) { free('K'); }
 drawDir(); drawJoin();
 function fromLink() {
   const m = /^#t-([A-Z2-9]{8})$/i.exec(location.hash); if (!m || !CAN) return;

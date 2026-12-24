@@ -2667,7 +2667,11 @@ try {
   if (o && o.st && Array.isArray(o.sheet)) { st = {...st, ...o.st}; sheet = o.sheet.filter(r => !r.t); net = o.net || null; if (o.hw) { const {names, ...h} = o.hw; if (!h.mode) { h.mode = h.on || !HD[h.n] ? 'C' : 'H'; if (h.mode === 'H') { h.R = HD[h.n][2].length; h.m = HD[h.n][1]; } } hw = {...hw, ...h};
     Object.keys(hw.res).forEach(k => { const [t, b, x] = k.split('.').map(Number); if (x === undefined) { hw.res = {...hw.res, [((Math.floor((b - 1) / hw.m) - HW[Math.ceil(hw.n / 2)][hw.R][t][2] + hw.R) % hw.R) + '.' + k]: hw.res[k]}; delete hw.res[k]; } }); if (names && !h.pl) names.forEach((x, i) => hw.pl[i][0].n = x); } }
 } catch (e) {}
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify({st, sheet, hw, net})); } catch (e) {} };
+// Si un autre onglet a enregistré, celui-ci n'écrit plus et se recharge dès qu'on y revient
+let stale = false;
+addEventListener('storage', e => { if (e.key === KEY && document.hidden) stale = true; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && stale) location.reload(); });
+const store = () => { if (stale) return; try { localStorage.setItem(KEY, JSON.stringify({st, sheet, hw, net})); } catch (e) {} };
 
 // ---------- Howell ----------
 const isH = () => hw.mode === 'H' && !!HD[hw.n], nT = () => Math.ceil(hw.n / 2), mv = () => HW[nT()][hw.R];
@@ -2924,7 +2928,7 @@ const cfgObj = () => ({v: 1, mode: hw.mode, n: hw.n, R: hw.R, m: hw.m, p: hw.pl.
 function pubCfg() { if (!net || DEV) return; net.cfg = 1; clearTimeout(cfgT); cfgT = setTimeout(() => soon(0), 800); }
 function soon(ms) { clearTimeout(tickT); tickT = setTimeout(tick, ms); }
 async function tick() {
-  if (!net) return; if (busy) return soon(500); busy = true; const me = net; let ch = false;
+  if (!net || stale) return; if (busy) return soon(500); busy = true; const me = net; let ch = false;
   try {
     if (me.cfg && !DEV) { await putDoc(me.code, 'cfg', cfgObj()); delete me.cfg; }
     for (const id of Object.keys(me.dirty)) {
@@ -3041,7 +3045,7 @@ $('mkCode').onclick = () => { const u = new Uint8Array(64); crypto.getRandomValu
   Object.keys(hw.res).forEach(k => net.dirty[k.split('.').slice(0, 2).join('.')] = 1); const now = Date.now(); hw.res = shadow = Object.fromEntries(Object.entries(hw.res).map(([k, r]) => [k, {...r, at: now}])); state = ''; set({}); soon(0); };
 $('copyLink').onclick = () => copy(link(), 'Lien copié');
 $('dBack').onclick = () => { hw.cur--; set({}); soon(0); }; $('dFwd').onclick = () => { hw.cur++; set({}); soon(0); };
-$('dQuit').onclick = () => { const b = $('dQuit'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = net && Object.keys(net.dirty).length ? 'Des résultats ne sont pas partis. Quitter ?' : 'Confirmer : quitter'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Quitter ce tournoi'; }, 4000); return; }
+$('dQuit').onclick = () => { const b = $('dQuit'); if (Date.now() - b.dataset.ok < 700) return; if (!b.dataset.ok) { b.dataset.ok = Date.now(); b.textContent = net && Object.keys(net.dirty).length ? 'Des résultats ne sont pas partis. Quitter ?' : 'Confirmer : quitter'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Quitter ce tournoi'; }, 4000); return; }
   net = null; try { localStorage.removeItem(DEVKEY); sessionStorage.removeItem('sb-dev'); } catch (e) {} location.reload(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && net) soon(0); });
 addEventListener('online', () => net && soon(0));
@@ -3065,7 +3069,8 @@ $('hStart').onclick = () => { hw.on = true; hw.pv = true; hw.fin = null; hw.cur 
 $('nextR').onclick = () => { if (hw.cur < hw.R - 1) { hw.cur++; hw.fin = null; hw.pv = true; set({}); } else { hw.view = 'rank'; set({tab: 'feuille'}); } scrollTo(0, 0); };
 $('hStop').onclick = () => {
   const btn = $('hStop');
-  if (Object.keys(hw.res).length && !btn.dataset.ok) { btn.dataset.ok = 1; btn.textContent = 'Confirmer : tout effacer'; setTimeout(() => { delete btn.dataset.ok; btn.textContent = 'Terminer le tournoi'; }, 4000); return; }
+  if (Date.now() - btn.dataset.ok < 700) return; // double appui involontaire
+  if (Object.keys(hw.res).length && !btn.dataset.ok) { btn.dataset.ok = Date.now(); btn.textContent = 'Confirmer : tout effacer'; setTimeout(() => { delete btn.dataset.ok; btn.textContent = 'Terminer le tournoi'; }, 4000); return; }
   delete btn.dataset.ok; btn.textContent = 'Terminer le tournoi';
   const linked = !!net; if (linked) closeLive();
   const old = snap(), n = Object.keys(hw.res).length; hw = {...hw, on: false, res: {}, cur: 0};

@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='40';
+const VERSION='41';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -142,15 +142,65 @@ function parseFFB(t){
 }
 function mergeTeam(c,list){const k=rkey(c);if(!k||!list.length)return;const cur=ROST[k]||[];
   for(const p of list)if(!cur.some(x=>x.toLowerCase()===p.toLowerCase()))cur.push(p.slice(0,60));ROST[k]=cur.slice(0,30);if(!RNAME[k])RNAME[k]=c.slice(0,60)}
+function loadScript(src,name){return new Promise((ok,ko)=>{if(window[name])return ok(window[name]);const s=document.createElement('script');s.src=src;s.onload=()=>ok(window[name]);s.onerror=ko;document.head.appendChild(s)})}
+async function unzipEntry(buf,want){ // lit un fichier dans un .docx (zip)
+  const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)return null;
+  let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true);
+  for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.slice(p+46,p+46+fl));p+=46+fl+xl+cl;if(name!==want)continue;
+    const st=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true),data=u.slice(st,st+csz);
+    if(meth===0)return new TextDecoder().decode(data);
+    const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).text()}
+  return null}
+async function anyText(f){ // texte brut de n'importe quel fichier pris en charge
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.pdf'))return{text:await pdfText(f)};
+  if(/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)){const X=await loadScript('lib/xlsx.mini.min.js','XLSX');const wb=X.read(await f.arrayBuffer(),{type:'array'});
+    const cells=[],rows=[];for(const s of wb.SheetNames)for(const row of X.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:false})){const r=row.filter(c=>c!=null&&String(c).trim()).map(String);cells.push(...r);rows.push(r.join(' '))}return{text:rows.join('\n'),cells}}
+  if(n.endsWith('.docx')){const x=await unzipEntry(await f.arrayBuffer(),'word/document.xml');if(!x)throw 0;
+    return{text:x.replace(/<\/w:p>|<w:tab\/>|<\/w:tc>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&apos;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}}
+  return{text:await f.text()};
+}
+const NOTNAME=/\b(club|bridge|equipe|équipe|licence|tour|total|poule|match|forfait|imp|pénalité|penalite|segments?|joués?|signature|capitaine|résultats?|fédération|federation|française|comité|comite|division|interclubs?|qualifications?|page|date|heure|table|nord|sud|est|ouest|manche|donnes?|score|classement|points?|sur|pour|avec)\b/i;
+function findNames(text,cells){
+  const out=[],seen=new Set(),add=n=>{n=n.replace(/\s+/g,' ').trim();const k=n.toLowerCase();if(n.length<4||n.length>45||seen.has(k)||NOTNAME.test(n))return;seen.add(k);out.push(n)};
+  const U="A-ZÀ-ÖØ-Þ",L="a-zà-öø-ÿ";
+  const pats=[new RegExp(`\\b([${U}][${U}'\\-]+(?: [${U}][${U}'\\-]+)? [${U}]\\.)`,'g'),            // NOM P.
+    new RegExp(`\\b([${U}][${U}'\\-]{1,}(?: [${U}][${U}'\\-]+)? [${U}][${L}']+(?:-[${U}][${L}']+)?)\\b`,'g'), // NOM Prénom
+    new RegExp(`\\b([${U}][${L}']+(?:-[${U}][${L}']+)? [${U}][${U}'\\-]{1,}(?: [${U}][${U}'\\-]+)?)\\b`,'g')]; // Prénom NOM
+  for(const line of text.split(/\n/))for(const re of pats){re.lastIndex=0;let m;while((m=re.exec(line)))add(m[1])}
+  if(cells)for(const c of cells){const s=c.trim();if(/^[A-Za-zÀ-ÿ'\- .]+$/.test(s)&&s.split(' ').length>=2&&s.split(' ').length<=4)add(s)}
+  return out.slice(0,200);
+}
+let SOFT=[];
+function softShow(names,from,onAdd){
+  for(const n of names)if(!SOFT.some(x=>x.n.toLowerCase()===n.toLowerCase()))SOFT.push({n,on:true});
+  const box=$('softBox');box.hidden=!SOFT.length;if(!SOFT.length)return;
+  const draw=()=>{
+    $('softList').innerHTML=SOFT.map((x,i)=>`<label class="sname"><input type="checkbox" data-i="${i}"${x.on?' checked':''}> ${esc(x.n)}</label>`).join('');
+    $('softList').querySelectorAll('input').forEach(c=>c.onchange=()=>{SOFT[+c.dataset.i].on=c.checked});
+  };
+  $('softAll').onclick=()=>{const all=SOFT.every(x=>x.on);SOFT.forEach(x=>x.on=!all);draw()};
+  $('softAdd').onclick=()=>{const club=$('softClub').value.trim();if(!club){toast('Indiquez le club de ces joueurs.');$('softClub').focus();return}
+    const pick=SOFT.filter(x=>x.on).map(x=>x.n);if(!pick.length){toast('Cochez au moins un joueur.');return}
+    mergeTeam(club,pick);sv('imp2-rosters',ROST);sv('imp2-clubnames',RNAME);SOFT=SOFT.filter(x=>!x.on);
+    toast(pick.length+' joueur'+(pick.length>1?'s':'')+' ajouté'+(pick.length>1?'s':'')+' à '+club+'.',4000);$('softClub').value='';
+    if(!SOFT.length)box.hidden=true;else draw();onAdd&&onAdd()};
+  $('softClose').onclick=()=>{SOFT=[];box.hidden=true};
+  $('softFrom').textContent=from;draw();box.scrollIntoView({behavior:'smooth',block:'start'});
+}
 async function importFFB(files,done){
   const msg=$('impMsg');msg.textContent='Lecture des feuilles…';let ok=0,bad=0;const seen=new Set(),lines=[];
-  for(const f of files){try{const r=parseFFB(await pdfText(f));if(!r){bad++;continue}ok++;
+  const soft=[],softFiles=[];
+  for(const f of files){try{const got=await anyText(f);const r=f.name.toLowerCase().endsWith('.pdf')?parseFFB(got.text):null;
+    if(!r){const nm=findNames(got.text,got.cells);if(nm.length){soft.push(...nm);softFiles.push(f.name)}else bad++;continue}ok++;
     for(const tm of r.teams){mergeTeam(tm.c,tm.j);seen.add(RNAME[rkey(tm.c)]||tm.c)}
     lines.push([+r.tour||99,(r.tour?'Tour '+r.tour:'')+(r.date?' · '+r.date:'')+' : '+r.teams[0].c+' – '+r.teams[1].c])}catch(e){bad++}}
   lines.sort((a,b)=>a[0]-b[0]);
   sv('imp2-rosters',ROST);sv('imp2-clubnames',RNAME);
-  msg.innerHTML=ok?`<b>${ok} feuille${ok>1?'s':''} importée${ok>1?'s':''}</b>, ${seen.size} équipes enregistrées.`+(bad?` ${bad} fichier${bad>1?'s':''} non reconnu${bad>1?'s':''}.`:'')+'<br>'+lines.map(l=>esc(l[1])).join('<br>'):'Aucune feuille de match FFB reconnue dans ces fichiers.';
+  msg.innerHTML=(!ok&&soft.length)?'':ok?`<b>${ok} feuille${ok>1?'s':''} importée${ok>1?'s':''}</b>, ${seen.size} équipes enregistrées.`+(bad?` ${bad} fichier${bad>1?'s':''} non reconnu${bad>1?'s':''}.`:'')+'<br>'+lines.map(l=>esc(l[1])).join('<br>'):'Aucune feuille de match FFB reconnue dans ces fichiers.';
   if(ok&&done)done();
+  if(soft.length){if(!ok)msg.textContent='';softShow(soft,softFiles.join(', ')+' : '+soft.length+' nom'+(soft.length>1?'s':'')+' trouvé'+(soft.length>1?'s':'')+'.',done)}
 } // équipe de chaque place : a1n a1s a1e a1o a2n a2s a2e a2o
 function setupForm(edit){
   const c=edit?C:{c1:C&&C.c1||'',c2:'',per:C&&C.per||8,tours:C&&C.tours||2,a1:['','','',''],a2:['','','','']};

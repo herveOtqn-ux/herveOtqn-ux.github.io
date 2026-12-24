@@ -85,6 +85,9 @@ select{width:100%;font-size:19px;padding:13px 12px;border:2px solid var(--line);
 .pname button{border:0;background:#fff;border-radius:999px;width:30px;height:30px;font-size:15px;color:var(--red);cursor:pointer}
 .radd{display:flex;gap:8px}.radd input{flex:1}
 .radd button{border:0;border-radius:12px;background:var(--felt);color:#fff;font-size:17px;font-weight:700;padding:0 16px}
+.slist{display:flex;flex-direction:column;gap:2px;margin:8px 0;max-height:50vh;overflow:auto}
+.sname{display:flex;align-items:center;gap:10px;font-weight:500;margin:0;padding:8px 4px;border-bottom:1px solid var(--line)}
+.sname input{width:24px;height:24px}
 details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 </style>
 </head>
@@ -119,9 +122,20 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <div class="chips" id="perChips"></div>
     <label>Nombre de manches</label>
     <div class="chips" id="toursChips"></div>
-    <button type="button" class="big soft" id="impBtn" style="margin-top:16px">Importer les feuilles du comité (PDF)</button>
-    <input type="file" id="impFile" accept="application/pdf,.pdf" multiple hidden>
+    <button type="button" class="big soft" id="impBtn" style="margin-top:16px">Importer les feuilles du comité<br><span style="font-weight:500;font-size:15px">PDF, Excel, Word ou texte</span></button>
+    <input type="file" id="impFile" accept=".pdf,.xlsx,.xls,.ods,.csv,.txt,.docx" multiple hidden>
     <p class="mute" id="impMsg"></p>
+    <div class="card" id="softBox" hidden style="border-color:var(--felt)">
+      <h2>Noms trouvés</h2>
+      <p class="mute" id="softFrom"></p>
+      <p class="mute">Ce fichier n'est pas une feuille FFB : vérifiez les noms. Décochez ce qui n'est pas un joueur, indiquez le club, puis touchez « Ajouter ». Recommencez pour l'autre club s'il y en a un.</p>
+      <button type="button" class="big soft" id="softAll" style="padding:10px;font-size:16px">Tout cocher / tout décocher</button>
+      <div id="softList" class="slist"></div>
+      <label for="softClub">Club de ces joueurs</label>
+      <input type="text" id="softClub" maxlength="60" list="clubs" autocomplete="off" placeholder="Ex. : Mennecy">
+      <button type="button" class="big go" id="softAdd">Ajouter les joueurs cochés</button>
+      <button type="button" class="big soft" id="softClose">Fermer</button>
+    </div>
     <p class="mute" style="margin-top:14px">Notez une fois les joueurs de chaque équipe : l'appli s'en souvient pour les prochains matchs. Ensuite, choisissez qui joue à chaque place.</p>
     <div class="roster"><h2 id="r1t" style="margin-top:22px"></h2>
       <div class="plist" id="r1list"></div>
@@ -227,7 +241,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

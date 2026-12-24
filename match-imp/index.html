@@ -92,6 +92,7 @@ select{width:100%;font-size:19px;padding:13px 12px;border:2px solid var(--line);
 .recap{font-size:15px}.recap td.adv{text-align:left}
 .win{color:var(--ok);font-weight:700}.lose{color:var(--red);font-weight:700}
 #synth p{margin:10px 0}
+.tlab{margin:14px 0 0;font-size:18px}
 details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 #printArea{display:none}
 @media print{
@@ -167,14 +168,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <div class="roster"><h2 id="r2t" style="margin-top:22px"></h2>
       <div class="plist" id="r2list"></div>
       <div class="radd"><input type="text" id="r2in" maxlength="60" placeholder="Prénom et nom" autocomplete="off"><button type="button" id="r2add">Ajouter</button></div></div>
-    <div id="players">
-    <h2 style="margin-top:22px">Table 1</h2>
-    <label id="l1ns"></label><div class="duo"><select id="a1n"></select><select id="a1s"></select></div>
-    <label id="l1eo"></label><div class="duo"><select id="a1e"></select><select id="a1o"></select></div>
-    <h2 style="margin-top:22px">Table 2</h2>
-    <label id="l2ns"></label><div class="duo"><select id="a2n"></select><select id="a2s"></select></div>
-    <label id="l2eo"></label><div class="duo"><select id="a2e"></select><select id="a2o"></select></div>
-    </div>
+    <div id="players"></div>
     <button class="big go" id="saveSetup">Créer le match</button>
   </div>
 </section>
@@ -198,8 +192,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
       <div><div class="n" id="n2"></div><div class="v" id="v2">0</div></div>
     </div>
     <div class="verdict" id="verdict"></div>
-    <p class="tl"><b>Table 1</b> : <span id="tl1"></span></p>
-    <p class="tl"><b>Table 2</b> : <span id="tl2"></span></p>
+    <div id="lineups"></div>
   </div>
   <div class="card" style="padding:10px">
     <table><thead><tr><th>Donne</th><th>Table 1</th><th>Table 2</th><th id="h1"></th><th id="h2"></th></tr></thead><tbody id="rows"></tbody></table>
@@ -269,7 +262,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='43';
+const VERSION='44';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,7 +87,12 @@ const appUrl=()=>location.href.split('#')[0].split('?')[0];
 const SEATS=['a1n','a1s','a1e','a1o','a2n','a2s','a2e','a2o'];
 const pair=(a,i)=>a&&a[i]&&a[i+1]?a[i]+' et '+a[i+1]:'';
 // a1 = table 1 [Nord, Sud, Est, Ouest] ; a2 = table 2 [Nord, Sud, Est, Ouest]
-function tableLine(cfg,n){const a=cfg['a'+n],ns=n===1?cfg.c1:cfg.c2,eo=n===1?cfg.c2:cfg.c1;if(!pair(a,0))return'';return`${pair(a,0)} (${ns}) contre ${pair(a,2)} (${eo})`}
+function lineup(cfg,m){const L=cfg.L&&cfg.L[m];return L&&L.a1?L:{a1:cfg.a1,a2:cfg.a2}}
+const swapPairs=v=>[v[0],v[1],v[4],v[5],v[2],v[3],v[6],v[7]]; // les paires adverses changent de table
+function segments(cfg,played){ // nombre de manches jouées par chaque joueur
+  const s={1:{},2:{}};for(let m=0;m<cfg.tours;m++){if(played&&!played[m])continue;const l=lineup(cfg,m),v=[...(l.a1||[]),...(l.a2||[])];
+    v.forEach((p,i)=>{if(p){const t=SEATTEAM[i];s[t][p]=(s[t][p]||0)+1}})}return s}
+function tableLine(cfg,n,m=0){const a=lineup(cfg,m)['a'+n],ns=n===1?cfg.c1:cfg.c2,eo=n===1?cfg.c2:cfg.c1;if(!pair(a,0))return'';return`${pair(a,0)} (${ns}) contre ${pair(a,2)} (${eo})`}
 
 /* ---------- saisie d'une donne (gros boutons) ---------- */
 function entryUI(box,t,k,onChange){
@@ -208,18 +213,28 @@ function setupForm(edit){
   $('setupTitle').textContent=edit?'Modifier le match':'Nouveau match';
   $('saveSetup').textContent=edit?'Enregistrer':'Créer le match';
   $('c1').value=c.c1;$('c2').value=c.c2;
-  const seatVal=SEATS.map((id,i)=>((i<4?c.a1:c.a2)||[])[i%4]||'');
+  let per=c.per,tours=c.tours;
+  const V=[],manual=[];
+  for(let m=0;m<4;m++){const l=edit?lineup(c,m):null;const v=l?[...(l.a1||[]),...(l.a2||[])].concat(Array(8).fill('')).slice(0,8):Array(8).fill('');
+    V.push(v.map(x=>x||''));manual.push(!!(edit&&c.L&&c.L[m]))}
   const R={1:[...(findRoster(c.c1)||[])],2:[...(findRoster(c.c2)||[])]};clubList();
-  seatVal.forEach((v,i)=>{if(v&&!R[SEATTEAM[i]].includes(v))R[SEATTEAM[i]].push(v)});
-  const cur=()=>SEATS.map(id=>$(id).value);
+  V.forEach(v=>v.forEach((p,i)=>{if(p&&!R[SEATTEAM[i]].includes(p))R[SEATTEAM[i]].push(p)}));
+  const autoFrom=m=>{for(let k=m+1;k<4;k++)if(!manual[k])V[k]=swapPairs(V[k-1]);else break};
+  const SEATN=['Nord','Sud','Est','Ouest'];
   const drawSeats=()=>{
-    const vals=cur().map((v,i)=>v||seatVal[i]);seatVal.fill('');
-    SEATS.forEach((id,i)=>{const t=SEATTEAM[i],sel=$(id),v=vals[i];
-      const taken=new Set(vals.filter((x,k)=>k!==i&&x&&SEATTEAM[k]===t));
-      sel.innerHTML=`<option value="">${['Nord','Sud','Est','Ouest'][i%4]} : choisir…</option>`+R[t].map(n=>`<option${taken.has(n)?' disabled':''}${n===v?' selected':''}>${esc(n)}</option>`).join('');
-      if(!R[t].length)sel.innerHTML=`<option value="">${['Nord','Sud','Est','Ouest'][i%4]} : ajoutez d'abord les joueurs</option>`;
-      sel.onchange=drawSeats;});
+    const c1=$('c1').value.trim()||'votre club',c2=$('c2').value.trim()||'club adverse';let h='';
+    for(let m=0;m<tours;m++){
+      h+=`<h2 style="margin-top:22px">${tours>1?'Manche '+(m+1):'Placement des joueurs'}</h2>`+(m?`<p class="mute">Les paires de ${esc(c2)} changent de table : c'est proposé tout seul, vous pouvez le modifier.</p>`:'');
+      for(const t of[1,2]){h+=`<p class="tlab"><b>Table ${t}</b></p>`;
+        for(const half of[0,1]){const base=(t-1)*4+half*2,team=SEATTEAM[base];
+          h+=`<label>${half?'Est-Ouest':'Nord-Sud'} : ${esc(team===1?c1:c2)}</label><div class="duo">`;
+          for(const i of[base,base+1]){const val=V[m][i],taken=new Set(V[m].filter((x,k)=>k!==i&&x&&SEATTEAM[k]===team));
+            h+=`<select data-m="${m}" data-i="${i}">`+(R[team].length?`<option value="">${SEATN[i%4]} : choisir…</option>`+R[team].map(n=>`<option${taken.has(n)?' disabled':''}${n===val?' selected':''}>${esc(n)}</option>`).join(''):`<option value="">${SEATN[i%4]} : ajoutez d'abord les joueurs</option>`)+'</select>'}
+          h+='</div>'}}}
+    $('players').innerHTML=h;
+    $('players').querySelectorAll('select').forEach(sel=>sel.onchange=()=>{const m=+sel.dataset.m;V[m][+sel.dataset.i]=sel.value;if(m)manual[m]=true;autoFrom(m);drawSeats()});
   };
+  autoFrom(0);
   const drawRoster=t=>{
     const box=$('r'+t+'list');
     box.innerHTML=R[t].length?R[t].map((n,i)=>`<span class="pname">${esc(n)}<button type="button" data-i="${i}" aria-label="Retirer ${esc(n)}">✕</button></span>`).join(''):'<span class="mute">Aucun joueur pour l\'instant.</span>';
@@ -229,8 +244,7 @@ function setupForm(edit){
     if(!R[t].some(x=>x.toLowerCase()===n.toLowerCase()))R[t].push(n);inp.value='';inp.focus();drawRoster(t);drawSeats()};
   for(const t of[1,2]){$('r'+t+'add').onclick=()=>add(t);$('r'+t+'in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add(t)}};$('r'+t+'in').value=''}
   const lab=()=>{const c1=$('c1').value.trim()||'votre club',c2=$('c2').value.trim()||'club adverse';
-    $('r1t').textContent='Joueurs de '+c1;$('r2t').textContent='Joueurs de '+c2;
-    $('l1ns').textContent='Nord-Sud : '+c1;$('l1eo').textContent='Est-Ouest : '+c2;$('l2ns').textContent='Nord-Sud : '+c2;$('l2eo').textContent='Est-Ouest : '+c1};
+    $('r1t').textContent='Joueurs de '+c1;$('r2t').textContent='Joueurs de '+c2;drawSeats()};
   const club=t=>()=>{lab();const r=findRoster($('c'+t).value);if(!R[t].length&&r){R[t]=[...r];drawRoster(t);drawSeats()}};
   $('c1').oninput=lab;$('c2').oninput=lab;$('c1').onchange=club(1);$('c2').onchange=club(2);
   lab();drawRoster(1);drawRoster(2);drawSeats();
@@ -238,20 +252,19 @@ function setupForm(edit){
   $('impBtn').onclick=()=>$('impFile').click();
   $('impFile').onchange=()=>{const fs=[...$('impFile').files];if(fs.length)importFFB(fs,()=>{clubList();
     for(const t of[1,2]){const r=findRoster($('c'+t).value);if(r){for(const p of r)if(!R[t].includes(p))R[t].push(p);drawRoster(t)}}drawSeats()})};
-  let per=c.per,tours=c.tours;
   const dp=()=>chips($('perChips'),PERS.map(n=>[n,String(n)]),per,v=>{per=v;dp()});
-  const dt=()=>chips($('toursChips'),TOURS.map(n=>[n,String(n)]),tours,v=>{tours=v;dt()});
+  const dt=()=>chips($('toursChips'),TOURS.map(n=>[n,String(n)]),tours,v=>{tours=v;dt();drawSeats()});
   dp();dt();
   $('saveSetup').onclick=()=>{
     const c1=$('c1').value.trim(),c2=$('c2').value.trim();
     if(!c1||!c2){toast('Indiquez le nom des deux clubs.');return}
     if(rkey(c1)===rkey(c2)){toast('Les deux clubs doivent avoir des noms différents.');return}
-    const v=cur();const miss=SEATS.find((id,i)=>!v[i]);
-    if(miss){toast('Choisissez les 4 joueurs de chaque table.');$(miss).focus();return}
+    for(let m=0;m<tours;m++)if(V[m].some(x=>!x)){toast(tours>1?'Choisissez les 4 joueurs de chaque table, pour chaque manche (manche '+(m+1)+').':'Choisissez les 4 joueurs de chaque table.');
+      const s=$('players').querySelector(`select[data-m="${m}"][data-i="${V[m].findIndex(x=>!x)}"]`);if(s){s.focus();s.scrollIntoView({block:'center'})}return}
     ROST[rkey(c1)]=R[1].slice(0,30);ROST[rkey(c2)]=R[2].slice(0,30);RNAME[rkey(c1)]=c1;RNAME[rkey(c2)]=c2;sv('imp2-rosters',ROST);sv('imp2-clubnames',RNAME);
-    const a1=v.slice(0,4),a2=v.slice(4);
-    if(edit){Object.assign(C,{c1,c2,per,tours,a1,a2})}
-    else{C={code:newCode(),mid:newMid(),c1,c2,per,tours,a1,a2,man:{1:{},2:{}},showCode:true};D={mid:C.mid,t:{1:{},2:{}},seen:{1:0,2:0}};saveD()}
+    const L=V.slice(0,tours).map(v=>({a1:v.slice(0,4),a2:v.slice(4)})),a1=L[0].a1,a2=L[0].a2;
+    if(edit){Object.assign(C,{c1,c2,per,tours,a1,a2,L})}
+    else{C={code:newCode(),mid:newMid(),c1,c2,per,tours,a1,a2,L,man:{1:{},2:{}},showCode:true};D={mid:C.mid,t:{1:{},2:{}},seen:{1:0,2:0}};saveD()}
     $('toast').hidden=true;saveC();setRole('cap');publishCfg();openBoard();
   };
   show('vSetup');
@@ -260,7 +273,7 @@ function setupForm(edit){
 let cfgOk=null;
 async function publishCfg(){
   if(!C)return;
-  try{await fbPut(C.code,'cfg',{m:C.mid,c1:C.c1,c2:C.c2,per:C.per,tours:C.tours,a1:C.a1,a2:C.a2});cfgOk=true}
+  try{await fbPut(C.code,'cfg',{m:C.mid,c1:C.c1,c2:C.c2,per:C.per,tours:C.tours,a1:C.a1,a2:C.a2,L:C.L});cfgOk=true}
   catch(e){cfgOk=false;setTimeout(publishCfg,15000)}
   renderBoard();
 }
@@ -273,7 +286,7 @@ function archive(cfg,s1,s2,ms){
   for(const n of[1,2])for(let k=0;k<cfg.per*cfg.tours;k++){const e=eff(n,k);if(e){r[n][k]=toArr(e.t);any=true}}
   if(!any)return;
   const id=code+'-'+mid;let h=HIST.find(x=>x.id===id);
-  const c={c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,per:cfg.per,tours:cfg.tours};
+  const c={c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,L:cfg.L,per:cfg.per,tours:cfg.tours};
   if(h&&h.ms&&JSON.stringify(h.r)===JSON.stringify(r)&&JSON.stringify(h.cfg)===JSON.stringify(c))return;
   if(!h){h={id,date:Date.now()};HIST.unshift(h)}
   Object.assign(h,{cfg:c,r,s1,s2,ms});HIST=HIST.slice(0,60);saveH();
@@ -335,7 +348,7 @@ function eff(n,k){if(VIEW){const a=VIEW.r[n]&&VIEW.r[n][k];return a?{t:fromArr(a
 function renderBoard(){
   if($('vBoard').hidden)return;const cfg=cfgNow();if(!cfg)return;
   const n1=cfg.c1||'Club 1',n2=cfg.c2||'Club 2';
-  $('n1').textContent=n1;$('n2').textContent=n2;$('tl1').textContent=tableLine(cfg,1)||'joueurs non indiqués';$('tl2').textContent=tableLine(cfg,2)||'joueurs non indiqués';$('h1').textContent=n1.slice(0,10);$('h2').textContent=n2.slice(0,10);
+  $('n1').textContent=n1;$('n2').textContent=n2;$('lineups').innerHTML=Array.from({length:cfg.tours},(_,m)=>(cfg.tours>1&&cfg.L?`<p class="tl" style="margin-top:10px"><b>Manche ${m+1}</b></p>`:'')+[1,2].map(n=>`<p class="tl"><b>Table ${n}</b> : ${esc(tableLine(cfg,n,m)||'joueurs non indiqués')}</p>`).join('')).slice(0,cfg.L?cfg.tours:1).join('');$('h1').textContent=n1.slice(0,10);$('h2').textContent=n2.slice(0,10);
   const st=[];
   for(const n of[1,2]){const cnt=Object.keys(D.t[n]||{}).length,ago=D.seen[n]?Math.round((Date.now()-D.seen[n])/60000):null;
     st.push(cnt?`<span class="pill ok">Table ${n} : ${cnt} donne${cnt>1?'s':''} reçue${cnt>1?'s':''}${ago!==null?' · il y a '+(ago<1?'moins d\'1 min':ago+' min'):''}</span>`:`<span class="pill">Table ${n} : rien reçu</span>`)}
@@ -361,7 +374,7 @@ function renderBoard(){
   $('rows').innerHTML=h;$('v1').textContent=T1;$('v2').textContent=T2;
   const vd=T1>T2?`${n1} gagne de ${T1-T2} IMP`:T2>T1?`${n2} gagne de ${T2-T1} IMP`:'Égalité';
   $('verdict').textContent=T1||T2?vd:'Le match commence';
-  const pls=[1,2].map(n=>tableLine(cfg,n)&&'Table '+n+' : '+tableLine(cfg,n)).filter(Boolean).join('\n');
+  const pls=Array.from({length:cfg.L?cfg.tours:1},(_,m)=>[1,2].map(n=>tableLine(cfg,n,m)&&(cfg.L&&cfg.tours>1?'Manche '+(m+1)+', table ':'Table ')+n+' : '+tableLine(cfg,n,m)).filter(Boolean).join('\n')).filter(Boolean).join('\n');
   SW.sort((x,y)=>y.imp-x.imp);const top=SW.slice(0,3);
   const diff=(a,b)=>a>b?`${n1} +${a-b}`:b>a?`${n2} +${b-a}`:'égalité';
   $('synth').innerHTML=played?`<h2>Synthèse du match</h2>
@@ -370,6 +383,7 @@ function renderBoard(){
     <tr class="tot"><td>Total</td><td>${T1}</td><td>${T2}</td><td>${esc(diff(T1,T2))}</td></tr></table>
     <p><b>${esc(vd)}</b></p>
     <p>Donnes jouées : ${played} sur ${cfg.per*cfg.tours}<br>Donnes gagnées : ${esc(n1)} ${w1} · ${esc(n2)} ${w2} · égales ${eq}</p>
+    ${segHTML(cfg,MS)}
     ${top.length?'<p><b>Plus gros écarts</b><br>'+top.map(s=>`Donne ${s.k+1} : ${s.imp} IMP pour ${esc(s.c)}`).join('<br>')+'</p>':''}`:'';
   $('synth').hidden=!played;
   lastText=`Match ${n1} – ${n2}\n`+(pls?pls+'\n':'')+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`+
@@ -378,6 +392,9 @@ function renderBoard(){
   if(ROLE==='cap'&&!VIEW)$('rows').querySelectorAll('td.cell').forEach(td=>td.onclick=()=>editCell(+td.dataset.n,+td.dataset.k));
 }
 let lastText='';
+function segHTML(cfg,MS){const played=MS.map(m=>m[0]+m[1]>=0);const s=segments(cfg,null);
+  const part=t=>Object.entries(s[t]).map(([p,n])=>`${esc(p)} ${n}`).join(' · ');
+  if(!Object.keys(s[1]).length)return'';return`<p><b>Segments joués</b><br>${esc(cfg.c1)} : ${part(1)}<br>${esc(cfg.c2)} : ${part(2)}</p>`}
 function printHTML(html){const p=$('printArea');p.innerHTML=html;document.body.classList.add('printing');setTimeout(()=>{window.print()},150)}
 addEventListener('afterprint',()=>{document.body.classList.remove('printing');$('printArea').innerHTML=''});
 function printMatch(){
@@ -392,14 +409,15 @@ function printMatch(){
     rows+=`<tr class="sub"><td colspan="6">Total manche ${m+1}</td><td>${a}</td><td>${b}</td></tr>`;T1+=a;T2+=b}
   rows+=`<tr class="tot"><td colspan="6">TOTAL DU MATCH</td><td>${T1}</td><td>${T2}</td></tr>`;
   const vd=T1>T2?`${n1} gagne de ${T1-T2} IMP`:T2>T1?`${n2} gagne de ${T2-T1} IMP`:'Égalité';
-  const a1=cfg.a1||[],a2=cfg.a2||[];
+  const seg=segments(cfg,null);
   printHTML(`<h1>Feuille de match en IMP</h1>
   <p class="pm">${esc(n1)} contre ${esc(n2)} · ${date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
-  <table class="pl"><tr><th></th><th>Nord-Sud</th><th>Est-Ouest</th></tr>
-  <tr><td><b>Table 1</b></td><td>${esc(a1[0]||'')} – ${esc(a1[1]||'')}<br><i>${esc(n1)}</i></td><td>${esc(a1[2]||'')} – ${esc(a1[3]||'')}<br><i>${esc(n2)}</i></td></tr>
-  <tr><td><b>Table 2</b></td><td>${esc(a2[0]||'')} – ${esc(a2[1]||'')}<br><i>${esc(n2)}</i></td><td>${esc(a2[2]||'')} – ${esc(a2[3]||'')}<br><i>${esc(n1)}</i></td></tr></table>
+  ${Array.from({length:cfg.L?cfg.tours:1},(_,m)=>{const l=lineup(cfg,m),a1=l.a1||[],a2=l.a2||[];return`<table class="pl"><tr><th>${cfg.L&&cfg.tours>1?'Manche '+(m+1):''}</th><th>Nord-Sud</th><th>Est-Ouest</th></tr>
+  <tr><td><b>Table 1</b></td><td>${esc(a1[0]||'')} – ${esc(a1[1]||'')} <i>(${esc(n1)})</i></td><td>${esc(a1[2]||'')} – ${esc(a1[3]||'')} <i>(${esc(n2)})</i></td></tr>
+  <tr><td><b>Table 2</b></td><td>${esc(a2[0]||'')} – ${esc(a2[1]||'')} <i>(${esc(n2)})</i></td><td>${esc(a2[2]||'')} – ${esc(a2[3]||'')} <i>(${esc(n1)})</i></td></tr></table>`}).join('')}
   <table class="bd"><tr><th>Donne</th><th>Donneur · Vuln.</th><th>Table 1</th><th>Score NS</th><th>Table 2</th><th>Score NS</th><th>IMP ${esc(n1)}</th><th>IMP ${esc(n2)}</th></tr>${rows}</table>
   <p class="res">Résultat : ${esc(n1)} ${T1} IMP – ${esc(n2)} ${T2} IMP · <b>${esc(vd)}</b></p>
+  ${Object.keys(seg[1]).length?`<p class="pm"><b>Segments joués</b> — ${esc(n1)} : ${Object.entries(seg[1]).map(([p,n])=>esc(p)+' '+n).join(', ')}<br>${esc(n2)} : ${Object.entries(seg[2]).map(([p,n])=>esc(p)+' '+n).join(', ')}</p>`:''}
   <div class="sig"><div>Signature du capitaine<br>${esc(n1)}</div><div>Signature du capitaine<br>${esc(n2)}</div></div>`);
 }
 function printSeason(){seasonTable();const t=$('season').querySelector('table');if(!t)return;
@@ -432,7 +450,7 @@ async function onData(all){
   }
   saveD();renderBoard();
 }
-function cleanCfg(c){const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';return{m:s(c.m,10),c1:s(c.c1,60),c2:s(c.c2,60),a1:[0,1,2,3].map(i=>s((c.a1||[])[i],60)),a2:[0,1,2,3].map(i=>s((c.a2||[])[i],60)),per:PERS.includes(c.per)?c.per:8,tours:TOURS.includes(c.tours)?c.tours:2}}
+function cleanCfg(c){const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';return{m:s(c.m,10),c1:s(c.c1,60),c2:s(c.c2,60),a1:[0,1,2,3].map(i=>s((c.a1||[])[i],60)),a2:[0,1,2,3].map(i=>s((c.a2||[])[i],60)),L:Array.isArray(c.L)?c.L.slice(0,4).map(l=>({a1:[0,1,2,3].map(i=>s(((l||{}).a1||[])[i],60)),a2:[0,1,2,3].map(i=>s(((l||{}).a2||[])[i],60))})):undefined,per:PERS.includes(c.per)?c.per:8,tours:TOURS.includes(c.tours)?c.tours:2}}
 async function startListen(){
   if(es){es.close();es=null}
   const code=curCode();if(!code)return;
@@ -483,7 +501,7 @@ async function tryJoin(raw){
   $('pickCard').hidden=false;$('pickCard').scrollIntoView({behavior:'smooth'});
   const pick=n=>{
     if(T&&T.code===code&&T.n===n&&T.mid===cfg.m){}else T={code,n,mid:cfg.m,b:{},cur:0,pend:false};
-    Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,per:cfg.per,tours:cfg.tours});saveT();setRole('tab');openTable();
+    Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,L:cfg.L,per:cfg.per,tours:cfg.tours});saveT();setRole('tab');openTable();
   };
   $('pick1').onclick=()=>pick(1);$('pick2').onclick=()=>pick(2);
   $('pickV').onclick=()=>{V={code,cfg};saveV();D={mid:cfg.m,t:{1:{},2:{}},seen:{1:0,2:0}};saveD();setRole('voir');openBoard()};
@@ -503,7 +521,7 @@ function renderValid(){$('valid').disabled=draft.l===undefined;$('valid').style.
 function renderTable(){
   const k=T.cur;$('bNum').textContent='Donne '+(k+1)+' / '+totalT();
   $('bInfo').textContent='Donneur '+DEALER[k%4]+' · '+VTXT[vulOf(k)];
-  const ns=T.n===1?T.c1:T.c2,eo=T.n===1?T.c2:T.c1,a=T['a'+T.n];
+  const ns=T.n===1?T.c1:T.c2,eo=T.n===1?T.c2:T.c1,a=lineup(T,Math.floor(k/T.per))['a'+T.n];
   $('tWho').innerHTML=pair(a,0)?`<b>Nord-Sud</b> : ${esc(pair(a,0))} (${esc(ns)})<br><b>Est-Ouest</b> : ${esc(pair(a,2))} (${esc(eo)})`:`Nord-Sud : ${esc(ns)} · Est-Ouest : ${esc(eo)}`;
   $('prev').disabled=k===0;$('next').disabled=k>=totalT()-1;
   let h='';for(let i=0;i<totalT();i++)h+=`<button class="${T.b[i]?'done':''}${i===k?' cur':''}" data-k="${i}">${i+1}</button>`;
@@ -536,7 +554,7 @@ async function checkCfg(){
     if(c){const cfg=cleanCfg(c);
       const fresh=cfg.m!==T.mid;
       if(fresh){T.mid=cfg.m;T.b={};T.cur=0;T.pend=false;toast('Nouveau match : la table repart à zéro.',5000)}
-      Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,per:cfg.per,tours:cfg.tours});let moved=false;if(T.cur>=totalT()){T.cur=0;moved=true}saveT();
+      Object.assign(T,{c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,L:cfg.L,per:cfg.per,tours:cfg.tours});let moved=false;if(T.cur>=totalT()){T.cur=0;moved=true}saveT();
       if(!$('vTable').hidden){if(fresh||moved)loadDraft();renderTable()}}
   }catch(e){}
   checking=false;

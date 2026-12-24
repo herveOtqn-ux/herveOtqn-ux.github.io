@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='41';
+const VERSION='43';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -267,16 +267,16 @@ async function publishCfg(){
 let VIEW=null; // match de l'historique affiché
 let HIST=ld('imp2-hist')||[];const saveH=()=>sv('imp2-hist',HIST);
 function cfgNow(){if(VIEW)return VIEW.cfg;return ROLE==='cap'?C:(V&&V.cfg)}
-function archive(cfg,s1,s2){
+function archive(cfg,s1,s2,ms){
   if(ROLE!=='cap'&&ROLE!=='voir')return;const mid=ROLE==='cap'?C.mid:cfg.m,code=curCode();if(!mid||!code)return;
   const r={1:{},2:{}};let any=false;
   for(const n of[1,2])for(let k=0;k<cfg.per*cfg.tours;k++){const e=eff(n,k);if(e){r[n][k]=toArr(e.t);any=true}}
   if(!any)return;
   const id=code+'-'+mid;let h=HIST.find(x=>x.id===id);
   const c={c1:cfg.c1,c2:cfg.c2,a1:cfg.a1,a2:cfg.a2,per:cfg.per,tours:cfg.tours};
-  if(h&&JSON.stringify(h.r)===JSON.stringify(r)&&JSON.stringify(h.cfg)===JSON.stringify(c))return;
+  if(h&&h.ms&&JSON.stringify(h.r)===JSON.stringify(r)&&JSON.stringify(h.cfg)===JSON.stringify(c))return;
   if(!h){h={id,date:Date.now()};HIST.unshift(h)}
-  Object.assign(h,{cfg:c,r,s1,s2});HIST=HIST.slice(0,60);saveH();
+  Object.assign(h,{cfg:c,r,s1,s2,ms});HIST=HIST.slice(0,60);saveH();
 }
 const fdate=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 let hdel={};
@@ -284,6 +284,8 @@ function openHistList(){
   VIEW=null;if(es){es.close();es=null}
   $('title').textContent='Matchs précédents';
   const box=$('histList');
+  $('season').innerHTML=seasonTable();$('season').hidden=!HIST.length;
+  const cp=$('copySeason');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(seasonText);toast('Tableau copié : collez-le dans un e-mail.')}catch(e){prompt('Copiez ce texte :',seasonText)}};
   if(!HIST.length){box.innerHTML='<p class="mute">Aucun match enregistré.</p>'}
   else box.innerHTML=HIST.map((h,i)=>`<div class="card hrow"><button class="hopen" data-i="${i}"><span class="mute">${esc(fdate(h.date))}</span><br><b>${esc(h.cfg.c1)} ${h.s1} – ${h.s2} ${esc(h.cfg.c2)}</b></button><button class="hdel" data-i="${i}">Effacer</button></div>`).join('');
   box.querySelectorAll('.hopen').forEach(b=>b.onclick=()=>openHist(HIST[+b.dataset.i]));
@@ -291,6 +293,25 @@ function openHistList(){
     if(!hdel[h.id]||Date.now()-hdel[h.id]>5000){hdel[h.id]=Date.now();b.textContent='Sûr ?';b.classList.add('arm');return}
     HIST=HIST.filter(x=>x!==h);saveH();toast('Match effacé de l\'historique.');openHistList()});
   show('vHist');
+}
+function histMS(h){ // scores par manche (recalculés si besoin)
+  if(h.ms)return h.ms;const c=h.cfg,ms=[];
+  for(let m=0;m<c.tours;m++){let a=0,b=0;for(let i=0;i<c.per;i++){const k=m*c.per+i,x=h.r[1]&&h.r[1][k],y=h.r[2]&&h.r[2][k];
+    if(x&&y){const d=score(fromArr(x),vulOf(k))-score(fromArr(y),vulOf(k)),imp=toImp(d);if(d>0)a+=imp;else if(d<0)b+=imp}}ms.push([a,b])}
+  return ms}
+let seasonText='';
+function seasonTable(){
+  if(!HIST.length)return'';const rows=[...HIST].sort((a,b)=>a.date-b.date);const maxM=Math.max(...rows.map(h=>histMS(h).length));
+  let g=0,p=0,n=0,F=0,A=0;const tl=[];
+  const body=rows.map(h=>{const ms=histMS(h),s1=h.s1,s2=h.s2;F+=s1;A+=s2;const res=s1>s2?'Gagné':s1<s2?'Perdu':'Nul';res==='Gagné'?g++:res==='Perdu'?p++:n++;
+    const d=new Date(h.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+    tl.push(`${d} ${h.cfg.c1} – ${h.cfg.c2} : `+ms.map((m,i)=>`M${i+1} ${m[0]}-${m[1]}`).join(', ')+` · total ${s1}-${s2} · ${res}`);
+    return`<tr><td>${d}</td><td class="adv">${esc(h.cfg.c2)}</td>${Array.from({length:maxM},(_,i)=>`<td>${ms[i]?ms[i][0]+'-'+ms[i][1]:''}</td>`).join('')}<td><b>${s1}-${s2}</b></td><td class="${res==='Gagné'?'win':res==='Perdu'?'lose':''}">${res}</td></tr>`}).join('');
+  seasonText='Récapitulatif des matchs\n'+tl.join('\n')+`\nBilan : ${rows.length} matchs · ${g} gagnés, ${p} perdus, ${n} nuls · IMP marqués ${F}, encaissés ${A} (${F-A>=0?'+':''}${F-A})`;
+  setTimeout(()=>{const b=$('printSeason');if(b)b.onclick=printSeason},0);
+  return`<div class="card" style="padding:12px"><h2>Tableau récapitulatif</h2><div style="overflow-x:auto"><table class="recap"><tr><th>Date</th><th>Adversaire</th>${Array.from({length:maxM},(_,i)=>`<th>M${i+1}</th>`).join('')}<th>Total</th><th>Résultat</th></tr>${body}
+    <tr class="tot"><td colspan="${2+maxM}">${rows.length} match${rows.length>1?'s':''} · ${g} G · ${p} P${n?' · '+n+' N':''}</td><td>${F}-${A}</td><td>${F-A>=0?'+':''}${F-A}</td></tr></table></div>
+    <button class="big go" id="printSeason">Imprimer ou enregistrer en PDF</button><button class="big soft" id="copySeason">Copier le tableau (pour e-mail)</button></div>`;
 }
 function openHist(h){
   VIEW=h;$('title').textContent='Match du '+new Date(h.date).toLocaleDateString('fr-FR');
@@ -321,30 +342,68 @@ function renderBoard(){
   if(ROLE==='cap'&&cfgOk===false)st.push('<span class="pill warn">Pas de réseau : nouvel essai bientôt</span>');
   if(liveState==='err')st.push('<span class="pill warn">Liaison internet coupée : nouvel essai…</span>');
   $('status').innerHTML=VIEW?'':st.join('');
-  let h='',T1=0,T2=0,lines=[];
+  let h='',T1=0,T2=0,lines=[];const MS=[],SW=[];let played=0,w1=0,w2=0,eq=0;
   for(let m=0;m<cfg.tours;m++){
     let a=0,b=0;
     for(let i=0;i<cfg.per;i++){
       const k=m*cfg.per+i,e1=eff(1,k),e2=eff(2,k),v=vulOf(k);
       const s1=e1?score(e1.t,v):null,s2=e2?score(e2.t,v):null;
       let i1='',i2='';
-      if(e1&&e2){const d=s1-s2,imp=toImp(d);if(d>0){a+=imp;i1=imp}else if(d<0){b+=imp;i2=imp}else{i1='0';i2='0'}}
+      if(e1&&e2){const d=s1-s2,imp=toImp(d);played++;if(d>0){a+=imp;i1=imp}else if(d<0){b+=imp;i2=imp}else{i1='0';i2='0'}
+        if(imp>0){d>0?w1++:w2++;SW.push({k,imp,c:d>0?n1:n2})}else eq++}
       const cell=(e,s,n)=>`<td class="cell" data-n="${n}" data-k="${k}">${e?esc(ctxt(e.t))+'<br><b>'+(s>0?'+':'')+s+'</b>'+(e.man?' <span class="man">✎</span>':''):'<span class="mute">—</span>'}</td>`;
       h+=`<tr><td><b>${k+1}</b></td>${cell(e1,s1,1)}${cell(e2,s2,2)}<td><b>${i1}</b></td><td><b>${i2}</b></td></tr>`;
     }
     h+=`<tr class="sub"><td colspan="3">Manche ${m+1}</td><td>${a}</td><td>${b}</td></tr>`;
-    lines.push(`Manche ${m+1} : ${n1} ${a} IMP, ${n2} ${b} IMP`);T1+=a;T2+=b;
+    lines.push(`Manche ${m+1} : ${n1} ${a} IMP, ${n2} ${b} IMP`);MS.push([a,b]);T1+=a;T2+=b;
   }
   h+=`<tr class="tot"><td colspan="3">Total</td><td>${T1}</td><td>${T2}</td></tr>`;
   $('rows').innerHTML=h;$('v1').textContent=T1;$('v2').textContent=T2;
   const vd=T1>T2?`${n1} gagne de ${T1-T2} IMP`:T2>T1?`${n2} gagne de ${T2-T1} IMP`:'Égalité';
   $('verdict').textContent=T1||T2?vd:'Le match commence';
   const pls=[1,2].map(n=>tableLine(cfg,n)&&'Table '+n+' : '+tableLine(cfg,n)).filter(Boolean).join('\n');
-  lastText=`Match ${n1} – ${n2}\n`+(pls?pls+'\n':'')+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`;
-  if(!VIEW)archive(cfg,T1,T2);
+  SW.sort((x,y)=>y.imp-x.imp);const top=SW.slice(0,3);
+  const diff=(a,b)=>a>b?`${n1} +${a-b}`:b>a?`${n2} +${b-a}`:'égalité';
+  $('synth').innerHTML=played?`<h2>Synthèse du match</h2>
+    <table class="syn"><tr><th></th><th>${esc(n1)}</th><th>${esc(n2)}</th><th>Écart</th></tr>
+    ${MS.map((m,i)=>`<tr><td>Manche ${i+1}</td><td>${m[0]}</td><td>${m[1]}</td><td>${esc(diff(m[0],m[1]))}</td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td>${T1}</td><td>${T2}</td><td>${esc(diff(T1,T2))}</td></tr></table>
+    <p><b>${esc(vd)}</b></p>
+    <p>Donnes jouées : ${played} sur ${cfg.per*cfg.tours}<br>Donnes gagnées : ${esc(n1)} ${w1} · ${esc(n2)} ${w2} · égales ${eq}</p>
+    ${top.length?'<p><b>Plus gros écarts</b><br>'+top.map(s=>`Donne ${s.k+1} : ${s.imp} IMP pour ${esc(s.c)}`).join('<br>')+'</p>':''}`:'';
+  $('synth').hidden=!played;
+  lastText=`Match ${n1} – ${n2}\n`+(pls?pls+'\n':'')+lines.join('\n')+`\nTotal : ${n1} ${T1} IMP, ${n2} ${T2} IMP\n${vd}`+
+    (played?`\nDonnes jouées : ${played} · gagnées ${n1} ${w1}, ${n2} ${w2}, égales ${eq}`+(top.length?'\nPlus gros écarts : '+top.map(s=>`donne ${s.k+1} ${s.imp} IMP (${s.c})`).join(', '):''):'');
+  if(!VIEW)archive(cfg,T1,T2,MS);
   if(ROLE==='cap'&&!VIEW)$('rows').querySelectorAll('td.cell').forEach(td=>td.onclick=()=>editCell(+td.dataset.n,+td.dataset.k));
 }
 let lastText='';
+function printHTML(html){const p=$('printArea');p.innerHTML=html;document.body.classList.add('printing');setTimeout(()=>{window.print()},150)}
+addEventListener('afterprint',()=>{document.body.classList.remove('printing');$('printArea').innerHTML=''});
+function printMatch(){
+  const cfg=cfgNow();if(!cfg)return;const n1=cfg.c1,n2=cfg.c2;
+  const date=VIEW?new Date(VIEW.date):new Date();
+  let rows='',T1=0,T2=0;
+  for(let m=0;m<cfg.tours;m++){let a=0,b=0;
+    rows+=`<tr class="mh"><td colspan="8">Manche ${m+1}</td></tr>`;
+    for(let i=0;i<cfg.per;i++){const k=m*cfg.per+i,v=vulOf(k),e1=eff(1,k),e2=eff(2,k),s1=e1?score(e1.t,v):null,s2=e2?score(e2.t,v):null;let i1='',i2='';
+      if(e1&&e2){const d=s1-s2,imp=toImp(d);if(d>0){a+=imp;i1=imp}else if(d<0){b+=imp;i2=imp}else{i1=0;i2=0}}
+      rows+=`<tr><td>${k+1}</td><td>${DEALER[k%4][0]} · ${v==='personne'?'Pers.':v==='tous'?'Tous':v}</td><td>${e1?esc(ctxt(e1.t)):''}</td><td>${e1?s1:''}</td><td>${e2?esc(ctxt(e2.t)):''}</td><td>${e2?s2:''}</td><td><b>${i1}</b></td><td><b>${i2}</b></td></tr>`}
+    rows+=`<tr class="sub"><td colspan="6">Total manche ${m+1}</td><td>${a}</td><td>${b}</td></tr>`;T1+=a;T2+=b}
+  rows+=`<tr class="tot"><td colspan="6">TOTAL DU MATCH</td><td>${T1}</td><td>${T2}</td></tr>`;
+  const vd=T1>T2?`${n1} gagne de ${T1-T2} IMP`:T2>T1?`${n2} gagne de ${T2-T1} IMP`:'Égalité';
+  const a1=cfg.a1||[],a2=cfg.a2||[];
+  printHTML(`<h1>Feuille de match en IMP</h1>
+  <p class="pm">${esc(n1)} contre ${esc(n2)} · ${date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
+  <table class="pl"><tr><th></th><th>Nord-Sud</th><th>Est-Ouest</th></tr>
+  <tr><td><b>Table 1</b></td><td>${esc(a1[0]||'')} – ${esc(a1[1]||'')}<br><i>${esc(n1)}</i></td><td>${esc(a1[2]||'')} – ${esc(a1[3]||'')}<br><i>${esc(n2)}</i></td></tr>
+  <tr><td><b>Table 2</b></td><td>${esc(a2[0]||'')} – ${esc(a2[1]||'')}<br><i>${esc(n2)}</i></td><td>${esc(a2[2]||'')} – ${esc(a2[3]||'')}<br><i>${esc(n1)}</i></td></tr></table>
+  <table class="bd"><tr><th>Donne</th><th>Donneur · Vuln.</th><th>Table 1</th><th>Score NS</th><th>Table 2</th><th>Score NS</th><th>IMP ${esc(n1)}</th><th>IMP ${esc(n2)}</th></tr>${rows}</table>
+  <p class="res">Résultat : ${esc(n1)} ${T1} IMP – ${esc(n2)} ${T2} IMP · <b>${esc(vd)}</b></p>
+  <div class="sig"><div>Signature du capitaine<br>${esc(n1)}</div><div>Signature du capitaine<br>${esc(n2)}</div></div>`);
+}
+function printSeason(){seasonTable();const t=$('season').querySelector('table');if(!t)return;
+  printHTML(`<h1>Récapitulatif des matchs</h1><p class="pm">Imprimé le ${new Date().toLocaleDateString('fr-FR')}</p><table class="bd">${t.innerHTML}</table>`)}
 function editCell(n,k){
   const cfg=C,e=eff(n,k);const t=e?{...e.t}:blankT();
   $('mTitle').textContent=`Donne ${k+1} · Table ${n} · ${VTXT[vulOf(k)]}`;
@@ -398,6 +457,7 @@ setInterval(()=>{if(ROLE==='cap'||ROLE==='voir'){if(ROLE==='cap'&&(!es||es.ready
 
 $('hideCode').onclick=()=>{C.showCode=false;saveC();openBoard()};
 $('showCode').onclick=()=>{C.showCode=true;saveC();openBoard()};
+$('printRes').onclick=printMatch;
 $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);toast('Résultat copié : collez-le dans un SMS ou un e-mail.')}catch(e){prompt('Copiez ce texte :',lastText)}};
 $('editMatch').onclick=()=>setupForm(true);$('editNames').onclick=()=>{setupForm(true);setTimeout(()=>$('players').scrollIntoView({behavior:'smooth'}),50)};
 let newArm=0;

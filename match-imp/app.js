@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='45';
+const VERSION='46';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -575,7 +575,7 @@ function home(){
 }
 $('homeBtn').onclick=home;
 let helpFrom=null,helpTitle='';
-const openHelp=()=>{if($('vHelp').hidden){helpFrom=['vHome','vSetup','vBoard','vJoin','vTable','vHist'].find(v=>!$(v).hidden);helpTitle=$('title').textContent;helpY=scrollY}$('title').textContent='Aide';show('vHelp')};
+const openHelp=()=>{if($('vHelp').hidden){helpFrom=['vHome','vSetup','vBoard','vJoin','vTable','vHist'].find(v=>!$(v).hidden);helpTitle=$('title').textContent;helpY=scrollY}$('title').textContent='Mode opératoire';show('vHelp')};
 let helpY=0;
 $('helpBtn').onclick=openHelp;$('goHelp').onclick=openHelp;
 $('helpBack').onclick=()=>{if(helpFrom&&helpFrom!=='vHome'){show(helpFrom);$('title').textContent=helpTitle;scrollTo(0,helpY)}else home()};$('goHist').onclick=openHistList;

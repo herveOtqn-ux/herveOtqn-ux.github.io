@@ -120,7 +120,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 </style>
 </head>
 <body>
-<header><h1 id="title">Feuille de match IMP</h1><button id="helpBtn">Aide</button><button id="homeBtn" hidden>Accueil</button></header>
+<header><h1 id="title">Feuille de match IMP</h1><button id="helpBtn">Tuto</button><button id="homeBtn" hidden>Accueil</button></header>
 <main>
 
 <!-- ACCUEIL -->
@@ -133,7 +133,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <button class="big soft" id="goResume" hidden>Reprendre le match en cours</button>
     <button class="big danger" id="goDelete" hidden>Effacer ce match</button>
     <button class="big soft" id="goHist" hidden>Matchs précédents</button>
-    <button class="big soft" id="goHelp">Mode d'emploi</button>
+    <button class="big soft" id="goHelp">Mode opératoire (tuto)</button>
   </div>
   <p class="foot">Version <span class="ver"></span> · <a href="ancienne/">ancienne version</a></p>
 </section>
@@ -222,7 +222,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <!-- AIDE -->
 <section id="vHelp" hidden>
   <div class="card help">
-    <h2>Mode d'emploi</h2>
+    <h2>Mode opératoire (tuto)</h2>
     <p>Il faut <b>un téléphone par table</b> et <b>un appareil pour le capitaine</b> (Mac ou téléphone).</p>
     <h3>1. Installer l'appli (une seule fois)</h3>
     <ul><li><b>Téléphone Android</b> : dans Chrome, toucher <b>⋮</b> en haut à droite, puis <b>« Ajouter à l'écran d'accueil »</b>.</li>
@@ -310,7 +310,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

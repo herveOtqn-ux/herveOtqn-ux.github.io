@@ -119,6 +119,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <div class="chips" id="perChips"></div>
     <label>Nombre de manches</label>
     <div class="chips" id="toursChips"></div>
+    <button type="button" class="big soft" id="impBtn" style="margin-top:16px">Importer les feuilles du comité (PDF)</button>
+    <input type="file" id="impFile" accept="application/pdf,.pdf" multiple hidden>
+    <p class="mute" id="impMsg"></p>
     <p class="mute" style="margin-top:14px">Notez une fois les joueurs de chaque équipe : l'appli s'en souvient pour les prochains matchs. Ensuite, choisissez qui joue à chaque place.</p>
     <div class="roster"><h2 id="r1t" style="margin-top:22px"></h2>
       <div class="plist" id="r1list"></div>
@@ -224,7 +227,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

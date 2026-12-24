@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='39';
+const VERSION='40';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,7 +123,35 @@ const rkey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 function findRoster(name){const k=rkey(name);if(!k)return null;if(ROST[k])return ROST[k];if(k.length<4)return null;
   const hit=Object.keys(ROST).find(x=>x.includes(k)||k.includes(x));return hit?ROST[hit]:null}
 function clubList(){const dl=$('clubs');if(dl)dl.innerHTML=Object.keys(RNAME).map(k=>`<option value="${esc(RNAME[k])}">`).join('')}
-const SEATTEAM=[1,1,2,2,2,2,1,1]; // équipe de chaque place : a1n a1s a1e a1o a2n a2s a2e a2o
+const SEATTEAM=[1,1,2,2,2,2,1,1];
+/* ---------- import des feuilles de match FFB (PDF) ---------- */
+let pdfLib=null;
+function loadPdf(){if(pdfLib)return pdfLib;pdfLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';ok(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;ko()};document.head.appendChild(s)});return pdfLib}
+async function pdfText(file){const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let t='';
+  for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();for(const it of c.items)t+=(it.str||'')+(it.hasEOL?'\n':' ')}return t}
+const cleanClub=s=>s.replace(/\s+/g,' ').trim().replace(/^(bridge club|club de bridge|club)( (de|du|des|d'))? /i,'').replace(/^(de|du) /i,'');
+function parseFFB(t){
+  t=t.replace(/[ \t]+/g,' ');
+  const iR=t.search(/Équipe reçue/);const mH=t.match(/Équipe receveuse\s*\[([^\]]+)\]/),mA=t.match(/Équipe reçue\s*\[([^\]]+)\]/);
+  if(iR<0||!mH||!mA)return null;
+  const pl=[],re=/([A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ'\- ]*[A-ZÀ-ÖØ-Þ] [A-Z]\.)\s*Licence\s*\d+/g;let m;
+  while((m=re.exec(t)))pl.push({n:m[1].trim(),home:m.index<iR});
+  const tour=(t.match(/Tour (\d+)/)||[])[1]||'',date=(t.match(/Tour \d+ • (\d\d\/\d\d\/\d{4})/)||[])[1]||'';
+  return{tour,date,teams:[{c:cleanClub(mH[1]),j:pl.filter(p=>p.home).map(p=>p.n)},{c:cleanClub(mA[1]),j:pl.filter(p=>!p.home).map(p=>p.n)}]};
+}
+function mergeTeam(c,list){const k=rkey(c);if(!k||!list.length)return;const cur=ROST[k]||[];
+  for(const p of list)if(!cur.some(x=>x.toLowerCase()===p.toLowerCase()))cur.push(p.slice(0,60));ROST[k]=cur.slice(0,30);if(!RNAME[k])RNAME[k]=c.slice(0,60)}
+async function importFFB(files,done){
+  const msg=$('impMsg');msg.textContent='Lecture des feuilles…';let ok=0,bad=0;const seen=new Set(),lines=[];
+  for(const f of files){try{const r=parseFFB(await pdfText(f));if(!r){bad++;continue}ok++;
+    for(const tm of r.teams){mergeTeam(tm.c,tm.j);seen.add(RNAME[rkey(tm.c)]||tm.c)}
+    lines.push([+r.tour||99,(r.tour?'Tour '+r.tour:'')+(r.date?' · '+r.date:'')+' : '+r.teams[0].c+' – '+r.teams[1].c])}catch(e){bad++}}
+  lines.sort((a,b)=>a[0]-b[0]);
+  sv('imp2-rosters',ROST);sv('imp2-clubnames',RNAME);
+  msg.innerHTML=ok?`<b>${ok} feuille${ok>1?'s':''} importée${ok>1?'s':''}</b>, ${seen.size} équipes enregistrées.`+(bad?` ${bad} fichier${bad>1?'s':''} non reconnu${bad>1?'s':''}.`:'')+'<br>'+lines.map(l=>esc(l[1])).join('<br>'):'Aucune feuille de match FFB reconnue dans ces fichiers.';
+  if(ok&&done)done();
+} // équipe de chaque place : a1n a1s a1e a1o a2n a2s a2e a2o
 function setupForm(edit){
   const c=edit?C:{c1:C&&C.c1||'',c2:'',per:C&&C.per||8,tours:C&&C.tours||2,a1:['','','',''],a2:['','','','']};
   $('setupNote').hidden=edit||!C;if(C&&!edit)$('setupNote').textContent='Le match précédent ('+C.c1+' – '+C.c2+') sera remplacé. Les tables devront taper le nouveau code.';
@@ -156,6 +184,10 @@ function setupForm(edit){
   const club=t=>()=>{lab();const r=findRoster($('c'+t).value);if(!R[t].length&&r){R[t]=[...r];drawRoster(t);drawSeats()}};
   $('c1').oninput=lab;$('c2').oninput=lab;$('c1').onchange=club(1);$('c2').onchange=club(2);
   lab();drawRoster(1);drawRoster(2);drawSeats();
+  $('impMsg').textContent='';$('impFile').value='';
+  $('impBtn').onclick=()=>$('impFile').click();
+  $('impFile').onchange=()=>{const fs=[...$('impFile').files];if(fs.length)importFFB(fs,()=>{clubList();
+    for(const t of[1,2]){const r=findRoster($('c'+t).value);if(r){for(const p of r)if(!R[t].includes(p))R[t].push(p);drawRoster(t)}}drawSeats()})};
   let per=c.per,tours=c.tours;
   const dp=()=>chips($('perChips'),PERS.map(n=>[n,String(n)]),per,v=>{per=v;dp()});
   const dt=()=>chips($('toursChips'),TOURS.map(n=>[n,String(n)]),tours,v=>{tours=v;dt()});

@@ -1,0 +1,25 @@
+{
+  "name": "Score Bridge",
+  "short_name": "Score Bridge",
+  "description": "Marque au bridge et tournois Howell Hérédia, résultats des tables en direct.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4eddb",
+  "theme_color": "#0b5c3c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -93,6 +93,9 @@ select{width:100%;font-size:19px;padding:13px 12px;border:2px solid var(--line);
 .win{color:var(--ok);font-weight:700}.lose{color:var(--red);font-weight:700}
 #synth p{margin:10px 0}
 .tlab{margin:14px 0 0;font-size:18px}
+.help h3{font-size:19px;margin:20px 0 6px;color:var(--felt)}.help li{margin:6px 0}.help ol,.help ul{padding-left:22px}
+.htab td,.htab th{text-align:left;font-size:15px;vertical-align:top}
+header button+button{margin-left:6px}
 details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 #printArea{display:none}
 @media print{
@@ -117,7 +120,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 </style>
 </head>
 <body>
-<header><h1 id="title">Feuille de match IMP</h1><button id="homeBtn" hidden>Accueil</button></header>
+<header><h1 id="title">Feuille de match IMP</h1><button id="helpBtn">Aide</button><button id="homeBtn" hidden>Accueil</button></header>
 <main>
 
 <!-- ACCUEIL -->
@@ -130,6 +133,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <button class="big soft" id="goResume" hidden>Reprendre le match en cours</button>
     <button class="big danger" id="goDelete" hidden>Effacer ce match</button>
     <button class="big soft" id="goHist" hidden>Matchs précédents</button>
+    <button class="big soft" id="goHelp">Mode d'emploi</button>
   </div>
   <p class="foot">Version <span class="ver"></span> · <a href="ancienne/">ancienne version</a></p>
 </section>
@@ -215,6 +219,50 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
   <div id="histList"></div>
 </section>
 
+<!-- AIDE -->
+<section id="vHelp" hidden>
+  <div class="card help">
+    <h2>Mode d'emploi</h2>
+    <p>Il faut <b>un téléphone par table</b> et <b>un appareil pour le capitaine</b> (Mac ou téléphone).</p>
+    <h3>1. Installer l'appli (une seule fois)</h3>
+    <ul><li><b>Téléphone Android</b> : dans Chrome, toucher <b>⋮</b> en haut à droite, puis <b>« Ajouter à l'écran d'accueil »</b>.</li>
+    <li><b>Mac</b> : dans Safari, menu <b>Fichier → « Ajouter au Dock »</b>.</li></ul>
+    <p>Tous les appareils doivent avoir la même <b>version</b> (indiquée en bas de l'accueil).</p>
+    <h3>2. Le capitaine crée le match</h3>
+    <ol><li>Toucher <b>« Je suis le capitaine »</b>.</li>
+    <li>Taper <b>votre club</b> et le <b>club adverse</b>.</li>
+    <li>Toucher le nombre de <b>donnes par manche</b> et de <b>manches</b>.</li>
+    <li>Les joueurs : <b>« Importer les feuilles du comité »</b> (PDF), ou taper chaque joueur puis <b>« Ajouter »</b>.</li>
+    <li><b>Placer les joueurs</b> de la manche 1. La manche 2 se remplit toute seule (les paires adverses changent de table) ; on peut la modifier.</li>
+    <li>Toucher <b>« Créer le match »</b> : un <b>code de 8 caractères</b> s'affiche.</li></ol>
+    <h3>3. Chaque table rejoint le match</h3>
+    <ol><li>Toucher <b>« Je suis à une table »</b>.</li>
+    <li>Taper le <b>code</b> du capitaine (ou scanner son QR code avec l'appareil photo).</li>
+    <li>Toucher <b>Table 1</b> ou <b>Table 2</b>.</li></ol>
+    <p>Le capitaine adverse tape le même code puis touche <b>« Voir la feuille »</b>.</p>
+    <h3>4. Pendant le match</h3>
+    <ol><li>À la table, après chaque donne : <b>contrat</b>, <b>couleur</b>, <b>joué par</b>, <b>contre</b>, <b>résultat</b>.</li>
+    <li>Toucher <b>« Valider la donne »</b>. Le message « Bien reçu par le capitaine » le confirme.</li></ol>
+    <p><b>Une erreur ?</b> Toucher le numéro de la donne en bas de l'écran, corriger, puis <b>« Enregistrer la correction »</b>.</p>
+    <p><b>Chez le capitaine</b>, la feuille se remplit toute seule. Il peut toucher une case pour corriger ou saisir un résultat.</p>
+    <h3>5. À la fin du match</h3>
+    <ul><li><b>La synthèse</b> s'affiche sous la feuille : manches, total, vainqueur, segments joués.</li>
+    <li><b>« Imprimer ou enregistrer en PDF »</b> : la feuille complète sur une page A4. Sur Mac : <b>PDF → Enregistrer au format PDF</b>.</li>
+    <li><b>« Copier le résultat »</b> pour un SMS ou un e-mail.</li>
+    <li><b>« Matchs précédents »</b> (accueil) : tous les matchs et le tableau récapitulatif.</li>
+    <li>Match suivant : <b>« Je suis le capitaine »</b> crée un nouveau match avec un nouveau code.</li></ul>
+    <h3>En cas de souci</h3>
+    <table class="htab"><tr><th>Problème</th><th>Solution</th></tr>
+    <tr><td>« Code inconnu »</td><td>Vérifier le code : 8 caractères, sans O ni I.</td></tr>
+    <tr><td>Une donne n'arrive pas</td><td>Vérifier internet sur le téléphone. L'appli renvoie toute seule.</td></tr>
+    <tr><td>La table n'a pas suivi le nouveau match</td><td>Fermer l'appli et la rouvrir.</td></tr>
+    <tr><td>Versions différentes</td><td>Fermer et rouvrir l'appli sur l'appareil en retard.</td></tr>
+    <tr><td>Une table sans téléphone</td><td>Le capitaine touche les cases de sa feuille.</td></tr></table>
+    <p class="mute">Les résultats envoyés par internet sont chiffrés : seuls les appareils qui ont le code du match peuvent les lire.</p>
+    <button class="big go" id="helpBack">Retour</button>
+  </div>
+</section>
+
 <!-- TABLE : REJOINDRE -->
 <section id="vJoin" hidden>
   <div class="card">
@@ -262,7 +310,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=44"></script>
+<script src="app.js?v=45"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

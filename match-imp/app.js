@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='44';
+const VERSION='45';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,7 +81,7 @@ const saveC=()=>sv('imp2-cap',C),saveT=()=>sv('imp2-tab',T),saveV=()=>sv('imp2-v
 /* ---------- petits outils d'interface ---------- */
 let toastTimer;function toast(m,ms=3500){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,ms)}
 function chips(el,items,cur,onPick){el.innerHTML='';for(const[v,lab,cls,dis]of items){const b=document.createElement('button');b.type='button';b.textContent=lab;if(cls)b.className=cls;if(v===cur)b.classList.add('on');if(dis)b.disabled=true;b.onclick=()=>onPick(v);el.appendChild(b)}}
-function show(view){for(const v of['vHome','vSetup','vBoard','vJoin','vTable','vHist'])$(v).hidden=v!==view;$('homeBtn').hidden=view==='vHome';$('footVer').hidden=view==='vHome';scrollTo(0,0)}
+function show(view){for(const v of['vHome','vSetup','vBoard','vJoin','vTable','vHist','vHelp'])$(v).hidden=v!==view;$('homeBtn').hidden=view==='vHome';$('footVer').hidden=view==='vHome';scrollTo(0,0)}
 document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
 const appUrl=()=>location.href.split('#')[0].split('?')[0];
 const SEATS=['a1n','a1s','a1e','a1o','a2n','a2s','a2e','a2o'];
@@ -573,7 +573,12 @@ function home(){
   if(can)$('goResume').textContent=ROLE==='cap'?'Reprendre ma feuille de capitaine ('+C.c1+' – '+C.c2+')':ROLE==='tab'?'Reprendre la table '+T.n+' ('+T.c1+' – '+T.c2+')':'Reprendre la feuille du match';
   show('vHome');
 }
-$('homeBtn').onclick=home;$('goHist').onclick=openHistList;
+$('homeBtn').onclick=home;
+let helpFrom=null,helpTitle='';
+const openHelp=()=>{if($('vHelp').hidden){helpFrom=['vHome','vSetup','vBoard','vJoin','vTable','vHist'].find(v=>!$(v).hidden);helpTitle=$('title').textContent;helpY=scrollY}$('title').textContent='Aide';show('vHelp')};
+let helpY=0;
+$('helpBtn').onclick=openHelp;$('goHelp').onclick=openHelp;
+$('helpBack').onclick=()=>{if(helpFrom&&helpFrom!=='vHome'){show(helpFrom);$('title').textContent=helpTitle;scrollTo(0,helpY)}else home()};$('goHist').onclick=openHistList;
 let delArm=0;
 $('goDelete').onclick=async()=>{
   if(Date.now()-delArm>5000){delArm=Date.now();$('goDelete').textContent='Touchez encore pour effacer définitivement';return}

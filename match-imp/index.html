@@ -190,6 +190,11 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <button class="big soft" id="hideCode">Masquer le code</button>
   </div>
   <button class="big soft" id="showCode" hidden>Afficher le code du match</button>
+  <div class="card" id="playCard" hidden>
+    <h2>Vous jouez aussi ?</h2>
+    <p class="mute">Utilisez ce téléphone pour saisir les donnes de votre table. Votre feuille de capitaine reste accessible.</p>
+    <div class="duo" style="grid-template-columns:1fr 1fr"><button class="big go" id="play1" style="margin:0">Table 1</button><button class="big go" id="play2" style="margin:0">Table 2</button></div>
+  </div>
   <div class="card">
     <div class="status" id="status"></div>
     <div class="score">
@@ -250,6 +255,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <ol><li>Toucher <b>« Je suis à une table »</b>.</li>
     <li>Taper le <b>code</b> du capitaine (ou scanner son QR code avec l'appareil photo).</li>
     <li>Toucher <b>Table 1</b> ou <b>Table 2</b>.</li></ol>
+    <p><b>Le capitaine joue aussi ?</b> Sur sa feuille, il touche <b>Table 1</b> ou <b>Table 2</b> sous « Vous jouez aussi ? ». Ensuite, un bouton permet de passer de sa table à sa feuille.</p>
     <p>Le capitaine adverse tape le même code puis touche <b>« Voir la feuille »</b>.</p>
     <h3>4. Pendant le match</h3>
     <ol><li>À la table, après chaque donne : <b>contrat</b>, <b>couleur</b>, <b>joué par</b>, <b>contre</b>, <b>résultat</b>.</li>
@@ -322,7 +328,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="printArea"></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

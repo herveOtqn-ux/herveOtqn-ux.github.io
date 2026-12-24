@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='51';
+const VERSION='52';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -327,13 +327,13 @@ function seasonTable(){
     <button class="big go" id="printSeason">Imprimer ou enregistrer en PDF</button><button class="big soft" id="copySeason">Copier le tableau (pour e-mail)</button></div>`;
 }
 function openHist(h){
-  VIEW=h;$('toTab').hidden=true;$('title').textContent='Match du '+new Date(h.date).toLocaleDateString('fr-FR');
+  VIEW=h;$('toTab').hidden=true;$('playCard').hidden=true;$('title').textContent='Match du '+new Date(h.date).toLocaleDateString('fr-FR');
   $('capBtns').hidden=true;$('tapHint').hidden=true;$('codeCard').hidden=true;$('showCode').hidden=true;$('histBack').hidden=false;
   show('vBoard');renderBoard();
 }
 $('histBack').onclick=openHistList;
 function openBoard(){
-  VIEW=null;$('histBack').hidden=true;$('toTab').hidden=!(ROLE==='cap'&&T&&C&&T.code===C.code);if(T)$('toTab').textContent='Saisir les donnes de la table '+T.n;
+  VIEW=null;$('histBack').hidden=true;$('toTab').hidden=!(ROLE==='cap'&&T&&C&&T.code===C.code);$('playCard').hidden=!(ROLE==='cap'&&C&&!(T&&T.code===C.code));if(T)$('toTab').textContent='Saisir les donnes de la table '+T.n;
   const cap=ROLE==='cap',cfg=cfgNow();
   $('title').textContent=cap?'Feuille du capitaine':'Feuille du match';
   $('capBtns').hidden=!cap;$('tapHint').hidden=!cap;
@@ -597,6 +597,8 @@ $('goDelete').onclick=async()=>{
 $('goCap').onclick=()=>setupForm(false);
 $('goJoin').onclick=()=>{$('pickCard').hidden=true;$('joinMsg').textContent='';$('codeIn').value='';show('vJoin');setTimeout(()=>$('codeIn').focus(),100)};
 $('goResume').onclick=()=>{if(C){setRole('cap');openBoard()}else if(V){setRole('voir');openBoard()}};
+const playAt=n=>{T={code:C.code,n,mid:C.mid,b:{},cur:0,pend:false,c1:C.c1,c2:C.c2,a1:C.a1,a2:C.a2,L:C.L,per:C.per,tours:C.tours};saveT();setRole('tab');openTable();toast('Ce téléphone sert aussi de table '+n+'. Votre feuille de capitaine reste accessible.',5000)};
+$('play1').onclick=()=>playAt(1);$('play2').onclick=()=>playAt(2);
 $('toCap').onclick=()=>{setRole('cap');openBoard()};$('toTab').onclick=()=>{setRole('tab');openTable()};
 $('goResumeTab').onclick=()=>{if(T){setRole('tab');openTable()}};
 

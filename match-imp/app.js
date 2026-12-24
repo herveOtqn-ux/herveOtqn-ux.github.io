@@ -1,6 +1,6 @@
 {
 /* Feuille de match IMP – version simple */
-const VERSION='37';
+const VERSION='38';
 const FB=window.IMP_FB||'https://match-imp-viry-default-rtdb.europe-west1.firebasedatabase.app/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -117,16 +117,40 @@ function entryUI(box,t,k,onChange){
 const blankT=()=>({l:undefined,c:3,d:'NS',x:0,r:0});
 
 /* =================== CAPITAINE =================== */
+let ROST=ld('imp2-rosters')||{};const rkey=s=>String(s||'').trim().toLowerCase();
+const SEATTEAM=[1,1,2,2,2,2,1,1]; // équipe de chaque place : a1n a1s a1e a1o a2n a2s a2e a2o
 function setupForm(edit){
   const c=edit?C:{c1:C&&C.c1||'',c2:'',per:C&&C.per||8,tours:C&&C.tours||2,a1:['','','',''],a2:['','','','']};
   $('setupNote').hidden=edit||!C;if(C&&!edit)$('setupNote').textContent='Le match précédent ('+C.c1+' – '+C.c2+') sera remplacé. Les tables devront taper le nouveau code.';
   $('setupTitle').textContent=edit?'Modifier le match':'Nouveau match';
   $('saveSetup').textContent=edit?'Enregistrer':'Créer le match';
   $('c1').value=c.c1;$('c2').value=c.c2;
-  SEATS.forEach((id,i)=>$(id).value=((i<4?c.a1:c.a2)||[])[i%4]||'');
+  const seatVal=SEATS.map((id,i)=>((i<4?c.a1:c.a2)||[])[i%4]||'');
+  const R={1:[...(ROST[rkey(c.c1)]||[])],2:[...(ROST[rkey(c.c2)]||[])]};
+  seatVal.forEach((v,i)=>{if(v&&!R[SEATTEAM[i]].includes(v))R[SEATTEAM[i]].push(v)});
+  const cur=()=>SEATS.map(id=>$(id).value);
+  const drawSeats=()=>{
+    const vals=cur().map((v,i)=>v||seatVal[i]);seatVal.fill('');
+    SEATS.forEach((id,i)=>{const t=SEATTEAM[i],sel=$(id),v=vals[i];
+      const taken=new Set(vals.filter((x,k)=>k!==i&&x&&SEATTEAM[k]===t));
+      sel.innerHTML=`<option value="">${['Nord','Sud','Est','Ouest'][i%4]} : choisir…</option>`+R[t].map(n=>`<option${taken.has(n)?' disabled':''}${n===v?' selected':''}>${esc(n)}</option>`).join('');
+      if(!R[t].length)sel.innerHTML=`<option value="">${['Nord','Sud','Est','Ouest'][i%4]} : ajoutez d'abord les joueurs</option>`;
+      sel.onchange=drawSeats;});
+  };
+  const drawRoster=t=>{
+    const box=$('r'+t+'list');
+    box.innerHTML=R[t].length?R[t].map((n,i)=>`<span class="pname">${esc(n)}<button type="button" data-i="${i}" aria-label="Retirer ${esc(n)}">✕</button></span>`).join(''):'<span class="mute">Aucun joueur pour l\'instant.</span>';
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{R[t].splice(+b.dataset.i,1);drawRoster(t);drawSeats()});
+  };
+  const add=t=>{const inp=$('r'+t+'in'),n=inp.value.trim().replace(/\s+/g,' ').slice(0,60);if(!n)return;
+    if(!R[t].some(x=>x.toLowerCase()===n.toLowerCase()))R[t].push(n);inp.value='';inp.focus();drawRoster(t);drawSeats()};
+  for(const t of[1,2]){$('r'+t+'add').onclick=()=>add(t);$('r'+t+'in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add(t)}};$('r'+t+'in').value=''}
   const lab=()=>{const c1=$('c1').value.trim()||'votre club',c2=$('c2').value.trim()||'club adverse';
+    $('r1t').textContent='Joueurs de '+c1;$('r2t').textContent='Joueurs de '+c2;
     $('l1ns').textContent='Nord-Sud : '+c1;$('l1eo').textContent='Est-Ouest : '+c2;$('l2ns').textContent='Nord-Sud : '+c2;$('l2eo').textContent='Est-Ouest : '+c1};
-  $('c1').oninput=lab;$('c2').oninput=lab;lab();
+  const club=t=>()=>{lab();const k=rkey($('c'+t).value);if(!R[t].length&&ROST[k]){R[t]=[...ROST[k]];drawRoster(t);drawSeats()}};
+  $('c1').oninput=lab;$('c2').oninput=lab;$('c1').onchange=club(1);$('c2').onchange=club(2);
+  lab();drawRoster(1);drawRoster(2);drawSeats();
   let per=c.per,tours=c.tours;
   const dp=()=>chips($('perChips'),PERS.map(n=>[n,String(n)]),per,v=>{per=v;dp()});
   const dt=()=>chips($('toursChips'),TOURS.map(n=>[n,String(n)]),tours,v=>{tours=v;dt()});
@@ -134,14 +158,17 @@ function setupForm(edit){
   $('saveSetup').onclick=()=>{
     const c1=$('c1').value.trim(),c2=$('c2').value.trim();
     if(!c1||!c2){toast('Indiquez le nom des deux clubs.');return}
-    const v=SEATS.map(id=>$(id).value.trim());const miss=SEATS.find((id,i)=>!v[i]);
-    if(miss){toast('Indiquez les 4 joueurs de chaque table.');$(miss).focus();return}
+    if(rkey(c1)===rkey(c2)){toast('Les deux clubs doivent avoir des noms différents.');return}
+    const v=cur();const miss=SEATS.find((id,i)=>!v[i]);
+    if(miss){toast('Choisissez les 4 joueurs de chaque table.');$(miss).focus();return}
+    ROST[rkey(c1)]=R[1].slice(0,30);ROST[rkey(c2)]=R[2].slice(0,30);sv('imp2-rosters',ROST);
     const a1=v.slice(0,4),a2=v.slice(4);
     if(edit){Object.assign(C,{c1,c2,per,tours,a1,a2})}
     else{C={code:newCode(),mid:newMid(),c1,c2,per,tours,a1,a2,man:{1:{},2:{}},showCode:true};D={mid:C.mid,t:{1:{},2:{}},seen:{1:0,2:0}};saveD()}
     $('toast').hidden=true;saveC();setRole('cap');publishCfg();openBoard();
   };
   show('vSetup');
+  if(!edit&&c.c1)club(1)();
 }
 let cfgOk=null;
 async function publishCfg(){

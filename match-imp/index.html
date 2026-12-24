@@ -79,6 +79,12 @@ tr.tot td{background:var(--felt);color:#fff;font-weight:800}
 .hopen{flex:1;text-align:left;background:none;border:0;font-size:18px;color:var(--ink);padding:4px;cursor:pointer}
 .hdel{border:2px solid var(--red);color:var(--red);background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700}
 .hdel.arm{background:var(--red);color:#fff}
+select{width:100%;font-size:19px;padding:13px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.pname{display:inline-flex;align-items:center;gap:6px;background:#eef3ef;border-radius:999px;padding:6px 6px 6px 14px;font-size:17px}
+.pname button{border:0;background:#fff;border-radius:999px;width:30px;height:30px;font-size:15px;color:var(--red);cursor:pointer}
+.radd{display:flex;gap:8px}.radd input{flex:1}
+.radd button{border:0;border-radius:12px;background:var(--felt);color:#fff;font-size:17px;font-weight:700;padding:0 16px}
 details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 </style>
 </head>
@@ -113,13 +119,20 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
     <div class="chips" id="perChips"></div>
     <label>Nombre de manches</label>
     <div class="chips" id="toursChips"></div>
+    <p class="mute" style="margin-top:14px">Notez une fois les joueurs de chaque équipe : l'appli s'en souvient pour les prochains matchs. Ensuite, choisissez qui joue à chaque place.</p>
+    <div class="roster"><h2 id="r1t" style="margin-top:22px"></h2>
+      <div class="plist" id="r1list"></div>
+      <div class="radd"><input type="text" id="r1in" maxlength="60" placeholder="Prénom et nom" autocomplete="off"><button type="button" id="r1add">Ajouter</button></div></div>
+    <div class="roster"><h2 id="r2t" style="margin-top:22px"></h2>
+      <div class="plist" id="r2list"></div>
+      <div class="radd"><input type="text" id="r2in" maxlength="60" placeholder="Prénom et nom" autocomplete="off"><button type="button" id="r2add">Ajouter</button></div></div>
     <div id="players">
-    <h2 style="margin-top:22px">Joueurs – Table 1</h2>
-    <label id="l1ns"></label><div class="duo"><input type="text" id="a1n" maxlength="60" placeholder="Nord : prénom et nom" autocomplete="off"><input type="text" id="a1s" maxlength="60" placeholder="Sud : prénom et nom" autocomplete="off"></div>
-    <label id="l1eo"></label><div class="duo"><input type="text" id="a1e" maxlength="60" placeholder="Est : prénom et nom" autocomplete="off"><input type="text" id="a1o" maxlength="60" placeholder="Ouest : prénom et nom" autocomplete="off"></div>
-    <h2 style="margin-top:22px">Joueurs – Table 2</h2>
-    <label id="l2ns"></label><div class="duo"><input type="text" id="a2n" maxlength="60" placeholder="Nord : prénom et nom" autocomplete="off"><input type="text" id="a2s" maxlength="60" placeholder="Sud : prénom et nom" autocomplete="off"></div>
-    <label id="l2eo"></label><div class="duo"><input type="text" id="a2e" maxlength="60" placeholder="Est : prénom et nom" autocomplete="off"><input type="text" id="a2o" maxlength="60" placeholder="Ouest : prénom et nom" autocomplete="off"></div>
+    <h2 style="margin-top:22px">Table 1</h2>
+    <label id="l1ns"></label><div class="duo"><select id="a1n"></select><select id="a1s"></select></div>
+    <label id="l1eo"></label><div class="duo"><select id="a1e"></select><select id="a1o"></select></div>
+    <h2 style="margin-top:22px">Table 2</h2>
+    <label id="l2ns"></label><div class="duo"><select id="a2n"></select><select id="a2s"></select></div>
+    <label id="l2eo"></label><div class="duo"><select id="a2e"></select><select id="a2o"></select></div>
     </div>
     <button class="big go" id="saveSetup">Créer le match</button>
   </div>
@@ -211,7 +224,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--felt);padding:6px 0}
 <div id="toast" hidden></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="app.js?v=37"></script>
+<script src="app.js?v=38"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

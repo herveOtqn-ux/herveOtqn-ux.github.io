@@ -71,6 +71,29 @@ body .menu .stop b{color:var(--red)}
 #back{margin-bottom:10px;color:var(--accent)}
 </style>
 <main id="p-accueil" hidden><div class="menu" id="menu"></div></main>
+<main id="p-admin" hidden><div id="dir">
+  <h2>Joueurs de la FFB</h2>
+  <div class="sum" id="dirSum"></div>
+  <label class="btn big filebtn">Choisir le fichier de la FFB<input type="file" id="file"></label>
+  <p class="lab">Fichier Excel ou CSV contenant le numéro de licence, le nom et le prénom.</p>
+  <p id="impMsg" role="status"></p>
+  <details class="nm" id="cols" hidden><summary id="colsSum"></summary>
+    <p>Indiquez où se trouve chaque information :</p>
+    <label>Licence<select class="fld" id="cL"></select></label><label>Nom<select class="fld" id="cN"></select></label><label>Prénom<select class="fld" id="cP"></select></label>
+    <button class="btn big" id="colsGo">Importer avec ces colonnes</button>
+  </details>
+  <button class="btn" id="admGo" style="width:100%"></button>
+  <div id="dirBox"><h2 style="margin-top:22px">Chercher un joueur</h2>
+    <input class="fld" id="dirQ" type="search" autocomplete="off" placeholder="Nom ou licence" aria-label="Chercher un joueur, par nom ou par licence">
+    <ul id="dirL"></ul></div>
+  <details class="nm"><summary>Autres outils</summary>
+    <p>Coller une liste : copiez les colonnes licence, nom et prénom, puis collez-les ici.</p>
+    <textarea class="fld" id="paste" aria-label="Liste des joueurs à ajouter" placeholder="Licence   Nom   Prénom"></textarea>
+    <button class="btn" id="imp" style="width:100%;margin-bottom:12px">Ajouter ces joueurs</button>
+    <div class="two"><button class="btn" id="dirCopy">Copier la liste</button><button class="btn" id="dirDel">Effacer la liste</button></div>
+  </details>
+  <p class="lab" style="margin-top:16px">Seuls la licence, le nom et le prénom sont gardés, uniquement sur cet appareil. La liste n’est jamais envoyée sur internet.</p>
+</div></main>
 
 <style>
 .names{display:grid;gap:10px 16px;margin-bottom:20px}
@@ -82,6 +105,10 @@ body .menu .stop b{color:var(--red)}
 .pl .ok{border-color:var(--accent);font-weight:700}
 .pl p{grid-column:1/-1;margin:0;font-size:14px;color:var(--red);font-weight:600}
 .pl p:empty{display:none}
+#dir h2{margin-top:0}#dir .big{margin-bottom:8px}#impMsg{font-weight:600}#impMsg:empty{display:none}#impMsg.bad{color:var(--red)}
+#cols label{display:block;font-weight:600;margin-bottom:10px}#cols .fld{display:block;margin-top:4px}
+#dirL{list-style:none;margin:6px 0 0;padding:0}#dirL li{display:grid;grid-template-columns:1fr auto 44px;gap:10px;align-items:center;border-top:1px solid var(--line);min-height:46px;overflow-wrap:anywhere}
+#dirL li:first-child{border-top:0}#dirL span{color:var(--muted)}#dirL button{border:0;background:none;color:var(--muted);font-size:22px;min-height:44px}
 #dir textarea{min-height:110px;margin-bottom:8px;resize:vertical}
 #dir p{margin:0 0 10px;font-size:15px}
 .filebtn{display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
@@ -157,14 +184,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <p class="lab">Donnes par tour</p><div class="seg wraps block" id="hM"></div></div>
     <div class="sum" id="hSum"></div>
     <p id="warn" role="status"></p>
-    <details class="nm" id="dir" style="margin:0 0 18px"><summary id="dirSum"></summary>
-      <p>Dans votre liste d’adhérents (Excel, Numbers), copiez les colonnes licence, nom et prénom, puis collez-les ici. Vous pouvez aussi choisir un fichier CSV.</p>
-      <textarea class="fld" id="paste" aria-label="Liste des joueurs à ajouter" placeholder="Licence   Nom   Prénom"></textarea>
-      <div class="two"><button class="btn" id="imp">Ajouter ces joueurs</button><label class="btn filebtn">Choisir un fichier CSV<input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"></label></div>
-      <p id="impMsg" role="status" style="margin-top:12px;font-weight:600"></p>
-      <div class="two"><button class="btn" id="dirCopy">Copier le fichier</button><button class="btn" id="dirDel">Effacer le fichier</button></div>
-      <p class="lab" style="margin-top:12px">Seuls la licence, le nom et le prénom sont gardés, uniquement sur cet appareil.</p>
-    </details>
+    <button class="btn" id="dirGo" style="width:100%;margin-bottom:18px"></button>
     <h2>Les paires</h2>
     <p class="lab">Tapez la licence, le nom s’affiche. Les noms sont facultatifs.</p>
     <div id="slot1"><div class="names" id="names"></div></div>
@@ -2717,47 +2737,170 @@ const DKEY = 'score-bridge-joueurs';
 let dir = {};
 try { dir = JSON.parse(localStorage.getItem(DKEY)) || {}; } catch (e) {}
 const saveDir = () => { try { localStorage.setItem(DKEY, JSON.stringify(dir)); return true; } catch (e) { return false; } };
-const lic = x => String(x).replace(/\D/g, '').replace(/^0+/, ''); // Excel supprime les zéros de tête
+const lic = x => String(x).replace(/[.,]0+$/, '').replace(/\D/g, '').replace(/^0+/, ''); // Excel supprime les zéros de tête
 const full = k => Object.hasOwn(dir, k) ? dir[k].filter(Boolean).join(' ') : '';
 const plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-function readList(txt) {
-  const rows = txt.replace(/^\uFEFF/, '').split(/\r?\n/).filter(x => x.trim());
-  if (!rows.length) return [];
-  const sep = ['\t', ';', ','].map(c => [rows.reduce((a, r) => a + r.split(c).length - 1, 0), c]).sort((a, b) => b[0] - a[0])[0];
-  const T = rows.map(r => (sep[0] ? r.split(sep[1]) : r.trim().split(/\s+/)).map(x => x.trim().replace(/^"|"$/g, '').trim()));
-  const h = T.slice(0, 5).findIndex(r => r.some(x => /licen/.test(plain(x)) && !/\d{4}/.test(x)) && r.some(x => /nom/.test(plain(x))));
-  let cl = -1, cn = -1, cp = -1;
-  if (h >= 0) {
-    const H = T[h].map(plain);
-    cl = H.findIndex(x => /licen/.test(x) && /(^n|num|code)/.test(x)); if (cl < 0) cl = H.findIndex(x => /licen/.test(x));
-    cp = H.findIndex(x => /^prenom/.test(x));
-    cn = H.findIndex(x => /^nom/.test(x)); if (cn < 0) cn = H.findIndex((x, i) => /nom/.test(x) && i !== cp);
-  } else {
-    const W = Math.max(...T.map(r => r.length)), rate = (i, f) => T.filter(r => f(r[i] || '')).length / T.length;
-    const C = seq(0, W - 1); cl = C.find(i => rate(i, x => /^\d[\d ]{3,9}$/.test(x)) > .6) ?? -1;
-    const L = C.filter(i => i !== cl && rate(i, x => /^[^\d@]{2,}$/.test(x) && !/^(m|mr|mme|mlle|madame|monsieur)\.?$/i.test(x)) > .6); cn = L[0] ?? -1; cp = L[1] ?? -1;
+// Texte (CSV ou copier-coller) -> lignes de cellules
+function textRows(txt) {
+  txt = txt.replace(/^\uFEFF/, '').replace(/^sep=(.)\r?\n/i, '');
+  const some = txt.split(/\r?\n/).filter(x => x.trim()).slice(0, 50);
+  const sep = ['\t', ';', ','].map(c => [some.reduce((a, r) => a + r.split(c).length - 1, 0), c]).sort((a, b) => b[0] - a[0])[0];
+  if (!sep[0]) return txt.split(/\r?\n/).map(r => r.trim().split(/\s+/)).filter(r => r[0]);
+  const T = []; let r = [], c = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const x = txt[i];
+    if (q) { if (x !== '"') c += x; else if (txt[i + 1] === '"') { c += x; i++; } else q = false; }
+    else if (x === '"' && !c.trim()) { q = true; c = ''; }
+    else if (x === sep[1]) { r.push(c); c = ''; }
+    else if (x === '\n' || x === '\r') { r.push(c); T.push(r); r = []; c = ''; }
+    else c += x;
   }
-  if (cl < 0 || cn < 0) return [];
-  return T.slice(h + 1).map(r => [lic(r[cl] || ''), r[cn] || '', cp >= 0 ? r[cp] || '' : '']).filter(r => r[0].length >= 3 && r[0].length <= 10 && r[1]);
+  r.push(c); T.push(r); return T;
 }
-function importList(txt) {
-  const L = readList(txt);
-  if (!L.length) { $('impMsg').textContent = 'Aucun joueur trouvé. Il faut une colonne licence et une colonne nom.'; return; }
-  L.forEach(([k, n, p]) => dir[k] = [n, p]);
-  const ok = saveDir(); hw.pl.flat().forEach(q => { if (q.l && !q.n) q.n = full(lic(q.l)); });
-  $('paste').value = ''; $('impMsg').textContent = L.length + ' joueur' + (L.length > 1 ? 's lus' : ' lu') + '. Exemple : licence ' + L[0][0] + ', ' + full(L[0][0]) + '.' + (ok ? '' : ' Attention, cet appareil refuse de les enregistrer.');
-  drawDir(); render();
+// Fichier Excel .xlsx : archive zip contenant du XML
+const oops = fr => Object.assign(new Error(fr), {fr});
+async function unzip(b) {
+  const v = new DataView(b), u = new Uint8Array(b), F = {}; let e = b.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw Error('zip');
+  for (let n = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true); n--;) {
+    const z = v.getUint32(p + 20, true), l = v.getUint16(p + 28, true), o = v.getUint32(p + 42, true), m = v.getUint16(p + 10, true);
+    F[new TextDecoder().decode(u.subarray(p + 46, p + 46 + l))] = async () => {
+      const a = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), d = u.subarray(a, a + z);
+      return m ? new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(d);
+    };
+    p += 46 + l + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return F;
+}
+const colOf = r => [...r.replace(/\d+$/, '')].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1;
+const numTxt = x => /^-?[\d.]+(e[+-]?\d+)?$/i.test(x) ? String(+x) : x;
+async function xlsxRows(b) {
+  const F = await unzip(b), xml = async n => new DOMParser().parseFromString(await F[n](), 'text/xml'), N = Object.keys(F);
+  if (N.some(n => /\.iwa$|^Index/.test(n))) throw oops('C’est un fichier Numbers. Dans Numbers : Fichier, Exporter vers, Excel. Puis choisissez ce nouveau fichier.');
+  const all = (x, t) => [...x.getElementsByTagNameNS('*', t)], ph = x => all(x, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const ss = N.find(n => /sharedStrings\.xml$/i.test(n)), S = ss ? all(await xml(ss), 'si').map(ph) : [], out = [];
+  for (const n of N.filter(n => /worksheets\/[^/]+\.xml$/i.test(n)).sort()) out.push(all(await xml(n), 'row').map(r => {
+    const L = []; let at = 0;
+    all(r, 'c').forEach(c => { const ref = c.getAttribute('r'), t = c.getAttribute('t'), w = all(c, 'v')[0], x = w ? w.textContent : ''; if (ref) at = colOf(ref);
+      L[at++] = t === 's' ? S[+x] || '' : t === 'inlineStr' ? ph(c) : t === 'str' ? x : numTxt(x); });
+    return Array.from(L, x => x || '');
+  }));
+  if (!out.length) throw Error('xlsx');
+  return out;
+}
+// Ancien fichier Excel .xls (BIFF, dans un conteneur OLE)
+function xlsRows(b) {
+  const v = new DataView(b), u = new Uint8Array(b), sz = 1 << v.getUint16(30, true), END = 0xFFFFFFFA, at = n => (n + 1) * sz, per = sz / 4;
+  const D = []; for (let i = 0; i < 109; i++) D.push(v.getUint32(76 + 4 * i, true));
+  for (let x = v.getUint32(68, true), g = v.getUint32(72, true); x < END && g-- > 0; x = v.getUint32(at(x) + sz - 4, true)) for (let i = 0; i < per - 1; i++) D.push(v.getUint32(at(x) + 4 * i, true));
+  const fat = n => v.getUint32(at(D[Math.floor(n / per)]) + 4 * (n % per), true);
+  const join = P => { const o = new Uint8Array(P.reduce((a, x) => a + x.length, 0)); let i = 0; P.forEach(x => { o.set(x, i); i += x.length; }); return o; };
+  const chain = s => { const P = []; for (let g = b.byteLength / sz + 1; s < END && g-- > 0; s = fat(s)) P.push(u.subarray(at(s), at(s) + sz)); return join(P); };
+  const dirs = chain(v.getUint32(48, true)), dv = new DataView(dirs.buffer), E = [];
+  for (let p = 0; p + 128 <= dirs.length; p += 128) E.push([new TextDecoder('utf-16le').decode(dirs.subarray(p, p + Math.max(0, dv.getUint16(p + 64, true) - 2))), dv.getUint32(p + 116, true), dv.getUint32(p + 120, true)]);
+  const wb = E.find(x => /^(workbook|book)$/i.test(x[0])); if (!wb) throw Error('xls');
+  let W;
+  if (wb[2] >= v.getUint32(56, true)) W = chain(wb[1]).slice(0, wb[2]);
+  else { const M = chain(E[0][1]), mf = new DataView(chain(v.getUint32(60, true)).buffer), P = []; for (let x = wb[1], g = 100; x < END && g-- > 0; x = mf.getUint32(4 * x, true)) P.push(M.subarray(x * 64, x * 64 + 64)); W = join(P).slice(0, wb[2]); }
+  const w = new DataView(W.buffer), out = [], S = [], ansi = new TextDecoder('windows-1252'), u16 = new TextDecoder('utf-16le'); let cur = null, ver = 8, f = null;
+  const put = (r, c, x) => { if (cur) { (cur[r] = cur[r] || [])[c] = String(x); } };
+  const str = p => { const n = w.getUint16(p, true); return ver < 8 ? ansi.decode(W.subarray(p + 2, p + 2 + n)) : W[p + 2] & 1 ? u16.decode(W.subarray(p + 3, p + 3 + 2 * n)) : String.fromCharCode(...W.subarray(p + 3, p + 3 + n)); };
+  const rk = p => { const x = w.getInt32(p, true); let d; if (x & 2) d = x >> 2; else { const t = new DataView(new ArrayBuffer(8)); t.setInt32(0, x & ~3); d = t.getFloat64(0); } return x & 1 ? d / 100 : d; };
+  for (let p = 0; p + 4 <= W.length;) {
+    const t = w.getUint16(p, true), n = w.getUint16(p + 2, true), d = p + 4, r = n > 3 ? w.getUint16(d, true) : 0, c = n > 3 ? w.getUint16(d + 2, true) : 0; p = d + n;
+    if (t === 0x2F) throw oops('Ce fichier est protégé par un mot de passe. Enregistrez-le sans mot de passe, puis réessayez.');
+    if (t === 0x809) { ver = w.getUint16(d, true) >= 0x600 ? 8 : 5; if (w.getUint16(d + 2, true) === 0x10) out.push(cur = []); else cur = null; }
+    else if (t === 0xFC) {
+      const G = [W.subarray(d, p)]; while (p + 4 <= W.length && w.getUint16(p, true) === 0x3C) { const m = w.getUint16(p + 2, true); G.push(W.subarray(p + 4, p + 4 + m)); p += 4 + m; }
+      let g = 0, i = 8; const u8 = () => { while (g < G.length && i >= G[g].length) { g++; i = 0; } if (g >= G.length) throw Error('sst'); return G[g][i++]; }, n16 = () => u8() | u8() << 8;
+      for (let k = w.getUint32(d + 4, true); k--;) {
+        let m = n16(), fl = u8(), x = '', skip = 0; if (fl & 8) skip += 4 * n16(); if (fl & 4) skip += n16() + 65536 * n16();
+        while (m--) { if (i >= G[g].length) { g++; i = 0; fl = u8(); } x += String.fromCharCode(fl & 1 ? n16() : u8()); }
+        while (skip--) u8(); S.push(x);
+      }
+    }
+    else if (t === 0xFD) put(r, c, S[w.getUint32(d + 6, true)] || '');
+    else if (t === 0x204 || t === 0xD6) put(r, c, str(d + 6));
+    else if (t === 0x203) put(r, c, w.getFloat64(d + 6, true));
+    else if (t === 0x27E) put(r, c, rk(d + 6));
+    else if (t === 0xBD) for (let k = 0; k < (n - 6) / 6; k++) put(r, c + k, rk(d + 6 + 6 * k));
+    else if (t === 6) { if (w.getUint16(d + 12, true) === 0xFFFF) f = W[d + 6] ? null : [r, c]; else put(r, c, w.getFloat64(d + 6, true)); }
+    else if (t === 0x207 && f) { put(f[0], f[1], str(d)); f = null; }
+  }
+  return out.map(T => Array.from(T, r => Array.from(r || [], x => x || '')).filter(r => r.length));
+}
+async function readFile(f) {
+  if (f.size > 3e7) throw oops('Ce fichier est trop gros. Exportez seulement les joueurs de votre club ou de votre comité.');
+  const b = await f.arrayBuffer(), u = new Uint8Array(b), is = (...x) => x.every((y, i) => u[i] === y);
+  if (is(0x50, 0x4B)) return xlsxRows(b);
+  if (is(0xD0, 0xCF, 0x11, 0xE0)) return xlsRows(b);
+  if (is(0x25, 0x50, 0x44, 0x46)) throw oops('C’est un PDF. Il faut le fichier Excel ou CSV.');
+  let t;
+  if (is(0xFF, 0xFE)) t = new TextDecoder('utf-16le').decode(b); else try { t = new TextDecoder('utf-8', {fatal: true}).decode(b); } catch (x) { t = new TextDecoder('windows-1252').decode(b); }
+  if (!/^\s*</.test(t.slice(0, 200).replace(/^\uFEFF/, ''))) return [textRows(t)];
+  // Page web ou XML enregistré sous le nom .xls
+  if (/<\?mso-application|urn:schemas-microsoft-com:office:spreadsheet"/.test(t.slice(0, 2000)) && !/<html/i.test(t.slice(0, 2000)))
+    return [...new DOMParser().parseFromString(t.trim(), 'text/xml').getElementsByTagNameNS('*', 'Table')].map(T => [...T.getElementsByTagNameNS('*', 'Row')].map(r => { const L = []; let at = 0; [...r.getElementsByTagNameNS('*', 'Cell')].forEach(c => { const i = [...c.attributes].find(a => a.localName === 'Index'); if (i) at = i.value - 1; L[at++] = c.textContent; }); return Array.from(L, x => x || ''); }));
+  return [...new DOMParser().parseFromString(t, 'text/html').querySelectorAll('table')].map(T => [...T.rows].map(r => [...r.cells].map(c => c.textContent)));
+}
+// Trouve les colonnes licence, nom et prénom : par leur titre, sinon par leur contenu
+function findCols(T) {
+  const NOT = /type|date|saison|etat|statut|club|comite|entite|categorie|annee|montant|prix|mail|tel/, both = x => /\bprenoms?\b.*\bnom\b|\bnom\b.*\bprenom/.test(x);
+  const isL = x => /licen|ffb|adherent/.test(x) && !NOT.test(x) && !/\bnom|prenom/.test(x), isN = x => /\bnom\b|patronyme/.test(x) && !NOT.test(x) && !/naissance|jeune/.test(x);
+  const h = T.slice(0, 15).findIndex(r => { const H = r.map(plain); return H.filter(x => x && !/\d{4}/.test(x)).length > 1 && (H.some(isN) || H.some(isL) && H.some(x => /nom|joueur/.test(x))); });
+  const H = h < 0 ? [] : T[h].map(plain), B = T.slice(h + 1, h + 301).filter(r => r.some(x => x)), W = B.reduce((a, r) => Math.max(a, r.length), 0), C = W ? seq(0, W - 1) : [];
+  const rate = (i, f) => B.filter(r => f(r[i] || '')).length / (B.length || 1), dig = x => /^\d{4,9}([.,]0+)?$/.test(x.replace(/\s/g, ''));
+  let cl = C.filter(i => isL(H[i] || '')).sort((a, b) => rate(b, dig) - rate(a, dig))[0] ?? -1; if (cl < 0 || rate(cl, dig) < .2) cl = C.find(i => !NOT.test(H[i] || '') && !/postal|naissance/.test(H[i] || '') && rate(i, x => dig(x) && lic(x).length > 3) > .6) ?? -1;
+  let cn = H.findIndex(both), cp = -1;
+  if (cn < 0) { cp = H.findIndex(x => /^prenom/.test(x)); cn = H.indexOf('nom'); if (cn < 0) cn = H.findIndex((x, i) => i !== cp && isN(x)); }
+  if (cn < 0) {
+    const L = C.filter(i => i !== cl && i !== cp && !NOT.test(H[i] || '') && rate(i, x => /^[^\d@]{2,}$/.test(x) && !/^(m|mr|mme|mlle|madame|monsieur)\.?$/i.test(x)) > .6);
+    cn = L[0] ?? -1; if (cp < 0 && h < 0) cp = L[1] ?? -1;
+  }
+  return {h, cl, cn, cp};
+}
+const pick3 = (T, c) => { const M = new Map(); if (c.cl >= 0 && c.cn >= 0) T.slice(c.h + 1).forEach(r => { const k = lic(r[c.cl] || ''); if (k.length >= 3 && k.length <= 10 && r[c.cn]) M.set(k, [r[c.cn], c.cp >= 0 ? r[c.cp] || '' : '']); }); return M; };
+let impT = null, impC = null, impOld = null;
+const say = (t, bad) => { $('impMsg').textContent = t; $('impMsg').classList.toggle('bad', !!bad); };
+function importSheets(L) {
+  L = L.map(T => T.map(r => r.map(x => String(x).replace(/\s+/g, ' ').trim())).filter(r => r.some(x => x))).filter(T => T.length);
+  if (!L.length) { $('cols').hidden = true; return say('Ce fichier est vide.', true); }
+  const T = L.map(T => [pick3(T, findCols(T)).size, T.length, T]).sort((a, b) => b[0] - a[0] || b[1] - a[1])[0][2];
+  impOld = dir; importRows(T, findCols(T));
+}
+function importRows(T, c, man) {
+  impT = T; impC = c;
+  const M = pick3(T, c), W = Math.max(...T.slice(0, 300).map(r => r.length)), old = impOld || dir, ex = i => T.slice(c.h + 1).map(r => r[i]).find(Boolean) || 'vide';
+  [['cL', c.cl], ['cN', c.cn], ['cP', c.cp]].forEach(([id, v]) => { $(id).replaceChildren(...[[-1, id === 'cP' ? 'Aucune, ou avec le nom' : 'Choisir…'], ...seq(0, W - 1).map(i => [i, (c.h >= 0 && T[c.h][i] ? T[c.h][i] : 'Colonne ' + (i + 1)) + ' (ex. ' + ex(i).slice(0, 24) + ')'])].map(([a, b]) => { const o = el('option', b); o.value = a; return o; })); $(id).value = v; });
+  $('cols').hidden = W < 2; $('cols').open = !M.size && W > 1; $('colsSum').textContent = M.size ? 'Les noms ne sont pas les bons ?' : 'Choisir les colonnes';
+  if (!M.size) { dir = old; saveDir(); drawDir(); return say(man ? 'Aucun joueur trouvé avec ces colonnes. Essayez-en d’autres.' : W > 1 ? 'Je ne reconnais pas les colonnes. Indiquez-les ci-dessous.' : 'Aucun joueur trouvé. Il faut une colonne licence et une colonne nom.', true); }
+  let add = 0, upd = 0; dir = {...old};
+  M.forEach((x, k) => { if (!Object.hasOwn(old, k)) add++; else if (old[k].join('|') !== x.join('|')) upd++; dir[k] = x; });
+  const ok = saveDir(), [k] = M.keys(); hw.pl.flat().forEach(q => { if (q.l && !q.n) q.n = full(lic(q.l)); });
+  $('paste').value = ''; say(fmt(M.size) + ' joueur' + (M.size > 1 ? 's lus' : ' lu') + ' : ' + fmt(add) + ' nouveau' + (add > 1 ? 'x' : '') + (upd ? ', ' + fmt(upd) + ' mis à jour' : '') + '. Exemple : ' + full(k) + ', licence ' + k + '.' + (ok ? '' : ' Attention, cet appareil refuse de les enregistrer.'), !ok);
+  drawDir(); render(); toast('Joueurs importés', () => { dir = old; saveDir(); say(''); $('cols').hidden = true; drawDir(); render(); });
 }
 function drawDir() {
-  const K = Object.keys(dir); $('dirSum').textContent = K.length ? 'Fichier des joueurs (' + K.length + ')' : 'Ajouter le fichier des joueurs';
-  $('dirCopy').disabled = $('dirDel').disabled = !K.length;
-  $('known').replaceChildren(...K.map(k => { const o = el('option'); o.value = full(k); o.label = k; return o; }).sort((a, b) => a.value.localeCompare(b.value, 'fr')));
+  const K = Object.keys(dir), n = K.length; $('dirSum').replaceChildren(el('b', n ? fmt(n) + ' joueur' + (n > 1 ? 's' : '') : 'Aucun joueur'), n ? 'Tapez une licence à l’inscription : le nom s’affiche.' : 'Importez le fichier une seule fois : il reste sur cet appareil.');
+  $('dirGo').textContent = n ? 'Liste des joueurs (' + fmt(n) + ')' : 'Importer les joueurs de la FFB';
+  $('dirCopy').disabled = $('dirDel').disabled = !n; $('dirBox').hidden = !n; drawFound();
+  $('known').replaceChildren(...(n > 3000 ? [] : K).map(k => { const o = el('option'); o.value = full(k); o.label = k; return o; }).sort((a, b) => a.value.localeCompare(b.value, 'fr')));
+}
+function drawFound() {
+  const q = plain($('dirQ').value), W = q.split(/\s+/), F = q.length < 2 ? [] : Object.keys(dir).filter(k => { const x = plain(full(k)) + ' ' + k; return W.every(w => x.includes(/^0+\d/.test(w) ? w.replace(/^0+/, '') : w)); });
+  $('dirL').replaceChildren(...F.map(k => [full(k), k]).sort((a, b) => a[0].localeCompare(b[0], 'fr')).slice(0, 30).map(([n, k]) => {
+    const li = el('li'), x = el('button', '×'); x.setAttribute('aria-label', 'Retirer ' + n);
+    x.onclick = () => { const old = dir, {[k]: gone, ...rest} = dir; dir = rest; saveDir(); drawDir(); toast(n + ' retiré de la liste', () => { dir = old; saveDir(); drawDir(); }); };
+    li.append(el('b', n), el('span', k), x); return li; }));
+  if (q.length > 1 && !F.length) $('dirL').append(el('li', 'Aucun joueur trouvé'));
+  if (F.length > 30) $('dirL').append(el('li', 'Et ' + fmt(F.length - 30) + ' autres : précisez le nom'));
 }
 function notes() {
   const all = hw.pl.slice(0, hw.n).flat(), cnt = {}; all.forEach(q => { const k = lic(q.l); if (k) cnt[k] = (cnt[k] || 0) + 1; });
   [...$('names').querySelectorAll('.pl')].forEach((d, i) => { const q = all[i], k = lic(q.l), [a, b, m] = d.children;
     b.classList.toggle('ok', !!q.n && q.n === full(k));
-    m.textContent = k && cnt[k] > 1 ? 'Ce joueur est inscrit deux fois.' : k.length >= 5 && !Object.hasOwn(dir, k) ? (q.n ? '' : 'Licence absente du fichier : tapez le nom, il sera retenu.') : ''; });
+    m.textContent = k && cnt[k] > 1 ? 'Ce joueur est inscrit deux fois.' : k.length >= 5 && !Object.hasOwn(dir, k) ? (q.n ? '' : 'Licence absente de la liste : tapez le nom, il sera retenu.') : ''; });
 }
 const seq = (a, z) => Array.from({length: z - a + 1}, (_, i) => a + i);
 // Toutes les places d'un tour : {t, ns, eo, first, last, bye}
@@ -3137,16 +3280,18 @@ choices($('hM'), [1,2,3,4,5,6,7,8].map(n => [n, n]), m => { hw.m = m; set({}); }
 choices($('view'), [['rank', 'Classement'], ['board', 'Donne par donne']], v => { hw.view = v; set({}); });
 $('nLess').onclick = () => conf(hw.n - 1); $('nMore').onclick = () => conf(hw.n + 1);
 $('dPrev').onclick = () => { hw.b--; set({}); }; $('dNext').onclick = () => { hw.b++; set({}); };
-$('imp').onclick = () => importList($('paste').value);
+$('imp').onclick = () => importSheets([textRows($('paste').value)]);
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const b = await f.arrayBuffer(); let t;
-  try { t = new TextDecoder('utf-8', {fatal: true}).decode(b); } catch (x) { t = new TextDecoder('windows-1252').decode(b); }
-  if (t.startsWith('PK')) { $('impMsg').textContent = 'C’est un fichier Excel : ouvrez-le, copiez les colonnes et collez-les ici.'; return; }
-  importList(t);
+  say('Lecture du fichier…');
+  try { importSheets(await readFile(f)); } catch (x) { $('cols').hidden = true; say(x.fr || 'Ce fichier ne peut pas être lu. Ouvrez-le dans Excel, enregistrez-le au format .xlsx, puis réessayez.', true); }
 };
+$('colsGo').onclick = () => { if (impOld) dir = impOld; importRows(impT, {h: impC.h, cl: +$('cL').value, cn: +$('cN').value, cp: +$('cP').value}, true); };
+$('dirQ').oninput = drawFound;
+$('dirGo').onclick = () => { set({tab: 'admin'}); scrollTo(0, 0); };
+$('admGo').onclick = () => { joining = false; set({tab: 'howell'}); scrollTo(0, 0); };
 $('dirCopy').onclick = () => copy(['Licence\tNom\tPrénom', ...Object.entries(dir).map(([k, v]) => [k, ...v].join('\t'))].join('\n'), 'Fichier copié');
-$('dirDel').onclick = () => { const old = dir; dir = {}; saveDir(); $('impMsg').textContent = ''; drawDir(); notes(); toast('Fichier effacé', () => { dir = old; saveDir(); drawDir(); render(); }); };
+$('dirDel').onclick = () => { const old = dir; dir = {}; saveDir(); say(''); $('cols').hidden = true; drawDir(); notes(); toast('Liste effacée', () => { dir = old; saveDir(); drawDir(); render(); }); };
 $('home').onclick = () => { set({tab: 'accueil'}); scrollTo(0, 0); };
 $('back').onclick = () => { set({tab: st.ord === 'donne' && !DEV ? 'feuille' : 'howell'}); scrollTo(0, 0); };
 $('hStart').onclick = () => { hw.on = true; hw.pv = true; hw.fin = null; hw.cur = 0; hw.b = 1; hw.res = {}; hw.view = 'rank'; const x = tablesOf(0).find(y => !y.bye); set({t: x.t, r: 0, b: x.first, ord: 'table', diff: 0, d: 0}); scrollTo(0, 0); };
@@ -3191,6 +3336,7 @@ function drawMenu() {
       clearTimeout(armT); armed = 0; const b = $(DEV ? 'dQuit' : 'hStop'); b.dataset.ok = 1; b.onclick();
     }, armed ? 'stop armed' : 'stop']);
   }
+  if (!DEV) { const k = Object.keys(dir).length; L.push(['Administration', k ? 'Joueurs de la FFB : ' + fmt(k) + ' dans la liste' : 'Importer les joueurs depuis le fichier de la FFB', go('admin')]); }
   $('menu').replaceChildren(...L.map(([a, b, f, c], i) => { const k = el('button', null, c || (i ? '' : 'main')); k.append(el('b', a), el('span', b)); k.onclick = f; return k; }));
 }
 function render() {
@@ -3234,7 +3380,7 @@ function render() {
   }
   $('det').replaceChildren(...L.map(([a, b]) => { const d = el('div'); d.append(el('dt', a), el('dd', sg(b))); return d; }));
 
-  ['accueil', ...PAGES].forEach(t => { $('p-' + t).hidden = t !== st.tab; if (t !== 'accueil') $('t-' + t).setAttribute('aria-selected', t === st.tab); });
+  ['accueil', 'admin', ...PAGES].forEach(t => { $('p-' + t).hidden = t !== st.tab; if (PAGES.includes(t)) $('t-' + t).setAttribute('aria-selected', t === st.tab); });
   if (st.tab === 'accueil') drawMenu();
   $('home').hidden = st.tab === 'accueil'; $('back').hidden = !hw.on;
   if (st.tab === 'howell') drawHowell();
@@ -3243,7 +3389,8 @@ function render() {
   $('count').textContent = sheet.length && !hw.on ? '(' + sheet.length + ')' : '';
   if (st.tab === 'feuille') hw.on ? drawHwSheet() : drawSheet();
   if (st.tab === 'bareme') drawTables();
-  const tabs = hw.on ? (DEV || st.tab === 'accueil' || st.tab === 'calcul' ? [] : ['howell', 'feuille']) : st.tab === 'accueil' || st.tab === 'howell' ? [] : ['calcul', 'feuille', 'bareme'];
+  $('admGo').textContent = hw.on ? 'Revenir au tournoi' : 'Inscrire les paires';
+  const tabs = st.tab === 'admin' ? [] : hw.on ? (DEV || st.tab === 'accueil' || st.tab === 'calcul' ? [] : ['howell', 'feuille']) : st.tab === 'accueil' || st.tab === 'howell' ? [] : ['calcul', 'feuille', 'bareme'];
   PAGES.forEach(t => $('t-' + t).hidden = !tabs.includes(t)); document.querySelector('.tabs').hidden = !tabs.length;
   $('t-howell').textContent = 'Tables'; $('t-feuille').firstChild.textContent = hw.on ? 'Classement ' : 'Feuille ';
   $('prep').classList.toggle('joining', joining);

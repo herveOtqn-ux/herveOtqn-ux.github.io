@@ -67,6 +67,9 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
 body .menu .stop b{color:var(--red)}
 .menu .armed{border:2px solid var(--red)}
 #prep.joining>:not(#join),#prep:not(.joining)>#join{display:none}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.tabs2 button{min-height:62px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:700;font-size:18px}.tabs2 button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.cards p.dn{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-top:1px solid var(--line);padding-top:3px}
+#cNet{margin:0 0 12px}#cNet.ok,#dNet.ok{color:var(--accent)}
 #ffbSet{margin:-6px 0 18px;line-height:1.45;font-weight:400}#ffbSet b{color:var(--ink)}
 #warn{color:var(--red);font-weight:600;margin:-8px 0 18px}
 #back{margin-bottom:10px;color:var(--accent)}
@@ -170,12 +173,11 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <button class="btn" id="dQuit">Quitter ce tournoi</button>
   </div>
   <div id="prep">
-    <div id="join"><h2>Rejoindre un tournoi</h2>
-      <p class="lab">Code donné par l’organisateur</p><input class="fld code" id="jCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD 2345" aria-label="Code du tournoi">
-      <p class="lab" style="margin-top:14px">Ce téléphone suit</p><div class="seg" id="jRole"></div>
-      <p class="lab" style="margin-top:14px">Numéro</p><div class="seg wraps block" id="jNum"></div>
-      <div id="jLineBox" hidden><p class="lab">Votre ligne</p><div class="seg block" id="jLine"></div></div>
-      <button class="btn big" id="jGo">Rejoindre</button><p id="jMsg" role="status" style="margin:0 0 12px;font-weight:600"></p>
+    <div id="join"><h2>Je suis à une table</h2>
+      <div id="jStep1"><p class="lab">Code du capitaine (8 lettres et chiffres)</p><input class="fld code" id="jCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD 2345" aria-label="Code du tournoi">
+      <button class="btn big" id="jGo" style="margin-top:12px">Valider</button></div>
+      <div id="jStep2" hidden><p style="font-weight:600">Vous êtes à quelle table ?</p><div class="tabs2" id="jNum"></div><button class="btn" id="jBack">Autre code</button></div>
+      <p id="jMsg" role="status" style="margin:0 0 12px;font-weight:600"></p>
     </div>
     <h2>Nouveau tournoi</h2>
     <div class="seg block" id="typ"></div>
@@ -195,6 +197,13 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
   </div>
   <div id="live">
     <div class="sum" id="lSum"></div>
+    <details class="nm live" id="phones" style="margin:0 0 14px"><summary id="phSum">Un téléphone par table</summary>
+      <div id="noLink"><p>Chaque table note ses donnes sur son téléphone et vous les envoie en direct.</p><button class="btn big" id="mkCode">Créer le code du tournoi</button></div>
+      <div id="linked"><p>Envoyez le tournoi aux tables : elles touchent le lien et choisissent leur table. Elles peuvent aussi scanner ce code, ou le taper.</p><button class="btn big" id="share">Envoyer par SMS ou WhatsApp</button><div class="codebig" id="codeBig"></div><div id="qr"></div>
+      <p style="font-weight:600;margin-bottom:6px">Vous jouez aussi ? Votre table :</p><div class="seg wraps block" id="myT"></div></div>
+    </details>
+    <p class="lab net live" id="oNet" role="status"></p>
+    <button class="btn big" id="myGo" hidden></button>
     <p class="lab">Tour</p><div class="seg wraps block" id="rounds"></div>
     <div class="next" id="next" role="status"></div>
     <div class="seg block" id="by2"></div>
@@ -202,10 +211,6 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <ul class="places" id="places"></ul>
     <div id="rest"></div>
     <button class="btn big" id="nextR"></button>
-    <details class="nm live" id="phones"><summary>Relier les téléphones</summary>
-      <div id="noLink"><p>Chaque paire ou chaque table voit alors où aller et envoie ses résultats ici, en direct.</p><button class="btn big" id="mkCode">Créer le code du tournoi</button></div>
-      <div id="linked"><p>Sur chaque téléphone : scannez ce code, ou ouvrez cette page et touchez « Rejoindre un tournoi ».</p><div class="codebig" id="codeBig"></div><div id="qr"></div><p class="lab net" id="oNet" role="status"></p><button class="btn" id="copyLink">Copier le lien</button></div>
-    </details>
     <button class="btn" id="hStop" style="width:100%">Terminer le tournoi</button>
     <details class="nm" id="more2"><summary>Autres outils</summary>
     <button class="btn" id="copyMv">Copier les déplacements</button>
@@ -258,6 +263,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
 <main id="p-calcul" role="tabpanel" aria-labelledby="t-calcul">
   <button class="btn" id="back">‹ Revenir au tournoi</button>
   <p class="lab" id="where"></p>
+  <p class="lab" id="cNet" role="status" hidden></p>
   <section class="hero" aria-live="polite">
     <div class="head" id="head"></div>
     <button class="round" id="less" aria-label="Une levée de moins">−</button>
@@ -2698,7 +2704,7 @@ function down(n, vul, d) {
 const points = (l, c, diff, vul, d) => diff < 0 ? -down(-diff, vul, d) : made(l, suit(c).v, suit(c).sa, diff, vul, d).total;
 
 // ---------- état ----------
-// Un téléphone relié à un tournoi garde ses données à part de celles de l'organisateur
+// Un téléphone relié à un tournoi garde ses données à part de celles du capitaine
 const ORGKEY = 'score-bridge-v2', DEVKEY = 'score-bridge-appareil';
 let DEV = false, net = null; // net = {code, role, n, dirty, gone}
 try { const o = JSON.parse(localStorage.getItem(ORGKEY)); DEV = sessionStorage.getItem('sb-dev') === '1' || (!!localStorage.getItem(DEVKEY) && !(o && o.hw && o.hw.on)); DEV = DEV && !!localStorage.getItem(DEVKEY); } catch (e) {}
@@ -3075,6 +3081,7 @@ function drawCards() {
     const sh = tablesOf(hw.cur).filter(y => y.t !== x.t && y.first === x.first && !y.bye).map(y => y.t + 1);
     c.append(el('p', d + (sh.length ? ', à partager avec la table ' + sh.join(' et ') : '')));
     if (x.order) c.lastChild.append(el('small', 'Ordre de jeu : ' + x.order.join(', ') + '. Passez chaque étui joué à la table ' + x.pass + '.'));
+    seq(x.first, x.last).forEach(b => { const r = hw.res[key(x.r, x.t, b)]; if (!r) return; const v = nsOf(r), l = el('p', null, 'dn'); l.append(el('span', b + ' : ' + (r.pass ? 'Passe' : line(r) + ' par ' + SEATS[r.by])), el('b', v ? (v > 0 ? 'NS ' : 'EO ') + fmt(Math.abs(v)) : '0')); c.append(l); });
     if (!m) c.className = 'ok'; c.onclick = () => go(x.r, x.t, missing(x)[0] || x.first, 'table'); return c;
   }));
 }
@@ -3248,19 +3255,26 @@ async function tick() {
 function takeCfg(c) { Object.assign(hw, {tv: c.tv || 1, mode: c.mode, n: c.n, R: c.R, m: c.m}); c.p.forEach((a, i) => hw.pl[i] = a.map(n => ({l: '', n}))); }
 function netInfo() {
   if (!net) return; const w = Object.keys(net.dirty).length;
-  const t = net.over ? 'L’organisateur a terminé ce tournoi.' : state === 'ko' ? 'Pas de connexion. Les résultats sont gardés et partiront dès le retour d’internet.' : w ? 'Envoi en cours…' : state === 'ok' ? 'En direct, tout est à jour.' : 'Connexion…';
-  $('oNet').textContent = t; $('dNet').textContent = t + (DEV ? ' Code ' + showCode(net.code) + '.' : '');
+  const n = Object.keys(hw.res).length, bad = state === 'ko';
+  const t = net.over ? 'Le capitaine a terminé ce tournoi.' : bad ? 'Pas de connexion. Les résultats sont gardés et partiront dès le retour d’internet.' : w ? (DEV ? 'Envoi au capitaine…' : 'Envoi en cours…') : state === 'ok' ? (DEV ? (n ? '✓ Bien envoyé au capitaine' : '✓ Relié au capitaine') : 'En direct : ' + (n ? n + ' résultat' + (n > 1 ? 's reçus ou notés' : ' reçu ou noté') : 'en attente des tables')) : 'Connexion…';
+  $('oNet').textContent = t; $('cNet').textContent = $('dNet').textContent = t; if (DEV && !net.over) $('dNet').textContent = t + ' (code ' + showCode(net.code) + ')';
+  [$('cNet'), $('dNet')].forEach(e => e.classList.toggle('ok', !bad && !w && !net.over));
 }
 async function closeLive() {
   const me = net, ids = seq(0, hw.R - 1).flatMap(tablesOf).filter(x => !x.bye).map(x => x.r + '.' + x.t); net = null;
   for (const id of ['cfg', ...ids]) try { await ask(await url(me.code, id), {method: 'DELETE'}); } catch (e) {}
 }
+// Nombre de tables numérotées
+const nTab = () => isM() || isH() && hw.tv === 2 ? nNS() : isH() ? nSer() : nT();
 const link = () => location.href.split('#')[0] + '#t-' + net.code;
 let qrFor = '';
 function drawLink() {
-  document.querySelectorAll('.live').forEach(e => e.hidden = !CAN); if (!CAN) return;
+  $('oNet').hidden = $('myGo').hidden = true; $('phones').hidden = !CAN; if (!CAN) return; $('oNet').hidden = !net;
+  const mine = net && hw.my && hw.cur >= 0 ? tablesOf(hw.cur).find(x => x.t === hw.my - 1 && !x.bye) : null, todo = mine ? missing(mine) : []; $('myGo').hidden = !todo.length;
+  if (todo.length) { $('myGo').textContent = 'Ma table ' + hw.my + ' : noter la donne ' + todo[0]; $('myGo').onclick = () => go(hw.cur, mine.t, todo[0], 'table'); }
   $('noLink').hidden = !!net; $('linked').hidden = !net; if (!net) return;
-  $('codeBig').textContent = showCode(net.code); netInfo();
+  $('codeBig').textContent = showCode(net.code); $('phSum').textContent = 'Code du tournoi : ' + showCode(net.code); netInfo();
+  $('myT').replaceChildren(); choices($('myT'), [[0, 'Non'], ...seq(1, nTab()).map(t => [t, t])], t => { hw.my = +t; set({}); }); mark($('myT'), hw.my || 0);
   if (qrFor !== net.code && hw.on) { qrFor = net.code; const code = net.code, go = () => { if (net && net.code === code && window.qrcode) { const q = qrcode(0, 'M'); q.addData(link()); q.make(); $('qr').innerHTML = q.createSvgTag({scalable: true}); } };
     go(); }
 }
@@ -3286,24 +3300,23 @@ function drawDev() {
 const orderLine = x => x.order ? [el('p', 'Ordre de jeu : ' + x.order.join(', ') + '. Passez chaque étui joué à la table ' + x.pass + '.')] : [];
 const boardsLine = x => { const l = el('p', 'Étuis ' + x.first + ' à ' + x.last), t = boardsTo(x);
   l.append(el('b', t.replace('vont à la table', 'À la table').replace('vont au', 'Au').replace('restent ici', 'Restent ici').replace('ne servent', 'Ne servent'))); return l; };
-let jr = 'p', jn = 0, jl = '';
-function drawJoin() {
-  mark($('jRole'), jr); $('jNum').replaceChildren(); choices($('jNum'), seq(1, jr === 'p' ? 20 : 14).map(n => [n, n]), n => { jn = n; drawJoin(); }); mark($('jNum'), jn); mark($('jLine'), jl); if (jr !== 'p') $('jLineBox').hidden = true;
-}
+let jCfg = null;
+const jSay = t => $('jMsg').textContent = t, jStep = n => { $('jStep1').hidden = n !== 1; $('jStep2').hidden = n !== 2; };
 async function join() {
-  const code = cleanCode($('jCode').value), say = t => $('jMsg').textContent = t;
-  if (code.length < 8) return say('Le code compte 8 caractères.'); if (!jn) return say('Choisissez votre numéro.');
-  say('Connexion…'); $('jGo').disabled = true;
+  const code = cleanCode($('jCode').value); if (code.length < 8) return jSay('Le code compte 8 caractères.');
+  jSay('Connexion…'); $('jGo').disabled = true;
   try {
-    const c = await getDoc(code, 'cfg'); if (!c) return say('Aucun tournoi avec ce code. Vérifiez-le auprès de l’organisateur.');
-    hwTmp = {...HNEW(), on: true, tv: c.tv || 1, mode: c.mode, n: c.n, R: c.R, m: c.m}; c.p.forEach((a, i) => hwTmp.pl[i] = a.map(n => ({l: '', n})));
-    const mit = c.mode === 'M', half = Math.floor(c.n / 2); if (mit && jr === 'p' && !jl) { $('jLineBox').hidden = false; return say('Ce tournoi a deux lignes. Choisissez la vôtre, puis touchez Rejoindre.'); }
-    const max = mit ? (jr === 'p' && jl === 'EO' ? c.n - half : half) : jr === 'p' ? c.n : c.mode === 'H' && c.tv === 2 ? half : c.mode === 'H' && HD[c.n] ? HD[c.n][0] : Math.ceil(c.n / 2); if (jn > max) return say('Ce tournoi compte ' + max + (jr === 'p' ? ' paires.' : ' tables.'));
-    localStorage.setItem(DEVKEY, JSON.stringify({st: {...st, l: 4, c: 'P', d: 0, diff: 0, tab: 'howell'}, sheet: [], hw: hwTmp, net: {code, role: jr, n: mit && jr === 'p' && jl === 'EO' ? half + jn : jn, dirty: {}, gone: {}}})); sessionStorage.setItem('sb-dev', '1');
-    history.replaceState(null, '', location.pathname + location.search); location.reload();
-  } catch (e) { say('Connexion impossible. Vérifiez internet puis réessayez.'); } finally { $('jGo').disabled = false; }
+    const c = await getDoc(code, 'cfg'); if (!c) return jSay('Code inconnu. Vérifiez-le auprès du capitaine.');
+    jCfg = {code, c}; const half = Math.floor(c.n / 2), T = c.mode === 'M' || c.mode === 'H' && c.tv === 2 ? half : c.mode === 'H' && HD[c.n] ? HD[c.n][0] : Math.ceil(c.n / 2);
+    $('jNum').replaceChildren(...seq(1, T).map(n => { const b = el('button', 'Table ' + n); b.onclick = () => sit(n); return b; })); jSay(''); jStep(2);
+  } catch (e) { jSay('Connexion impossible. Vérifiez internet puis réessayez.'); } finally { $('jGo').disabled = false; }
 }
-let hwTmp;
+function sit(n) {
+  const {code, c} = jCfg, h = {...HNEW(), on: true, tv: c.tv || 1, mode: c.mode, n: c.n, R: c.R, m: c.m}; c.p.forEach((a, i) => h.pl[i] = a.map(n => ({l: '', n})));
+  try { localStorage.setItem(DEVKEY, JSON.stringify({st: {...st, l: 4, c: 'P', d: 0, diff: 0, tab: 'howell'}, sheet: [], hw: h, net: {code, role: 't', n, dirty: {}, gone: {}}})); sessionStorage.setItem('sb-dev', '1'); } catch (e) { return jSay('Ce téléphone refuse d’enregistrer. Quittez la navigation privée.'); }
+  history.replaceState(null, '', location.pathname + location.search); location.reload();
+}
+
 
 function set(p) {
   Object.assign(st, p);
@@ -3333,13 +3346,14 @@ SUITS.forEach(s => { for (let l = 1; l <= 7; l++) {
 choices($('dbl'), DBL.map((t, i) => [i, t]), d => set({d}));
 choices($('by'), Object.entries(SEATS), by => set({by}));
 choices($('vul'), [[false, 'Non vulnérable'], [true, 'Vulnérable']], vul => set({vul}));
-choices($('jLine'), [['NS', 'Nord-Sud'], ['EO', 'Est-Ouest']], v => { jl = v; drawJoin(); });
-choices($('jRole'), [['p', 'Une paire'], ['t', 'Une table']], v => { jr = v; jn = 0; drawJoin(); });
 $('jCode').oninput = e => { const c = cleanCode(e.target.value); e.target.value = c.length > 4 ? showCode(c) : c; };
-$('jGo').onclick = join;
-$('mkCode').onclick = () => { const u = new Uint8Array(64); crypto.getRandomValues(u); const L = 248, c = [...u].filter(x => x < L).slice(0, 8).map(x => ABC[x % 31]).join(''); net = {code: c, role: 'org', dirty: {}, gone: {}, cfg: 1};
-  Object.keys(hw.res).forEach(k => net.dirty[k.split('.').slice(0, 2).join('.')] = 1); const now = Date.now(); hw.res = shadow = Object.fromEntries(Object.entries(hw.res).map(([k, r]) => [k, {...r, at: now}])); state = ''; set({}); soon(0); };
-$('copyLink').onclick = () => copy(link(), 'Lien copié');
+$('jGo').onclick = join; $('jCode').onkeydown = e => { if (e.key === 'Enter') join(); }; $('jBack').onclick = () => { jStep(1); jSay(''); };
+function newCode() { const u = new Uint8Array(64); crypto.getRandomValues(u); const L = 248, c = [...u].filter(x => x < L).slice(0, 8).map(x => ABC[x % 31]).join(''); net = {code: c, role: 'org', dirty: {}, gone: {}, cfg: 1};
+  Object.keys(hw.res).forEach(k => net.dirty[k.split('.').slice(0, 2).join('.')] = 1); const now = Date.now(); hw.res = shadow = Object.fromEntries(Object.entries(hw.res).map(([k, r]) => [k, {...r, at: now}])); state = ''; $('phones').open = true; set({}); soon(0); }
+$('mkCode').onclick = newCode;
+$('share').onclick = async () => { const text = 'Tournoi de bridge : touchez ce lien, puis choisissez votre table.', url = link();
+  if (navigator.share) try { return await navigator.share({title: 'Score Bridge', text, url}); } catch (e) { if (e && e.name === 'AbortError') return; }
+  copy(text + ' ' + url, 'Lien copié : collez-le dans un SMS ou WhatsApp'); };
 $('dBack').onclick = () => { hw.cur--; set({}); soon(0); }; $('dFwd').onclick = () => { hw.cur++; set({}); soon(0); };
 $('dQuit').onclick = () => { const b = $('dQuit'); if (Date.now() - b.dataset.ok < 700) return; if (!b.dataset.ok) { b.dataset.ok = Date.now(); b.textContent = net && Object.keys(net.dirty).length ? 'Des résultats ne sont pas partis. Quitter ?' : 'Confirmer : quitter'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Quitter ce tournoi'; }, 4000); return; }
   net = null; try { localStorage.removeItem(DEVKEY); sessionStorage.removeItem('sb-dev'); } catch (e) {} location.reload(); };
@@ -3365,7 +3379,7 @@ $('dirCopy').onclick = () => copy(['Licence\tNom\tPrénom', ...Object.entries(di
 $('dirDel').onclick = () => { const old = dir; dir = {}; saveDir(); say(''); $('cols').hidden = true; drawDir(); notes(); toast('Liste effacée', () => { dir = old; saveDir(); drawDir(); render(); }); };
 $('home').onclick = () => { set({tab: 'accueil'}); scrollTo(0, 0); };
 $('back').onclick = () => { set({tab: st.ord === 'donne' && !DEV ? 'feuille' : 'howell'}); scrollTo(0, 0); };
-$('hStart').onclick = () => { hw.on = true; hw.pv = true; hw.fin = null; hw.cur = 0; hw.b = 1; hw.res = {}; hw.view = 'rank'; const x = tablesOf(0).find(y => !y.bye); set({t: x.t, r: 0, b: x.first, ord: 'table', diff: 0, d: 0}); scrollTo(0, 0); };
+$('hStart').onclick = () => { hw.on = true; hw.pv = !CAN; hw.my = 0; hw.fin = null; hw.cur = 0; hw.b = 1; hw.res = {}; hw.view = 'rank'; const x = tablesOf(0).find(y => !y.bye); set({t: x.t, r: 0, b: x.first, ord: 'table', diff: 0, d: 0}); if (CAN && !net) newCode(); scrollTo(0, 0); };
 $('nextR').onclick = () => { if (hw.cur < hw.R - 1) { hw.cur++; hw.fin = null; hw.pv = true; set({}); } else { hw.view = 'rank'; set({tab: 'feuille'}); } scrollTo(0, 0); };
 let stopT = 0;
 $('hStop').onclick = () => {
@@ -3392,10 +3406,10 @@ addEventListener('popstate', e => { if (e.state && e.state.tab) { popping = true
 let armed = 0, armT = 0, joining = false;
 function drawMenu() {
   const go = tab => () => { set({tab}); scrollTo(0, 0); }, L = [];
-  if (hw.on) L.push([DEV ? 'Reprendre ma place' : 'Reprendre le tournoi', (DEV ? (net.role === 'p' ? name(net.n) : 'Table ' + net.n) + ', ' : hw.n + ' paires, ') + (hw.cur < 0 ? 'duplication' : 'tour ' + (hw.cur + 1) + ' sur ' + hw.R), go('howell')]);
+  if (hw.on) L.push([DEV ? 'Reprendre ma table' : 'Reprendre le tournoi', (DEV ? (net.role === 'p' ? name(net.n) : 'Table ' + net.n) + ', ' : hw.n + ' paires, ') + (hw.cur < 0 ? 'duplication' : 'tour ' + (hw.cur + 1) + ' sur ' + hw.R), go('howell')]);
   else {
-    L.push(['Nouveau tournoi', 'Ronde de France ou tournoi libre', () => { joining = false; go('howell')(); }]);
-    if (CAN) L.push(['Rejoindre un tournoi', 'Avec le code affiché par l’organisateur', () => { joining = true; go('howell')(); }]);
+    L.push(['Je suis le capitaine', 'Je crée un nouveau tournoi', () => { joining = false; go('howell')(); }]);
+    if (CAN) L.push(['Je suis à une table', 'Je tape le code du capitaine', () => { joining = true; jStep(1); jSay(''); go('howell')(); }]);
     L.push(['Calculer une marque', 'Score immédiat, feuille de marque et barème', go('calcul')]);
   }
   if (!DEV && hw.on) L.push(['Classement', (isD() ? 'En IMP' : 'En pourcentage') + ', mis à jour à chaque résultat', () => { hw.view = 'rank'; go('feuille')(); }]);
@@ -3408,6 +3422,7 @@ function drawMenu() {
     }, armed ? 'stop armed' : 'stop']);
   }
   if (!DEV) { const k = Object.keys(dir).length; L.push(['Administration', k ? 'Joueurs de la FFB : ' + fmt(k) + ' dans la liste' : 'Importer les joueurs depuis le fichier de la FFB', go('admin')]); }
+  if (!CAN && /claude/.test(location.hostname)) L.push(['Un téléphone par table', 'Ouvrez l’appli à son adresse : herveotqn-ux.github.io/score-bridge', () => copy('https://herveotqn-ux.github.io/score-bridge/', 'Adresse copiée')]);
   $('menu').replaceChildren(...L.map(([a, b, f, c], i) => { const k = el('button', null, c || (i ? '' : 'main')); k.append(el('b', a), el('span', b)); k.onclick = f; return k; }));
 }
 function render() {
@@ -3423,7 +3438,7 @@ function render() {
   $('pass').textContent = hw.on ? 'Passe générale' : 'Noter « passe générale »';
   $('camp').textContent = st.diff < 0 ? (-st.diff) + ' de chute' : st.diff ? st.diff + ' de mieux' : 'juste fait';
   const x = hw.on && seat(st.r, st.t), had = hw.on ? hw.res[key(st.r, st.t, st.b)] : sheet.find(r => r.b === st.b);
-  $('where').hidden = !hw.on; if (x) $('where').textContent = 'Tour ' + (st.r + 1) + ', table ' + (st.t + 1) + ' : ' + name(x.ns) + ' (NS) contre ' + name(x.eo) + ' (EO)';
+  $('cNet').hidden = !DEV; $('where').hidden = !hw.on; if (x) $('where').textContent = 'Tour ' + (st.r + 1) + ', table ' + (st.t + 1) + ' : ' + name(x.ns) + ' (NS) contre ' + name(x.eo) + ' (EO)';
   $('del').hidden = !had; $('vul').hidden = $('detBox').hidden = $('copy').hidden = hw.on;
   $('less').disabled = st.diff <= -(st.l + 6); $('more').disabled = st.diff >= 7 - st.l;
 
@@ -3565,13 +3580,13 @@ function drawTables() {
     table('Chutes', Array.from({length: l + 6}, (_, i) => -i - 1), 'Chute', (r, v, d) => down(-r, v, d), (r, vul, d) => set({diff: r, vul, d, tab: 'calcul'}), same));
 }
 if (!hw.on && (hw.type === 'R' || !hw.pref || (hw.mode === 'C' && nT() > 2 && nT() < 9))) pick();
-drawDir(); drawJoin();
+drawDir();
 function fromLink() {
   const m = /^#t-([A-Z2-9]{8})$/i.exec(location.hash); if (!m || !CAN) return;
   if (DEV && net && net.code === cleanCode(m[1])) return;
   if (hw.on && !DEV) { toast('Un tournoi est déjà en cours sur cet appareil'); return; }
   if (DEV) { net = null; try { localStorage.removeItem(DEVKEY); sessionStorage.removeItem('sb-dev'); } catch (e) {} location.reload(); return; }
-  st.tab = 'howell'; joining = true; $('jCode').value = showCode(cleanCode(m[1])); render();
+  st.tab = 'howell'; joining = true; $('jCode').value = showCode(cleanCode(m[1])); render(); join();
 }
 render(); fromLink(); addEventListener('hashchange', fromLink);
 if (net) soon(0);

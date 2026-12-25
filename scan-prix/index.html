@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src https: data: blob:; media-src blob: mediastream:; connect-src https://*.openfoodfacts.org https://*.openbeautyfacts.org https://*.openpetfoodfacts.org https://*.openproductsfacts.org https://openlibrary.org https://www.googleapis.com https://api.upcitemdb.com https://musicbrainz.org; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0b7a55">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Scan Prix – Comparer les prix</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a55'/%3E%3Cpath d='M14 18v28M21 18v28M27 18v28M36 18v28M41 18v28M50 18v28' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+  :root{--bg:#f4f6f8;--card:#fff;--txt:#1d2733;--mute:#5a6673;--pri:#0b7a55;--pri2:#e6f4ee;--warn:#a34006;--bad:#b42318;--line:#dfe5eb;--soft:#eef1f4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.4;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  header{background:var(--pri);color:#fff;padding:14px 18px}
+  header h1{margin:0 auto;max-width:612px;font-size:22px}
+  main{max-width:640px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  h2{margin:0;font-size:20px} h3{margin:0 0 6px;font-size:18px} p{margin:0}
+  button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 16px;min-height:48px;font:inherit;font-weight:600;color:var(--txt);cursor:pointer;text-decoration:none;text-align:center}
+  button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.btn:focus-within{outline:3px solid #7cc4a8;outline-offset:2px}
+  .full{width:100%} .big{width:100%;background:var(--pri);color:#fff;font-size:19px;padding:18px}
+  .sec{background:var(--pri2);color:var(--pri)} .ghost{background:var(--soft)}
+  .row{display:flex;gap:10px;margin-top:10px} .row>*{flex:1;min-width:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  input,select{width:100%;min-height:48px;padding:11px 13px;font:inherit;color:var(--txt);border:1px solid #b9c3cd;border-radius:10px;background:#fff}
+  .lab{font-size:15px;color:var(--mute);display:block;margin:12px 0 4px}
+  .hidden{display:none!important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #video-wrap{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;background:#000}
+  #video{width:100%;max-height:56vh;object-fit:cover;display:block}
+  .aim{position:absolute;left:10%;right:10%;top:35%;height:30%;border:3px solid #3ee08f;border-radius:10px;pointer-events:none}
+  .prod{display:flex;gap:14px;align-items:center}
+  .prod img,.noimg{flex:none;width:84px;height:84px;object-fit:contain;background:#fafafa;border-radius:10px;display:grid;place-items:center;font-size:44px}
+  .prod>div:last-child{min-width:0;overflow-wrap:anywhere}
+  .mute{color:var(--mute);font-size:15px}
+  .best-box{background:var(--pri2);border-radius:12px;padding:14px;text-align:center;margin:8px 0}
+  .best-box b{display:block;font-size:34px;line-height:1.15;color:var(--pri)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}
+  .stats div{background:var(--bg);border-radius:10px;padding:10px 4px}
+  .stats b{display:block;font-size:19px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+  .item:first-child{border-top:0}
+  .item>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+  .open{background:none;padding:0;border-radius:6px;display:block;text-align:left;font-weight:400}
+  .p{font-size:19px;font-weight:700;white-space:nowrap;text-align:right}
+  .best{color:var(--pri)} .low{color:var(--warn)} .bad{color:var(--bad)}
+  .x{padding:0;width:44px;min-height:44px;background:var(--soft);flex:none}
+  .tag{display:inline-block;font-size:13px;font-weight:600;background:var(--pri2);color:var(--pri);border-radius:6px;padding:1px 6px;margin-left:4px}
+  .tag.promo{background:#fff1e6;color:var(--warn)} .tag.old{background:var(--soft);color:var(--mute)}
+  .msg{padding:12px;border-radius:10px;background:#fff8e6;color:#6b4700;font-size:16px;margin-top:12px}
+  .err{background:#fdecec;color:#9b1c1c}
+  .check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;cursor:pointer}
+  .check input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--pri)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chips button{background:var(--soft);padding:8px 14px;min-height:44px}
+  details>summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
+  .spin{width:28px;height:28px;border:4px solid var(--pri2);border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite;margin:10px auto}
+  @keyframes s{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;max-width:210px;flex-direction:column;gap:0;background:none;color:var(--mute);font-size:15px;padding:4px;min-height:58px}
+  nav button span{font-size:22px;line-height:1.2}
+  nav button[aria-current=page]{color:var(--pri);background:var(--pri2)}
+  #toast{position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:6;max-width:612px;margin:0 auto;background:#1d2733;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+  #toast button{background:#fff;color:#1d2733;min-height:44px;padding:8px 14px}
+</style>
+</head>
+<body>
+<header><h1>Scan Prix</h1></header>
+<main>
+
+<!-- ONGLET 1 : SCANNER -->
+<div id="tab-scan">
+  <section class="card">
+    <button class="big" id="btn-live">📷 Scanner un produit</button>
+    <button class="sec full" id="btn-burst" style="margin-top:10px">⚡ Scanner plusieurs produits</button>
+    <div id="video-wrap" class="hidden"><video id="video" playsinline muted></video><div class="aim"></div></div>
+    <div class="row hidden" id="cam-row">
+      <button class="ghost hidden" id="btn-torch" aria-pressed="false">🔦 Lampe</button>
+      <button class="ghost" id="btn-stop">Arrêter la caméra</button>
+    </div>
+    <div id="scan-msg" aria-live="polite"></div>
+    <div id="burst-box" class="hidden" style="margin-top:12px">
+      <p><b><span id="burst-n">0</span> produit(s) scanné(s)</b></p>
+      <div id="burst-list"></div>
+    </div>
+    <label class="lab" for="code">Ou tapez les chiffres du code-barres</label>
+    <div class="row" style="margin-top:0">
+      <input id="code" inputmode="numeric" autocomplete="off" placeholder="ex. 3017620422003" style="flex:2">
+      <button class="sec" id="btn-go">Chercher</button>
+    </div>
+    <label class="btn ghost full" style="margin-top:10px">🖼️ Utiliser une photo
+      <input type="file" accept="image/*" id="photo" class="sr"></label>
+  </section>
+
+  <div id="result" class="hidden">
+    <section class="card" id="prod-card"></section>
+
+    <section class="card">
+      <h3>Prix en magasin</h3>
+      <div id="shops" aria-live="polite"></div>
+      <div class="row">
+        <div><label class="lab" for="filter-country" style="margin-top:0">Pays</label>
+          <select id="filter-country"><option value="FR">France</option><option value="">Tous les pays</option></select></div>
+        <div><label class="lab" for="filter-age" style="margin-top:0">Période</label>
+          <select id="filter-age"><option value="90">Moins de 3 mois</option><option value="365" selected>Moins d'un an</option><option value="99999">Toutes les dates</option></select></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Noter un prix vu en magasin</h3>
+      <div class="row" style="margin-top:0">
+        <div style="flex:2"><label class="lab" for="my-shop" style="margin-top:4px">Magasin</label><input id="my-shop" list="shop-list" autocomplete="off" placeholder="ex. Leclerc"></div>
+        <div><label class="lab" for="my-price" style="margin-top:4px">Prix (€)</label><input id="my-price" inputmode="decimal" autocomplete="off" placeholder="3,49"></div>
+      </div>
+      <datalist id="shop-list"></datalist>
+      <button class="sec full" id="btn-add" style="margin-top:12px">Enregistrer ce prix</button>
+      <div id="my-msg" aria-live="polite"></div>
+      <div id="my-prices" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card">
+      <h3>Intéressant à la revente ?</h3>
+      <label class="check"><input type="checkbox" id="rv-nickel" checked> Mon produit est nickel, comme neuf</label>
+      <p class="mute" id="rv-step1"></p>
+      <div class="grid2">
+        <a class="btn ghost" id="rv-lbc" target="_blank" rel="noopener noreferrer">leboncoin</a>
+        <a class="btn ghost" id="rv-ebay" target="_blank" rel="noopener noreferrer">eBay (vendus)</a>
+        <a class="btn ghost" id="rv-vinted" target="_blank" rel="noopener noreferrer">Vinted</a>
+        <a class="btn ghost" id="rv-bm" target="_blank" rel="noopener noreferrer">Back Market</a>
+      </div>
+      <label class="lab" for="rv-new">2. Ajoutez les prix trouvés, un par un (€)</label>
+      <div class="row" style="margin-top:0"><input id="rv-new" inputmode="decimal" autocomplete="off" placeholder="ex. 45" style="flex:2"><button class="sec" id="rv-addobs">Ajouter</button></div>
+      <div class="chips" id="rv-chips"></div>
+      <label class="lab" for="rv-achat">3. Votre prix d'achat (€)</label>
+      <div class="row" style="margin-top:0"><input id="rv-achat" inputmode="decimal" autocomplete="off" placeholder="ex. 25" style="flex:2"><button class="sec" id="rv-usemin">Prix mini</button></div>
+      <details style="margin-top:12px" id="rv-more"><summary style="font-size:16px">Commission et frais d'envoi</summary>
+        <div class="row" style="margin-top:0">
+          <div><label class="lab" for="rv-comm">Commission (%)</label><input id="rv-comm" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div><label class="lab" for="rv-frais">Frais (€)</label><input id="rv-frais" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div></details>
+      <div id="rv-result" aria-live="polite" style="margin-top:12px"></div>
+      <button class="big" id="rv-save" style="margin-top:12px">Ajouter à ma liste de revente</button>
+    </section>
+
+    <section class="card" id="sell-card">
+      <h3>Le faire reprendre</h3>
+      <p class="mute">Ces sites vous achètent directement le produit. Le nom ou le code est copié quand vous touchez un bouton : il reste à le coller sur le site.</p>
+      <div class="grid2">
+        <a class="btn ghost" data-copy="nom" href="https://prix.easycash.fr" target="_blank" rel="noopener noreferrer">Easy Cash</a>
+        <a class="btn ghost" data-copy="nom" href="https://www.cashconverters.fr" target="_blank" rel="noopener noreferrer">Cash Converters</a>
+        <a class="btn ghost" data-copy="nom" id="sell-bm" href="https://www.backmarket.fr/fr-fr/c/hub/buyback" target="_blank" rel="noopener noreferrer">Back Market<br>(high-tech)</a>
+        <a class="btn ghost" data-copy="code" id="sell-momox" href="https://www.momox.fr" target="_blank" rel="noopener noreferrer">momox<br>(livres, CD, jeux)</a>
+      </div>
+    </section>
+
+    <section class="card"><details>
+      <summary>Chercher ailleurs</summary>
+      <div class="grid2">
+        <a class="btn ghost" id="lnk-google" target="_blank" rel="noopener noreferrer">Google Shopping</a>
+        <a class="btn ghost" id="lnk-idealo" target="_blank" rel="noopener noreferrer">idealo</a>
+        <a class="btn ghost" id="lnk-amazon" target="_blank" rel="noopener noreferrer">Amazon</a>
+        <a class="btn ghost" id="lnk-op" target="_blank" rel="noopener noreferrer">Open Prices</a>
+      </div></details>
+    </section>
+  </div>
+</div>
+
+<!-- ONGLET 2 : REVENTE -->
+<div id="tab-revente" class="hidden">
+  <section class="card">
+    <h2>Ma liste de revente</h2>
+    <p class="mute">Du plus rentable au moins rentable. Touchez un produit pour le revoir.</p>
+    <div id="rv-list" style="margin-top:8px"></div>
+  </section>
+</div>
+
+<!-- ONGLET 3 : MES PRODUITS -->
+<div id="tab-produits" class="hidden">
+  <section class="card">
+    <h2>Mes produits <span id="hist-count" class="mute"></span></h2>
+    <label class="sr" for="hist-search">Rechercher dans mes produits</label>
+    <input id="hist-search" type="search" autocomplete="off" placeholder="Rechercher…" style="margin:10px 0 6px">
+    <div id="history"></div>
+  </section>
+  <section class="card">
+    <h3>Sauvegarde</h3>
+    <p class="mute">Vos données restent dans cet appareil. Faites une sauvegarde de temps en temps pour ne rien perdre.</p>
+    <div class="row">
+      <button class="sec" id="btn-export">Sauvegarder</button>
+      <label class="btn ghost">Restaurer<input type="file" accept=".json,application/json" id="import" class="sr"></label>
+    </div>
+    <div id="backup-msg" aria-live="polite"></div>
+  </section>
+  <p class="mute" style="text-align:center">Prix relevés par des consommateurs sur Open Prices (Open Food Facts). Vérifiez toujours la date affichée.</p>
+</div>
+</main>
+
+<nav aria-label="Menu">
+  <button data-tab="scan" aria-current="page"><span aria-hidden="true">📷</span>Scanner</button>
+  <button data-tab="revente"><span aria-hidden="true">💰</span>Revente</button>
+  <button data-tab="produits"><span aria-hidden="true">🗂️</span>Mes produits</button>
+</nav>
+<div id="toast" class="hidden" role="status"><span id="toast-txt"></span><button id="toast-undo">Annuler</button></div>
+
+<script>
+/* ---------- Outils ---------- */
+const $ = id => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
+const fmtDate = s => { const d=new Date(s); return isNaN(d)?'date inconnue':d.toLocaleDateString('fr-FR'); };
+const ageDays = s => (Date.now()-new Date(s).getTime())/864e5;
+const httpsUrl = u => /^https:\/\//.test(u||'') ? u : '';
+const frNum = n => n==null ? '' : String(n).replace('.',',');
+// Lit un nombre tapé à la française : « 1 200,50 € » → 1200.5
+function num(s){
+  s = String(s??'').replace(/[\s€\u00a0\u202f]/g,'');
+  if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  return /^\d+(\.\d*)?$|^\.\d+$/.test(s) ? parseFloat(s) : null;
+}
+const store = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch(e){ toast("Mémoire de l'appareil pleine ou bloquée : non enregistré."); return false; } }
+};
+let toastTimer, undoFn;
+function toast(text, undo){
+  $('toast-txt').textContent = text; undoFn = undo; show('toast-undo', !!undo); show('toast', true);
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>show('toast',false), 6000);
+}
+$('toast-undo').onclick = () => { show('toast',false); if (undoFn) undoFn(); };
+const box = (id, text, err) => $(id).innerHTML = text ? `<div class="msg ${err?'err':''}">${text}</div>` : '';
+const msg = (text, err) => box('scan-msg', text, err);
+
+function goTab(t){
+  if (t!=='scan') stopCam();
+  ['scan','revente','produits'].forEach(x=>show('tab-'+x, x===t));
+  document.querySelectorAll('nav button').forEach(b=> b.dataset.tab===t ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+
+let current = null, allPrices = [], pricesState = '', lastMin = null, rvObs = [];
+const label = c => c.name || 'Produit '+c.code;
+
+/* ---------- Codes-barres ---------- */
+// Le dernier chiffre d'un code-barres sert de contrôle : il évite les erreurs de lecture ou de frappe
+function validCode(c){
+  if (!/^(\d{8}|\d{12,14})$/.test(c)) return false;
+  let s = 0; for (let i=c.length-2,w=3; i>=0; i--,w=4-w) s += +c[i]*w;
+  return (10-s%10)%10 === +c.at(-1);
+}
+function expandUpcE(c){ // code court américain → code complet
+  if (!/^[01]\d{7}$/.test(c)) return c;
+  const [n,a,b,d,e,f,g,k] = c;
+  const m = g<='2' ? a+b+g+'0000'+d+e+f : g==='3' ? a+b+d+'00000'+e+f : g==='4' ? a+b+d+e+'00000'+f : a+b+d+e+f+'0000'+g;
+  return n+m+k;
+}
+function clean(raw, format){
+  let c = String(raw).replace(/\D/g,'');
+  if (/upc_?e/i.test(format)) c = expandUpcE(c);
+  return validCode(c) ? c : null;
+}
+
+const FORMATS = ['ean_13','ean_8','upc_a','upc_e'];
+let readerPromise = null;
+// Lecteur intégré au navigateur s'il existe (Chrome Android), sinon lecteur de secours (iPhone, Firefox, Windows…)
+function getReader(){
+  return readerPromise ??= makeReader().catch(e=>{ readerPromise=null; throw e; });
+}
+async function makeReader(){
+  if ('BarcodeDetector' in window) {
+    const ok = await BarcodeDetector.getSupportedFormats().catch(()=>[]);
+    if (ok.includes('ean_13')) {
+      const det = new BarcodeDetector({formats:FORMATS.filter(f=>ok.includes(f))});
+      return async src => { for (const r of await det.detect(src)) { const c=clean(r.rawValue,r.format); if (c) return c; } return null; };
+    }
+  }
+  await new Promise((ok,ko)=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+    s.integrity = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';
+    s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = ()=>{ s.remove(); ko(new Error('lecteur')); };
+    document.head.append(s);
+  });
+  const Z = window.ZXing, F = Z.BarcodeFormat, canvas = document.createElement('canvas');
+  const hints = new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]],[Z.DecodeHintType.TRY_HARDER,true]]);
+  const zx = new Z.MultiFormatReader(); zx.setHints(hints);
+  return async (src, sizes=[900]) => {
+    const w = src.videoWidth||src.width, h = src.videoHeight||src.height;
+    if (!w) return null;
+    for (const max of sizes) for (const turn of sizes.length>1?[false,true]:[false]) {
+      const k = Math.min(1, max/Math.max(w,h)), cw = Math.round(w*k), ch = Math.round(h*k);
+      canvas.width = turn?ch:cw; canvas.height = turn?cw:ch;
+      const g = canvas.getContext('2d',{willReadFrequently:true});
+      if (turn) { g.translate(ch,0); g.rotate(Math.PI/2); }
+      g.drawImage(src,0,0,cw,ch);
+      try {
+        const r = zx.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas))));
+        const c = clean(r.getText(), F[r.getBarcodeFormat()]); if (c) return c;
+      } catch(e){ /* rien trouvé à cette taille */ }
+    }
+    return null;
+  };
+}
+
+/* ---------- Caméra ---------- */
+let stream = null, scanId = 0, burst = false, burstCodes = new Set();
+async function startCam(isBurst){
+  stopCam(); const id = ++scanId;
+  burst = isBurst; burstCodes = new Set(); $('burst-n').textContent='0'; $('burst-list').innerHTML=''; show('burst-box',isBurst);
+  msg('Ouverture de la caméra…');
+  let reader;
+  if (!navigator.mediaDevices?.getUserMedia) return msg("La caméra n'est pas disponible ici. Ouvrez l'appli par son adresse internet (https), ou tapez le code.", true);
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+    if (id!==scanId) { s.getTracks().forEach(t=>t.stop()); return; }
+    stream = s;
+  } catch(e) {
+    return msg(e.name==='NotAllowedError' ? "La caméra est bloquée. Touchez le cadenas à côté de l'adresse, puis autorisez l'appareil photo."
+      : "Impossible d'ouvrir la caméra. Utilisez une photo ou tapez le code.", true);
+  }
+  const v = $('video'); v.srcObject = stream; show('video-wrap',true); show('cam-row',true);
+  try { await v.play(); } catch(e){}
+  if (id!==scanId) return;
+  const track = stream.getVideoTracks()[0], cap = track.getCapabilities?.() || {};
+  show('btn-torch', !!cap.torch); $('btn-torch').setAttribute('aria-pressed','false');
+  if (cap.focusMode?.includes('continuous')) track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  try { reader = await getReader(); }
+  catch(e){ if (id===scanId) { stopCam(); msg("Le lecteur de codes-barres n'a pas pu se charger. Vérifiez internet, ou tapez le code.", true); } return; }
+  if (id!==scanId) return;
+  msg(isBurst ? 'Passez les produits un par un. Touchez « Arrêter la caméra » à la fin.' : 'Placez le code-barres dans le cadre vert.');
+  while (id===scanId) {
+    let c = null; try { c = await reader(v); } catch(e){}
+    if (id!==scanId) return;
+    if (c && !burst) { navigator.vibrate?.(120); stopCam(); lookup(c); return; }
+    if (c && !burstCodes.has(c)) { burstCodes.add(c); navigator.vibrate?.(120); burstAdd(c); }
+    await new Promise(r=>setTimeout(r,150));
+  }
+}
+function stopCam(){
+  scanId++;
+  if (!stream) return;
+  stream.getTracks().forEach(t=>t.stop()); stream = null; $('video').srcObject = null;
+  show('video-wrap',false); show('cam-row',false); msg('');
+}
+$('btn-live').onclick = () => startCam(false);
+$('btn-burst').onclick = () => startCam(true);
+$('btn-stop').onclick = () => { stopCam(); if (burst && burstCodes.size) msg('Touchez un produit pour voir ses prix.'); };
+$('btn-torch').onclick = async () => {
+  const b=$('btn-torch'), on=b.getAttribute('aria-pressed')!=='true';
+  try { await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]}); b.setAttribute('aria-pressed',on); b.textContent = on?'🔦 Éteindre':'🔦 Lampe'; } catch(e){}
+};
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) stopCam(); });
+
+async function burstAdd(code){
+  $('burst-n').textContent = burstCodes.size;
+  $('burst-list').insertAdjacentHTML('afterbegin', `<div class="item"><button class="open" data-open="${code}">${code}<div class="mute">recherche…</div></button></div>`);
+  const el = $('burst-list').firstElementChild.firstElementChild;
+  const c = await identify(code); saveHistory(c);
+  el.innerHTML = `<b>${esc(label(c))}</b><div class="mute">${esc(c.name ? c.type||c.brand : 'Nom à compléter')}</div>`;
+}
+
+$('photo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value=''; if (!f) return;
+  stopCam(); msg('Lecture de la photo…');
+  try {
+    const bmp = await createImageBitmap(f), read = await getReader();
+    const c = await read(bmp,[1600,1000,600]);
+    if (c) lookup(c); else msg('Code-barres non trouvé. Reprenez la photo de plus près, bien nette.', true);
+  } catch(err){ msg('Lecture de la photo impossible. Tapez le code.', true); }
+};
+
+let forced = '';
+$('btn-go').onclick = () => {
+  const c = $('code').value.replace(/\D/g,'');
+  if (c.length<8 || c.length>14) return msg('Un code-barres comporte de 8 à 14 chiffres.', true);
+  if (!validCode(c) && forced!==c) { forced=c; return msg('Ce code semble mal tapé : vérifiez les chiffres. S\'il est correct, touchez encore « Chercher ».', true); }
+  $('code').blur(); stopCam(); lookup(c);
+};
+const onEnter = (id, btn) => $(id).addEventListener('keydown', e=>{ if (e.key==='Enter') { e.preventDefault(); $(btn).click(); } });
+onEnter('code','btn-go'); onEnter('my-price','btn-add'); onEnter('rv-new','rv-addobs');
+
+/* ---------- Recherche du produit ---------- */
+async function getJson(url){
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 8000);
+  try { const r = await fetch(url,{signal:ctl.signal,credentials:'omit'}); if (r.status===404) return {}; if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+const infoCache = {};
+async function productInfo(code){
+  if (infoCache[code]) return infoCache[code];
+  const get = url => getJson(url).catch(()=>null), isbn = /^97[89]\d{10}$/.test(code);
+  const off = (host,type) => get(`https://world.${host}/api/v2/product/${code}.json?fields=product_name,product_name_fr,brands,quantity,product_quantity,product_quantity_unit,image_front_small_url`).then(j=>{
+    const p = j?.product, name = p && (p.product_name_fr||p.product_name); if (!name) return null;
+    return {name, brand:p.brands||'', qty:p.quantity||'', img:p.image_front_small_url||'', type, q:+p.product_quantity||0, u:p.product_quantity_unit||''}; });
+  const upc = () => get(`https://api.upcitemdb.com/prod/trial/lookup?upc=${code}`).then(u=>{ const it=u?.items?.[0];
+    return it?.title ? {name:it.title, brand:it.brand||'', img:(it.images||[]).find(httpsUrl)||'', type:it.category?it.category.split('>').pop().trim():'Produit divers'} : null; });
+  // Toutes les bases sont interrogées en même temps ; on prend la plus fiable dès qu'elle répond
+  const tries = isbn ? [
+    get(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`).then(j=>{ const b=j?.['ISBN:'+code];
+      return b ? {name:b.title, brand:(b.authors||[]).map(a=>a.name).join(', '), img:b.cover?.medium||'', type:'Livre'} : null; }),
+    get(`https://www.googleapis.com/books/v1/volumes?q=isbn:${code}`).then(j=>{ const v=j?.items?.[0]?.volumeInfo;
+      return v ? {name:v.title, brand:(v.authors||[]).join(', '), img:(v.imageLinks?.thumbnail||'').replace('http:','https:'), type:'Livre'} : null; }),
+    upc()
+  ] : [
+    off('openfoodfacts.org','Alimentation'), off('openbeautyfacts.org','Beauté / hygiène'),
+    off('openpetfoodfacts.org','Animaux'), off('openproductsfacts.org','Maison / bricolage'), upc(),
+    get(`https://musicbrainz.org/ws/2/release/?query=barcode:${code}&fmt=json&limit=1`).then(j=>{ const r=j?.releases?.[0];
+      return r && r.score>=90 ? {name:r.title, brand:(r['artist-credit']||[]).map(a=>a.name).join(', '), type:'Musique (CD, vinyle)'} : null; })
+  ];
+  for (const t of tries) { const r = await t.catch(()=>null); if (r) return infoCache[code]=r; }
+  return null;
+}
+function known(code){ // ce que l'appareil sait déjà (fonctionne sans internet)
+  const h = store.get('historique',[]).find(x=>x.code===code) || {};
+  const own = store.get('mesNoms',{})[code];
+  return {code, name: own || (h.name && h.name!=='Produit '+code ? h.name : ''), brand:h.brand||'', qty:h.qty||'', img:h.img||'', type:h.type||'', q:h.q||0, u:h.u||''};
+}
+async function identify(code){
+  const info = await productInfo(code), c = {...known(code), ...(info||{})};
+  const own = store.get('mesNoms',{})[code]; if (own) c.name = own;
+  return c;
+}
+
+async function lookup(code){
+  code = String(code).replace(/\D/g,''); if (!code) return;
+  stopCam(); goTab('scan'); show('burst-box', false); msg(''); $('code').value = code; forced='';
+  const c = current = known(code);
+  allPrices = []; pricesState = 'wait';
+  show('result',true); $('filter-country').value='FR'; $('filter-age').value='365';
+  $('my-shop').value = store.get('dernierMagasin',''); $('my-price').value=''; box('my-msg','');
+  renderProduct(!c.name); setLinks(); renderMine(); loadResaleForm(); renderPrices();
+  $('result').scrollIntoView({behavior:'smooth'});
+
+  const prices = getJson(`https://prices.openfoodfacts.org/api/v1/prices?product_code=${code}&order_by=-date&size=100`)
+    .then(j=>({ok:true, items:j.items||[]}), ()=>({ok:false, items:[]}));
+  prices.then(p=>{ if (current!==c) return; allPrices=p.items; pricesState=p.ok?'ok':'err'; widen(); renderPrices(); });
+
+  const info = await identify(code), p = await (info.name ? null : prices);
+  if (current!==c) return; // un autre produit a été ouvert entre-temps
+  if (c.edited) info.name = c.name;
+  const op = p?.items.find(x=>x.product?.product_name)?.product;
+  if (op) Object.assign(info, {name:op.product_name, brand:op.brands||'', img:op.image_url||'', q:+op.product_quantity||0, u:op.product_quantity_unit||''});
+  Object.assign(c, info);
+  if (!c.edited) renderProduct(false);
+  setLinks(); saveHistory(c); renderPrices();
+}
+
+function renderProduct(loading){
+  const c = current, img = httpsUrl(c.img);
+  $('prod-card').innerHTML = `<div class="prod">
+    ${img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">` : '<div class="noimg" aria-hidden="true">📦</div>'}
+    <div><h2>${esc(label(c))}</h2><div class="mute">${esc([c.brand,c.qty].filter(Boolean).join(' · '))}</div>
+    <div class="mute">${esc(c.code)}${c.type?`<span class="tag">${esc(c.type)}</span>`:''}</div></div></div>
+    ${loading ? '<div class="spin"></div>' : `<details style="margin-top:12px" ${c.name?'':'open'}><summary style="font-size:16px">${c.name?'Modifier le nom':'Produit inconnu : donnez-lui un nom'}</summary>
+      ${c.name?'':`<a class="btn ghost full" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(c.code)}">Trouver son nom sur Google</a>`}
+      <label class="lab" for="edit-name">Nom du produit</label>
+      <div class="row" style="margin-top:0"><input id="edit-name" autocomplete="off" value="${esc(c.name)}" placeholder="ex. Perceuse Bosch PSB 500" style="flex:3"><button class="sec" id="btn-name">OK</button></div></details>`}`;
+  const i = $('prod-card').querySelector('img'); if (i) i.onerror = () => i.remove();
+  if (!loading) { $('btn-name').onclick = saveName; onEnter('edit-name','btn-name'); }
+}
+function saveName(){
+  const n = $('edit-name').value.trim(); if (!n) return;
+  const all = store.get('mesNoms',{}); all[current.code]=n; store.set('mesNoms',all);
+  const rv = store.get('revente',{}); if (rv[current.code]) { rv[current.code].name=n; store.set('revente',rv); renderResaleList(); }
+  current.name=n; current.edited=true; renderProduct(false); setLinks(); saveHistory(current); toast('Nom enregistré.');
+}
+
+/* ---------- Prix en magasin ---------- */
+$('filter-country').onchange = $('filter-age').onchange = () => renderPrices();
+const minePrices = () => store.get('mesPrix',{})[current.code]||[];
+function filtered(){
+  const country = $('filter-country').value, days = +$('filter-age').value;
+  return allPrices.filter(p=>{
+    const loc = p.location||{}, cc = (loc.osm_address_country_code||'').toUpperCase();
+    if (p.price==null || (p.currency && p.currency!=='EUR') || ageDays(p.date)>days) return false;
+    return !country || cc===country || loc.type==='ONLINE' || (!cc && /france/i.test(loc.osm_address_country||''));
+  });
+}
+function widen(){ // rien de récent en France ? on élargit tout seul
+  if (filtered().length || minePrices().length) return;
+  $('filter-age').value='99999'; if (filtered().length) return;
+  $('filter-country').value=''; if (filtered().length) return;
+  $('filter-country').value='FR'; $('filter-age').value='365';
+}
+function perUnit(price){ // prix au kilo ou au litre
+  const u = (current.u||'').toLowerCase(), q = current.q;
+  if (!(q>0) || !['g','ml','kg','l'].includes(u)) return '';
+  const base = u==='g'||u==='ml' ? q/1000 : q;
+  return ` · ${eur(price/base)}/${u==='g'||u==='kg'?'kg':'l'}`;
+}
+function renderPrices(){
+  if (!current) return;
+  let all = filtered().concat(minePrices().map(m=>({price:m.price,date:m.date,mine:true,location:{osm_name:m.shop}})));
+  // Ne pas comparer un prix au kilo avec un prix à la pièce
+  if (all.some(p=>p.price_per!=='KILOGRAM')) all = all.filter(p=>p.price_per!=='KILOGRAM');
+  lastMin = null;
+  const note = pricesState==='wait' ? '<div class="spin"></div>' : pricesState==='err' ? '<div class="msg err">Prix indisponibles pour le moment (internet coupé ou service en panne).<br><button class="ghost" id="retry" style="margin-top:8px">Réessayer</button></div>' : '';
+  if (!all.length) {
+    $('shops').innerHTML = note || `<div class="msg" style="margin-top:4px">Aucun prix connu pour ce produit. Regardez « Chercher ailleurs » en bas, ou notez vous-même un prix.</div>`;
+  } else {
+    // Un seul prix par magasin : le plus récent
+    const shops = {};
+    for (const p of all) {
+      const loc = p.location||{}, name = loc.osm_name || (loc.website_url||'').replace(/^https?:\/\/(www\.)?/,'').split('/')[0] || 'Magasin inconnu';
+      const city = loc.osm_address_city || (loc.type==='ONLINE'?'En ligne':'');
+      const key = loc.osm_id ? 'osm'+loc.osm_id : (name+'|'+city).toLowerCase();
+      if (!shops[key] || new Date(p.date)>=new Date(shops[key].date)) shops[key] = {name,city,price:+p.price,date:p.date,promo:!!p.price_is_discounted,mine:!!p.mine,kg:p.price_per==='KILOGRAM'};
+    }
+    const arr = Object.values(shops).sort((a,b)=>a.price-b.price), b = arr[0], max = arr.at(-1).price;
+    lastMin = b.price;
+    const line = s => `<div class="item"><div><b>${esc(s.name)}</b>${s.mine?'<span class="tag">mon prix</span>':''}${s.promo?'<span class="tag promo">promo</span>':''}${ageDays(s.date)>180?'<span class="tag old">ancien</span>':''}
+        <div class="mute">${s.city?esc(s.city)+' · ':''}${fmtDate(s.date)}${s.kg?' · prix au kg':perUnit(s.price)}</div></div><div class="p ${s.price===b.price?'best':''}">${eur(s.price)}</div></div>`;
+    $('shops').innerHTML = `<div class="best-box">Le moins cher<b>${eur(b.price)}</b>${esc(b.name)}${b.city?', '+esc(b.city):''}
+        ${max>b.price?`<div class="mute">Jusqu'à ${eur(max)} ailleurs : ${eur(max-b.price)} d'écart</div>`:''}</div>
+      ${arr.slice(0,6).map(line).join('')}${arr.length>6?`<details><summary style="font-size:16px;padding:12px 0">Voir les ${arr.length-6} autres magasins</summary>${arr.slice(6).map(line).join('')}</details>`:''}${note}`;
+  }
+  const r = $('retry'); if (r) r.onclick = () => lookup(current.code);
+}
+
+/* ---------- Mes prix ---------- */
+$('btn-add').onclick = () => {
+  const shop = $('my-shop').value.trim(), price = num($('my-price').value);
+  if (!shop || !(price>0)) return box('my-msg','Indiquez le magasin et le prix, par exemple 3,49.', true);
+  const all = store.get('mesPrix',{}); (all[current.code] ??= []).push({shop,price,date:today()});
+  if (!store.set('mesPrix',all)) return;
+  store.set('dernierMagasin',shop); $('my-price').value=''; box('my-msg',''); renderMine(); renderPrices(); saveHistory(current); toast('Prix enregistré.');
+};
+function renderMine(){
+  const all = store.get('mesPrix',{});
+  $('shop-list').innerHTML = [...new Set(Object.values(all).flat().map(m=>m.shop))].slice(0,50).map(s=>`<option value="${esc(s)}">`).join('');
+  $('my-prices').innerHTML = minePrices().map((m,i)=>`<div class="item"><div>${esc(m.shop)}<div class="mute">${fmtDate(m.date)}</div></div><b>${eur(m.price)}</b><button class="x" data-delmine="${i}" aria-label="Supprimer ce prix">✕</button></div>`).join('');
+}
+// Supprime puis propose d'annuler
+function removeWithUndo(key, change, text, after){
+  const before = store.get(key,null), next = store.get(key,null); change(next); store.set(key,next); after();
+  toast(text, ()=>{ store.set(key,before); after(); });
+}
+
+/* ---------- Mes produits ---------- */
+function saveHistory(c){
+  const h = store.get('historique',[]).filter(x=>x.code!==c.code);
+  h.unshift({code:c.code,name:label(c),brand:c.brand,qty:c.qty,img:c.img,type:c.type,q:c.q,u:c.u,date:today()});
+  store.set('historique',h.slice(0,1000)); renderHistory();
+}
+function renderHistory(){
+  const all = store.get('historique',[]), norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const f = norm($('hist-search').value.trim()), h = (f ? all.filter(x=>norm(`${x.name} ${x.brand||''} ${x.code}`).includes(f)) : all);
+  $('hist-count').textContent = all.length ? `(${all.length})` : '';
+  $('history').innerHTML = h.slice(0,100).map(x=>`<div class="item"><button class="open" data-open="${esc(x.code)}"><b>${esc(x.name)}</b><div class="mute">${esc(x.brand?x.brand+' · ':'')}${fmtDate(x.date)}</div></button><button class="x" data-delhist="${esc(x.code)}" aria-label="Retirer ${esc(x.name)}">✕</button></div>`).join('')
+    + (h.length>100?'<p class="mute">Les 100 premiers sont affichés. Utilisez la recherche pour trouver les autres.</p>':'')
+    || `<p class="mute">${all.length?'Aucun produit trouvé.':'Les produits scannés apparaîtront ici.'}</p>`;
+}
+$('hist-search').addEventListener('input', renderHistory);
+
+/* ---------- Liens ---------- */
+function setLinks(){
+  const q = encodeURIComponent(current.name ? (current.name+' '+(current.brand||'').split(',')[0]).trim() : current.code), code = encodeURIComponent(current.code);
+  const urls = {'lnk-google':`https://www.google.com/search?tbm=shop&q=${q}`,'lnk-idealo':`https://www.idealo.fr/prechcat.html?q=${q}`,'lnk-amazon':`https://www.amazon.fr/s?k=${q}`,
+    'lnk-op':`https://prices.openfoodfacts.org/products/${code}`,'rv-lbc':`https://www.leboncoin.fr/recherche?text=${q}`,'rv-ebay':`https://www.ebay.fr/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`,
+    'rv-vinted':`https://www.vinted.fr/catalog?search_text=${q}`,'rv-bm':`https://www.backmarket.fr/fr-fr/search?q=${q}`};
+  if ($('rv-nickel').checked) { // seulement les annonces de produits neufs ou comme neufs
+    urls['rv-lbc'] += encodeURIComponent(' comme neuf');
+    urls['rv-ebay'] += '&LH_ItemCondition=1000%7C1500%7C2750';
+    urls['rv-vinted'] += '&status_ids[]=6&status_ids[]=1';
+  }
+  for (const id in urls) $(id).href = urls[id];
+  $('rv-step1').textContent = $('rv-nickel').checked ? '1. Regardez les prix des produits comme neufs :' : "1. Regardez les prix d'occasion :";
+  const media = /livre|musique/i.test(current.type||''), other = /aliment|beaut|animaux/i.test(current.type||'');
+  show('sell-card', !other); show('sell-momox', media || !current.type || current.type==='Produit divers'); show('sell-bm', !media);
+}
+
+$('rv-nickel').checked = store.get('nickel', true);
+$('rv-nickel').onchange = () => { store.set('nickel', $('rv-nickel').checked); setLinks(); };
+document.querySelectorAll('[data-copy]').forEach(a=>a.addEventListener('click', ()=>{
+  const t = a.dataset.copy==='code' || !current.name ? current.code : current.name;
+  navigator.clipboard?.writeText(t).then(()=>toast('Copié : '+t), ()=>{});
+}));
+
+/* ---------- Revente ---------- */
+const MIN_EUR = 10, MIN_PCT = 30; // « Intéressant » = au moins 10 € ET 30 % de bénéfice
+const median = a => { const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; };
+function calcResale(d){
+  const obs = (d.obs||[]).filter(x=>x>0); if (!obs.length) return null;
+  const revente = median(obs), net = revente*(1-(d.comm||0)/100)-(d.frais||0);
+  const r = {revente, net, n:obs.length, min:Math.min(...obs), max:Math.max(...obs), maxAchat:Math.floor(Math.min(net-MIN_EUR, net/(1+MIN_PCT/100))*100)/100};
+  if (d.achat==null) return r;
+  r.benef = net-d.achat; r.marge = d.achat>0 ? r.benef/d.achat*100 : null;
+  [r.verdict,r.cls] = r.benef>=MIN_EUR && (r.marge===null||r.marge>=MIN_PCT) ? ['Intéressant','best'] : r.benef>0 ? ['Petit bénéfice','low'] : ['Pas rentable','bad'];
+  return r;
+}
+const pct = r => r.marge===null ? '' : ` · ${Math.round(r.marge)} %`;
+const readForm = () => ({achat:num($('rv-achat').value), obs:rvObs, comm:Math.min(num($('rv-comm').value)||0,100), frais:num($('rv-frais').value)||0});
+function showResale(){
+  $('rv-chips').innerHTML = rvObs.map((o,i)=>`<button data-delobs="${i}" aria-label="Retirer ${eur(o)}">${eur(o)} ✕</button>`).join('');
+  const r = calcResale(readForm()); if (!r) { $('rv-result').innerHTML=''; return; }
+  $('rv-result').innerHTML = `<div class="stats"><div><span class="mute">Revente probable</span><b>${eur(r.revente)}</b></div><div><span class="mute">Vous touchez</span><b>${eur(r.net)}</b></div>
+      <div><span class="mute">Bénéfice</span><b class="${r.cls||''}">${r.verdict?eur(r.benef):'–'}</b></div></div>
+    ${r.verdict?`<p class="${r.cls}" style="text-align:center;margin-top:10px;font-size:20px;font-weight:700">${r.verdict}${pct(r)}</p>`:''}
+    <p style="text-align:center;margin-top:6px">${r.maxAchat>0?`À acheter <b>${eur(r.maxAchat)} maximum</b> pour que ce soit intéressant.`:'Se revend trop peu cher pour être intéressant.'}</p>`;
+}
+function addObs(){
+  const n = num($('rv-new').value); if (!(n>0)) return false;
+  rvObs.push(n); $('rv-new').value=''; showResale(); return true;
+}
+$('rv-addobs').onclick = () => { if (!addObs()) toast('Tapez un prix, par exemple 45.'); $('rv-new').focus(); };
+['rv-achat','rv-comm','rv-frais'].forEach(id=>$(id).addEventListener('input',showResale));
+$('rv-usemin').onclick = () => { if (lastMin==null) return toast("Aucun prix en magasin connu : tapez votre prix d'achat."); $('rv-achat').value=frNum(lastMin); showResale(); };
+$('rv-save').onclick = () => {
+  addObs(); // un prix tapé mais pas encore ajouté est pris en compte
+  const d = readForm();
+  if (d.achat==null || !d.obs.length) return toast("Il faut au moins un prix d'occasion et votre prix d'achat.");
+  const all = store.get('revente',{}); all[current.code] = {...d, name:label(current), date:today()};
+  if (store.set('revente',all)) { renderResaleList(); toast('Ajouté à votre liste de revente.'); }
+};
+function loadResaleForm(){
+  const d = store.get('revente',{})[current.code] || {};
+  rvObs = [...(d.obs||[])]; $('rv-new').value=''; $('rv-achat').value=frNum(d.achat); $('rv-comm').value=frNum(d.comm||null); $('rv-frais').value=frNum(d.frais||null);
+  $('rv-more').open = !!(d.comm||d.frais); showResale();
+}
+function renderResaleList(){
+  const rows = Object.entries(store.get('revente',{})).map(([code,d])=>({code,d,r:calcResale(d)})).filter(x=>x.r?.verdict).sort((a,b)=>b.r.benef-a.r.benef);
+  const tot = rows.reduce((s,x)=>s+Math.max(0,x.r.benef),0);
+  $('rv-list').innerHTML = rows.length ? `<div class="best-box">Bénéfice total possible<b>${eur(tot)}</b></div>` + rows.map(x=>`<div class="item"><button class="open" data-open="${esc(x.code)}"><b>${esc(x.d.name)}</b>
+      <div class="mute">Achat ${eur(x.d.achat)}, revente ${eur(x.r.revente)}</div><div class="${x.r.cls}" style="font-size:15px;font-weight:600">${x.r.verdict}${pct(x.r)}</div></button>
+      <div class="p ${x.r.cls}">${x.r.benef>0?'+':''}${eur(x.r.benef)}</div><button class="x" data-delrv="${esc(x.code)}" aria-label="Retirer ${esc(x.d.name)}">✕</button></div>`).join('')
+    : `<p class="mute">Aucun produit pour l'instant. Scannez un produit, puis remplissez « Intéressant à la revente ? ».</p>`;
+}
+
+/* ---------- Boutons des listes ---------- */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.open) lookup(d.open);
+  else if (d.delobs) { rvObs.splice(+d.delobs,1); showResale(); }
+  else if (d.delmine) { const code=current.code; removeWithUndo('mesPrix', a=>a[code].splice(+d.delmine,1), 'Prix supprimé.', ()=>{ renderMine(); renderPrices(); }); }
+  else if (d.delhist) removeWithUndo('historique', a=>a.splice(a.findIndex(x=>x.code===d.delhist),1), 'Produit retiré.', renderHistory);
+  else if (d.delrv) removeWithUndo('revente', a=>{ delete a[d.delrv]; }, 'Produit retiré de la liste.', renderResaleList);
+});
+
+/* ---------- Sauvegarde ---------- */
+const KEYS = ['historique','mesPrix','mesNoms','revente','dernierMagasin'];
+$('btn-export').onclick = () => {
+  const data = {app:'ScanPrix',date:new Date().toISOString()}; KEYS.forEach(k=>data[k]=store.get(k,null));
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.href=url; a.download=`scanprix-sauvegarde-${today()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000);
+  box('backup-msg','Fichier enregistré dans vos Téléchargements.');
+};
+// Contrôle le fichier avant de l'accepter, et AJOUTE son contenu sans effacer ce qui est déjà là
+function mergeBackup(d){
+  const okCode = c => /^\d{4,20}$/.test(c), txt = (s,n=200) => typeof s==='string' ? s.slice(0,n) : '', pos = n => Number.isFinite(n) && n>=0;
+  const date = s => /^\d{4}-\d\d-\d\d$/.test(s) ? s : today(), ent = o => Object.entries(o && typeof o==='object' && !Array.isArray(o) ? o : {}).filter(([c])=>okCode(c));
+  const h = new Map(store.get('historique',[]).map(x=>[x.code,x]));
+  for (const x of Array.isArray(d.historique)?d.historique:[]) if (x && okCode(x.code) && !h.has(String(x.code)))
+    h.set(String(x.code),{code:String(x.code),name:txt(x.name)||'Produit '+x.code,brand:txt(x.brand),qty:txt(x.qty),img:httpsUrl(txt(x.img,500)),type:txt(x.type),q:pos(x.q)?x.q:0,u:txt(x.u,5),date:date(x.date)});
+  const prix = store.get('mesPrix',{}), noms = store.get('mesNoms',{}), rv = store.get('revente',{});
+  for (const [c,l] of ent(d.mesPrix)) for (const m of Array.isArray(l)?l:[]) if (m && txt(m.shop) && pos(m.price)) {
+    const n = {shop:txt(m.shop),price:m.price,date:date(m.date)}, cur = prix[c] ??= [];
+    if (!cur.some(x=>x.shop===n.shop && x.price===n.price && x.date===n.date)) cur.push(n);
+  }
+  for (const [c,n] of ent(d.mesNoms)) if (!noms[c] && txt(n)) noms[c]=txt(n);
+  for (const [c,r] of ent(d.revente)) if (!rv[c] && r && pos(r.achat) && Array.isArray(r.obs))
+    rv[c] = {achat:r.achat,obs:r.obs.filter(pos).slice(0,200),comm:pos(r.comm)?r.comm:0,frais:pos(r.frais)?r.frais:0,name:txt(r.name)||'Produit '+c,date:date(r.date)};
+  const hist = [...h.values()].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,1000);
+  let ok = store.set('historique',hist) && store.set('mesPrix',prix) && store.set('mesNoms',noms) && store.set('revente',rv);
+  if (!store.get('dernierMagasin','') && txt(d.dernierMagasin)) store.set('dernierMagasin',txt(d.dernierMagasin));
+  return ok;
+}
+$('import').onchange = async e => {
+  const f = e.target.files[0]; e.target.value=''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d?.app!=='ScanPrix') throw 0;
+    const ok = mergeBackup(d); renderHistory(); renderResaleList(); if (current) { renderMine(); renderPrices(); loadResaleForm(); }
+    if (ok) box('backup-msg','Données restaurées et ajoutées à celles de cet appareil.');
+  } catch(err){ box('backup-msg',"Ce fichier n'est pas une sauvegarde Scan Prix.", true); }
+};
+
+renderHistory(); renderResaleList();
+navigator.storage?.persist?.().catch(()=>{}); // demande à l'appareil de ne pas effacer les données
+</script>
+</body>
+</html>

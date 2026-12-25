@@ -67,6 +67,7 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
 body .menu .stop b{color:var(--red)}
 .menu .armed{border:2px solid var(--red)}
 #prep.joining>:not(#join),#prep:not(.joining)>#join{display:none}
+#ffbSet{margin:-6px 0 18px;line-height:1.45;font-weight:400}#ffbSet b{color:var(--ink)}
 #warn{color:var(--red);font-weight:600;margin:-8px 0 18px}
 #back{margin-bottom:10px;color:var(--accent)}
 </style>
@@ -173,6 +174,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
       <p class="lab">Code donné par l’organisateur</p><input class="fld code" id="jCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD 2345" aria-label="Code du tournoi">
       <p class="lab" style="margin-top:14px">Ce téléphone suit</p><div class="seg" id="jRole"></div>
       <p class="lab" style="margin-top:14px">Numéro</p><div class="seg wraps block" id="jNum"></div>
+      <div id="jLineBox" hidden><p class="lab">Votre ligne</p><div class="seg block" id="jLine"></div></div>
       <button class="btn big" id="jGo">Rejoindre</button><p id="jMsg" role="status" style="margin:0 0 12px;font-weight:600"></p>
     </div>
     <h2>Nouveau tournoi</h2>
@@ -183,6 +185,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
     <div id="free"><p class="lab" style="margin-top:14px">Nombre de tours</p><div class="seg wraps block" id="hR"></div>
     <p class="lab">Donnes par tour</p><div class="seg wraps block" id="hM"></div></div>
     <div class="sum" id="hSum"></div>
+    <p class="lab" id="ffbSet"></p>
     <p id="warn" role="status"></p>
     <button class="btn" id="dirGo" style="width:100%;margin-bottom:18px"></button>
     <h2>Les paires</h2>
@@ -302,6 +305,7 @@ details.nm summary{min-height:48px;display:flex;align-items:center;cursor:pointe
 .rk :is(th,td):nth-child(2){text-align:left;overflow-wrap:anywhere}
 .rk :is(th,td):first-child{width:34px;text-align:left;font-weight:700}
 .rk td:nth-child(3){font-weight:700;white-space:nowrap}
+.rk tr.ln td{width:auto;font:600 19px var(--title);padding-top:18px;border-top:0;text-align:left}
 .rk tr.one td{font-weight:700;font-size:18px}
 .res{list-style:none;padding:0;margin:0 0 18px}
 .res button{width:100%;display:grid;grid-template-columns:1fr 84px 1fr;gap:8px;align-items:center;border:0;border-top:1px solid var(--line);background:none;padding:8px 0;min-height:60px;text-align:left;font-size:15px;line-height:1.3}
@@ -2711,12 +2715,12 @@ const KD = {"4":[[7,0,0],[1,5,3],[4,6,5],[2,3,6]],"5":[[9,0,0],[7,8,1],[5,3,2],[
 const KR = {4: [6,7], 5: [8,9], 6: [8,9,10,11], 7: [12,13], 8: [12,13,14,15]};
 // 3 tables (5 ou 6 paires) : chaque tour = [table, NS, EO, série]. Au dernier tour, les tables se partagent la série 5.
 const XD = [[[1,6,1,1],[2,5,2,4],[3,4,3,2]], [[1,6,2,2],[2,1,3,4],[3,5,4,3]], [[1,6,3,3],[2,2,4,1],[3,1,5,2]], [[1,6,4,4],[2,3,5,1],[3,2,1,3]], [[1,6,5,5],[2,4,1,5],[3,3,2,5]]];
-const HNEW = () => ({on:false, type:'R', mode:'K', g:1, n:8, R:6, m:4, cur:0, view:'rank', b:1, pl:Array.from({length:20}, () => [{l:'', n:''}, {l:'', n:''}]), res:{}});
+const HNEW = () => ({tv:2, on:false, type:'R', mode:'K', g:1, n:8, R:6, m:4, cur:0, view:'rank', b:1, pl:Array.from({length:28}, () => [{l:'', n:''}, {l:'', n:''}]), res:{}});
 let hw = HNEW();
 const autoVul = () => { const v = VUL[(st.b - 1) % 16]; return v === 'T' || v === (isNS(st.by) ? 'N' : 'E'); };
 try {
   const o = JSON.parse(localStorage.getItem(KEY));
-  if (o && o.st && Array.isArray(o.sheet)) { st = {...st, ...o.st}; sheet = o.sheet.filter(r => !r.t); net = o.net || null; if (o.hw) { const {names, ...h} = o.hw; if (!h.mode) { h.mode = h.on || !HD[h.n] ? 'C' : 'H'; if (h.mode === 'H') { h.R = HD[h.n][2].length; h.m = HD[h.n][1]; } } hw = {...hw, ...h};
+  if (o && o.st && Array.isArray(o.sheet)) { st = {...st, ...o.st}; sheet = o.sheet.filter(r => !r.t); net = o.net || null; if (o.hw) { const {names, ...h} = o.hw; if (!h.mode) { h.mode = h.on || !HD[h.n] ? 'C' : 'H'; if (h.mode === 'H') { h.R = HD[h.n][2].length; h.m = HD[h.n][1]; } } hw = {...hw, tv: h.on ? 1 : 2, ...h}; if (!h.on) hw.tv = 2; while (hw.pl.length < 28) hw.pl.push([{l: '', n: ''}, {l: '', n: ''}]);
     Object.keys(hw.res).forEach(k => { const [t, b, x] = k.split('.').map(Number); if (x === undefined) { hw.res = {...hw.res, [((Math.floor((b - 1) / hw.m) - HW[Math.ceil(hw.n / 2)][hw.R][t][2] + hw.R) % hw.R) + '.' + k]: hw.res[k]}; delete hw.res[k]; } }); if (names && !h.pl) names.forEach((x, i) => hw.pl[i][0].n = x); } }
 } catch (e) {}
 if (!hw.on && hw.n === 4 && hw.mode !== 'S') hw = {...hw, mode: 'S', R: 3, m: 8};
@@ -2727,13 +2731,40 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
 const store = () => { if (stale) return; try { localStorage.setItem(KEY, JSON.stringify({st, sheet, hw, net})); } catch (e) {} };
 
 // ---------- Howell ----------
+// Mouvements du tableau du club (13 à 28 paires) : [donnes par table, tours possibles]. Nord-Sud fixe ;
+// à chaque tour les Est-Ouest montent d'une table et les étuis descendent d'une table.
+const MT = {13: [4, [7]], 14: [4, [6]], 15: [4, [7]], 16: [4, [6, 7]], 17: [3, [9]], 18: [3, [8]], 19: [3, [9]], 20: [3, [8, 9]], 21: [3, [9, 10]], 22: [3, [8]], 23: [3, [9]], 24: [3, [8]], 25: [2, [13]], 26: [2, [12]], 27: [2, [13]], 28: [2, [12]]};
+const isM = () => hw.mode === 'M', nNS = () => Math.floor(hw.n / 2), kind = n => [13, 17, 25].includes(n) ? 'Hitier' : [15, 19, 27].includes(n) ? 'guéridon' : 'Mitchell';
+const skip = () => kind(hw.n) === 'Mitchell' && nT() % 2 === 0;
+// Numéro affiché : en Mitchell, chaque ligne a sa propre numérotation
+const num = p => isM() && p > nNS() ? p - nNS() : p, tag = p => isM() ? (p > nNS() ? 'EO ' : 'NS ') + num(p) : String(p);
+function mitchell(r) {
+  const T = nT(), N = nNS(), k = kind(hw.n), s = k === 'Hitier' ? r : r + 1, w = x => ((x - 1) % T + T) % T + 1, e = t => N + w(t - s - (skip() && s >= T / 2 ? 1 : 0));
+  const L = seq(1, N).map(t => { const z = w(t + s + (k === 'guéridon' && t > T / 2 ? 1 : 0)); return {r, t: t - 1, ns: t, eo: e(t), first: (z - 1) * hw.m + 1, last: z * hw.m, bye: 0}; });
+  if (N < T) L.push({r, t: -e(T), ns: e(T), eo: 0, bye: e(T)});
+  return L;
+}
+// Qui duplique quoi avant le premier tour : [endroit, paires, série]
+function dupli() {
+  const T = nT(), N = nNS(), k = kind(hw.n);
+  if (!isM()) return seq(1, hw.n).map(p => ['', [p], p <= nSer() ? p : 0]);
+  if (k === 'Hitier') return seq(1, T).map(e => ['', [N + e], e === T ? T : T - e]);
+  if (k === 'guéridon') return [...seq(1, N).map(t => ['Table ' + t, t === T / 2 ? [t] : [t, N + t], t > T / 2 ? t + 1 : t]), ['Guéridon', [N + T / 2], T / 2 + 1], ['Relais', [N + T], 0]];
+  return seq(1, T).map(t => t > N ? ['Relais', [N + t], t] : ['Table ' + t, [t, N + t], t]);
+}
+// Réglages à recopier dans FFBClubNet
+function ffbSet() {
+  const T = nT(), k = kind(hw.n), t = isD() ? 'Multiduplicate' : hw.type === 'R' && hw.n > 6 ? 'simultané, Ronde de France' : 'par paires';
+  if (!(isD() || isH() || isM() || hw.n === 6 && hw.mode === 'K')) return '';
+  return t + ' ; ' + T + ' tables ' + (hw.n % 2 ? 'incomplètes' : 'complètes') + (k === 'Hitier' && isM() ? ' (ligne vide NS ' + T + ')' : isH() && hw.n === 11 ? ' (ligne vide EO 12)' : '') + ' ; ' + (isM() ? (k === 'guéridon' ? 'guéridon' : 'Mitchell') : 'Howell') + ' ; prédistribué ' + (isH() ? 'Heredia' : isM() && k !== 'Hitier' ? 'No Rec' : 'non') + ' ; ' + hw.m + ' donnes par table ; ' + hw.R + ' tours.';
+}
 const isX = () => Math.ceil(hw.n / 2) === 3 && (hw.mode === 'K' || hw.mode === 'S');
 // Suédois à 4 paires : 2 tables, 3 tours, mêmes étuis aux deux tables, marque en IMP
-const isD = () => hw.n === 4 && hw.mode === 'S', SD = [[[4, 1], [3, 2]], [[4, 2], [1, 3]], [[4, 3], [2, 1]]];
-const isK = () => hw.mode === 'K' && !!KD[Math.ceil(hw.n / 2)], rOpts = () => isD() ? [3] : isX() ? [5] : isK() ? KR[nT()].filter(r => !(hw.n % 2) || r > nT() + 2) : Object.keys(HW[nT()]).map(Number);
+const isD = () => hw.n === 4 && hw.mode === 'S', SD = [[[1, 2], [3, 4]], [[1, 3], [4, 2]], [[1, 4], [2, 3]]];
+const isK = () => hw.mode === 'K' && !!KD[Math.ceil(hw.n / 2)], rOpts = () => isM() ? MT[hw.n][1] : isD() ? [3] : isX() ? [5] : isK() ? KR[nT()].filter(r => !(hw.n % 2) || r > nT() + 2) : Object.keys(HW[nT()]).map(Number);
 const isH = () => hw.mode === 'H' && !!HD[hw.n], nT = () => Math.ceil(hw.n / 2), mv = () => HW[nT()][hw.R];
-const nSer = () => isH() ? HD[hw.n][0] : isX() ? 5 : isK() ? 2 * nT() - 1 : hw.R, nB = () => nSer() * hw.m;
-const name = p => { const x = hw.pl[p - 1].map(q => q.n).filter(Boolean).join(' et '); return x ? p + ' ' + x : 'Paire ' + p; };
+const nSer = () => isM() ? nT() : isH() ? HD[hw.n][0] : isX() ? 5 : isK() ? 2 * nT() - 1 : hw.R, nB = () => nSer() * hw.m;
+const name = p => { const x = hw.pl[p - 1].map(q => q.n).filter(Boolean).join(' et '); return x ? tag(p) + ' ' + x : 'Paire ' + tag(p); };
 
 // ---------- fichier des joueurs : { licence: [nom, prénom] } ----------
 const DKEY = 'score-bridge-joueurs';
@@ -2908,15 +2939,16 @@ function notes() {
 const seq = (a, z) => Array.from({length: z - a + 1}, (_, i) => a + i);
 // Toutes les places d'un tour : {t, ns, eo, first, last, bye}
 function tablesOf(r) {
+  if (isM()) return mitchell(r);
   if (isH()) {
-    const L = HD[hw.n][2][r].map(([t, ns, eo]) => ({r, t: t - 1, ns, eo, first: (t - 1) * hw.m + 1, last: t * hw.m, bye: 0}));
+    const L = HD[hw.n][2][r].map(([t, ns, eo], i) => ({r, t: hw.tv === 2 ? i : t - 1, ns, eo, first: (t - 1) * hw.m + 1, last: t * hw.m, bye: 0}));
     return [...L, ...seq(1, hw.n).filter(p => !L.some(x => x.ns === p || x.eo === p)).map(p => ({r, t: -p, ns: p, eo: 0, bye: p}))];
   }
   if (isD()) return SD[r].map(([ns, eo], t) => {
     const first = r * hw.m + 1, last = first + hw.m - 1, half = first + Math.ceil(hw.m / 2);
     return {r, t, ns, eo, first, last, bye: 0, order: hw.m > 1 ? t ? [...seq(half, last), ...seq(first, half - 1)] : seq(first, last) : null, pass: 2 - t};
   });
-  if (isX()) return XD[r].map(([t, ns, eo, k]) => {
+  if (isX()) return (hw.mode === 'K' && hw.tv === 2 ? [XD[r][0], [2, ...XD[r][2].slice(1)], [3, ...XD[r][1].slice(1)]] : XD[r]).map(([t, ns, eo, k]) => {
     const z = hw.mode === 'S' ? r + 1 : k, first = (z - 1) * hw.m + 1, last = z * hw.m, shared = hw.mode === 'S' || r === 4, bye = ns > hw.n ? eo : 0;
     const from = hw.m === 5 ? [0, 2, 4][t - 1] : Math.round((t - 1) * hw.m / 3);
     return {r, t: t - 1, ns, eo, first, last, bye, order: shared ? [...seq(first + from, last), ...seq(first, first + from - 1)] : null, pass: shared ? (t === 1 ? 3 : t === 2 ? (hw.n < 6 ? 3 : 1) : 2) : 0};
@@ -2938,12 +2970,12 @@ const place = (p, x) => x.bye ? 'Relais' : 'Table ' + (x.t + 1) + ' ' + (x.ns ==
 const later = (first, r) => seq(r + 1, hw.R - 1).some(q => tablesOf(q).some(x => x.first === first && !x.bye));
 // Où vont les étuis de la table après le tour r
 function boardsTo(x) {
-  if (isH() || x.r >= hw.R - 1) return '';
+  if (isH() && hw.tv !== 2 || x.r >= hw.R - 1) return '';
   if (x.order || !later(x.first, x.r)) return 'ne servent plus';
-  const y = tablesOf(x.r + 1).find(y => y.first === x.first); return y ? (y.t === x.t ? 'restent ici' : 'vont à la table ' + (y.t + 1)) : 'vont au relais';
+  const y = tablesOf(x.r + 1).find(y => y.first === x.first); return y ? (y.t === x.t ? 'restent ici' : 'vont à la table ' + (y.t + 1)) : isM() && kind(hw.n) === 'guéridon' ? 'vont au guéridon' : 'vont au relais';
 }
 // Séries d'étuis posées au relais pendant le tour r, et leur table au tour suivant
-const resting = r => isH() || hw.mode === 'S' ? [] : seq(0, nSer() - 1).map(k => ({first: k * hw.m + 1, last: (k + 1) * hw.m})).filter(z => !tablesOf(r).some(x => x.first === z.first && !x.bye) && later(z.first, r)).map(z => ({...z, to: r < hw.R - 1 ? tablesOf(r + 1).find(x => x.first === z.first && !x.bye) : null}));
+const resting = r => isH() && hw.tv !== 2 || hw.mode === 'S' ? [] : seq(0, nSer() - 1).map(k => ({first: k * hw.m + 1, last: (k + 1) * hw.m})).filter(z => !tablesOf(r).some(x => x.first === z.first && !x.bye) && later(z.first, r)).map(z => ({...z, to: r < hw.R - 1 ? tablesOf(r + 1).find(x => x.first === z.first && !x.bye) : null}));
 // Où va la paire après le tour r (un relais est annoncé avec la place qui suit)
 function dest(p, r) {
   if (r >= hw.R - 1) return ['Tournoi fini', ''];
@@ -2977,9 +3009,9 @@ function ranking() {
   const P = seq(1, hw.n).map(p => ({p, pts: 0, max: 0}));
   seq(1, nB()).forEach(b => scoreBoard(b).forEach(x => { P[x.ns-1].pts += x.pts; P[x.eo-1].pts += x.top - x.pts; P[x.ns-1].max += x.top; P[x.eo-1].max += x.top; }));
   P.forEach(x => x.pc = x.max ? 100 * x.pts / x.max : null);
-  P.sort((a, b) => (b.pc ?? -1) - (a.pc ?? -1) || a.p - b.p);
-  P.forEach((x, i) => x.rk = i && P[i-1].pc !== null && x.pc !== null && Math.abs(P[i-1].pc - x.pc) < 1e-9 ? P[i-1].rk : i + 1);
-  return P;
+  const sort = P => { P.sort((a, b) => (b.pc ?? -1) - (a.pc ?? -1) || a.p - b.p);
+    P.forEach((x, i) => x.rk = i && P[i-1].pc !== null && x.pc !== null && Math.abs(P[i-1].pc - x.pc) < 1e-9 ? P[i-1].rk : i + 1); return P; };
+  return isM() ? [...sort(P.slice(0, nNS())), ...sort(P.slice(nNS()))] : sort(P);
 }
 const pct = x => x === null ? '' : x.toFixed(2).replace('.', ',');
 function go(r, t, b, ord) {
@@ -2998,7 +3030,8 @@ function undoOne(k) {
   return () => { const {[k]: x, ...rest} = hw.res; restore({sheet, st: old.st, hw: {...hw, cur: old.hw.cur, fin: old.hw.fin, res: was ? {...rest, [k]: was} : rest}}); };
 }
 function free(mode) {
-  const T = nT(); hw.mode = hw.n === 4 ? 'S' : T === 3 ? (mode === 'S' ? 'S' : 'K') : mode === 'H' && HD[hw.n] ? 'H' : KD[T] ? 'K' : 'C';
+  const T = nT(); hw.tv = 2; hw.mode = hw.n > 20 || hw.n > 12 && mode !== 'K' ? 'M' : hw.n === 4 ? 'S' : T === 3 ? (mode === 'S' ? 'S' : 'K') : mode === 'H' && HD[hw.n] ? 'H' : KD[T] ? 'K' : 'C';
+  if (isM()) { hw.m = MT[hw.n][0]; hw.R = MT[hw.n][1][0]; } else
   if (isD()) { hw.R = 3; hw.m = 8; } else
   if (isX()) { hw.R = 5; hw.m = 5; } else
   if (isH()) { hw.R = HD[hw.n][2].length; hw.m = HD[hw.n][1]; }
@@ -3009,17 +3042,17 @@ function free(mode) {
 function conf(n) {
   hw.n = n; pick();
 }
-// Ronde de France : Hérédia de 7 à 12 paires, classique à 5 ou 6
-const pick = () => free(hw.type === 'R' ? 'H' : hw.pref || 'K');
+// Ronde de France, d'après le tableau du club : classique à 6, Hérédia de 7 à 12, Mitchell à partir de 13
+const pick = () => free(hw.type === 'R' ? 'H' : hw.n > 12 ? hw.pref13 || 'M' : hw.pref || 'K');
 function drawNames() {
   $(hw.on ? 'slot2' : 'slot1').append($('names'));
-  if ($('names').children.length !== hw.n) $('names').replaceChildren(...seq(1, hw.n).map(p => {
-    const f = el('fieldset'); f.append(el('legend', 'Paire ' + p));
+  if ($('names').dataset.k !== hw.n + hw.mode) $('names').dataset.k = hw.n + hw.mode, $('names').replaceChildren(...seq(1, hw.n).map(p => {
+    const f = el('fieldset'); f.append(el('legend', 'Paire ' + tag(p)));
     [0, 1].forEach(j => {
       const d = el('div', null, 'pl'), a = el('input', null, 'fld'), b = el('input', null, 'fld'), q = () => hw.pl[p - 1][j], id = p + (j ? 'b' : 'a');
       a.id = 'lic' + id; b.id = 'nom' + id; a.inputMode = 'numeric'; a.autocomplete = b.autocomplete = 'off'; a.maxLength = 14; b.maxLength = 60;
       a.placeholder = 'Licence'; b.placeholder = 'Nom et prénom'; b.setAttribute('list', 'known');
-      a.setAttribute('aria-label', 'Licence, paire ' + p + ', joueur ' + (j + 1)); b.setAttribute('aria-label', 'Nom, paire ' + p + ', joueur ' + (j + 1));
+      a.setAttribute('aria-label', 'Licence, paire ' + tag(p) + ', joueur ' + (j + 1)); b.setAttribute('aria-label', 'Nom, paire ' + tag(p) + ', joueur ' + (j + 1));
       const done = () => { store(); notes(); if (hw.on) drawCards(); pubCfg(); };
       a.oninput = () => { const o = q(), was = full(lic(o.l)), now = full(lic(a.value)); o.l = a.value.trim(); if (now) o.n = now; else if (was && o.n === was) o.n = ''; b.value = o.n; done(); };
       b.oninput = () => { const o = q(); o.n = b.value.trim(); const k = Object.keys(dir).filter(x => full(x) === o.n); if (k.length === 1) { o.l = k[0]; a.value = o.l; } else if (o.l && full(lic(o.l)) && o.n !== full(lic(o.l))) { o.l = ''; a.value = ''; } done(); };
@@ -3031,9 +3064,9 @@ function drawNames() {
   notes();
 }
 function drawCards() {
-  if (hw.cur < 0) return $('cards').replaceChildren(...seq(1, hw.n).map(p => {
-    const c = el('button'); c.disabled = true; const ok = p <= nSer();
-    c.append(el('h3', ok ? 'Table ' + p : 'Attente'), el('span', ok ? 'Duplication' : '', 'st'), el('p', name(p)), el('p', ok ? 'Donnes ' + ((p - 1) * hw.m + 1) + ' à ' + p * hw.m : 'Pas de donnes à dupliquer')); return c; }));
+  if (hw.cur < 0) return $('cards').replaceChildren(...dupli().map(([w, P, z]) => {
+    const c = el('button'); c.disabled = true;
+    c.append(el('h3', z ? 'Donnes ' + ((z - 1) * hw.m + 1) + ' à ' + z * hw.m : 'Rien à dupliquer'), el('span', w, 'st'), ...P.map(p => el('p', name(p)))); return c; }));
   $('cards').replaceChildren(...tablesOf(hw.cur).map(x => {
     const c = el('button'), m = x.bye ? 0 : missing(x).length, d = donnes(x).replace('d', 'D');
     c.append(el('h3', x.t < 0 ? 'Relais' : 'Table ' + (x.t + 1)), el('span', x.bye ? (x.t < 0 ? '' : 'Relais') : m ? (hw.m - m) + '/' + hw.m + ' notées' : 'Terminée', 'st'));
@@ -3049,29 +3082,35 @@ function drawHowell() {
   $('dev').hidden = !DEV; $('prep').hidden = hw.on; $('live').hidden = !hw.on || DEV; if (DEV) return drawDev(); drawNames(); drawLink();
   if (!hw.on) {
     $('nPairs').textContent = hw.n + ' paires'; $('nInfo').textContent = Math.floor(hw.n / 2) + ' tables' + (hw.n % 2 ? ', avec un relais' : '');
-    const X = nT() === 3; $('mvBox').hidden = !HD[hw.n] && !X;
-    $('mvt').replaceChildren(); choices($('mvt'), [['K', 'Classique : les étuis bougent'], X ? ['S', 'Suédois : mêmes étuis à chaque tour'] : ['H', 'Hérédia : étuis fixes']], m => { hw.pref = m; free(m); }); mark($('mvt'), hw.mode);
-    [...$('hM').children].forEach(b => b.hidden = X && +b.dataset.v < 3 || +b.dataset.v > 8 && !isD()); $('free').hidden = isH();
-    $('nLess').disabled = hw.n <= 4; $('nMore').disabled = hw.n >= 20;
+    const X = nT() === 3, big = hw.n > 12; $('mvBox').hidden = !HD[hw.n] && !X && !(big && hw.n <= 20);
+    $('mvt').replaceChildren(); choices($('mvt'), big ? [['M', 'Mitchell : Nord-Sud fixe'], ['K', 'Howell : tout le monde bouge']] : [['K', 'Classique : étuis préparés avant'], X ? ['S', 'Suédois : mêmes étuis à chaque tour'] : ['H', 'Hérédia : étuis dupliqués sur place']], m => { hw[big ? 'pref13' : 'pref'] = m; free(m); }); mark($('mvt'), big && !isM() ? 'K' : hw.mode);
+    [...$('hM').children].forEach(b => b.hidden = X && +b.dataset.v < 3 || +b.dataset.v > 8 && !isD()); $('free').hidden = isH() || isM() && rOpts().length < 2; $('hM').hidden = $('hM').previousElementSibling.hidden = isM();
+    $('nLess').disabled = hw.n <= 4; $('nMore').disabled = hw.n >= 28;
     $('hR').replaceChildren(); choices($('hR'), rOpts().map(r => [r, r]), r => { hw.R = +r; set({}); }); mark($('hR'), hw.R); mark($('hM'), hw.m);
     $('typ').hidden = isD(); $('hR').hidden = $('hR').previousElementSibling.hidden = isD();
-    const ronde = hw.type === 'R' && !isD(), no = ronde && (hw.n < 5 || hw.n > 12); mark($('typ'), hw.type);
+    const ronde = hw.type === 'R' && !isD(), no = false; mark($('typ'), hw.type);
     $('hStart').disabled = no; $('warn').hidden = !(no || (ronde && hw.n === 5));
-    $('warn').textContent = hw.n === 5 ? 'Attention : 20 donnes par paire. Une Ronde de l’après-midi en demande au moins 24.' : hw.n < 5 ? 'Pas assez de paires pour une Ronde de France. Choisissez « Tournoi libre ».' : 'Au-delà de 12 paires, le Hérédia n’est pas prévu. Choisissez « Tournoi libre », ou un Mitchell dans FFBClubNet.';
-    if (ronde) $('mvBox').hidden = $('free').hidden = true;
-    if (no) { $('hSum').replaceChildren(el('b', 'Ronde de France'), 'De 5 à 12 paires.'); return; }
+    $('warn').textContent = 'Attention : 20 donnes par paire. Une Ronde de l’après-midi en demande au moins 24.';
+    if (ronde) { $('mvBox').hidden = true; if (!isM()) $('free').hidden = true; }
+    const cn = ffbSet(); $('ffbSet').hidden = !cn; $('ffbSet').replaceChildren(el('b', 'À régler dans FFBClubNet : '), cn);
+    if (isM()) {
+      const k = kind(hw.n), J = seq(1, hw.n).map(p => route(p).filter(x => !x.bye).length * hw.m), hi = Math.max(...J), lo = Math.min(...J), T = nT();
+      $('hSum').replaceChildren(el('b', (k === 'Mitchell' ? 'Mitchell' : k === 'Hitier' ? 'Mitchell Hitier' : 'Mitchell avec guéridon') + ', ' + (hi === lo ? hi : lo + ' ou ' + hi) + ' donnes par paire'),
+        nNS() + ' tables, ' + hw.R + ' tours de ' + hw.m + ' donnes, ' + nB() + ' étuis. Les Nord-Sud ne bougent pas, les Est-Ouest montent d’une table, les étuis descendent d’une table.' + (k === 'guéridon' ? ' Posez le guéridon entre les tables ' + T / 2 + ' et ' + (T / 2 + 1) + '.' : '') + (skip() ? ' Saut des Est-Ouest après le tour ' + (T / 2 - 1) + '.' : '') + (hw.n % 2 ? ' Les Est-Ouest passent au relais après la table ' + nNS() + '.' : '') + ' Deux classements : Nord-Sud et Est-Ouest.');
+      return;
+    }
     if (ronde) {
       const j = route(1).filter(x => !x.bye).length * hw.m;
-      $('hSum').replaceChildren(el('b', j + ' donnes par paire'), isH() ? 'Howell Hérédia : ' + hw.R + ' tours de ' + hw.m + ' donnes. Installez ' + nSer() + ' tables avec ' + hw.m + ' étuis sur chacune ; les étuis n’en bougent pas.' : 'Howell classique : 3 tables, 5 tours de 5 donnes, 25 étuis. Les paires et les étuis changent de table.');
+      $('hSum').replaceChildren(el('b', j + ' donnes par paire'), isH() ? 'Howell Hérédia : ' + nNS() + ' tables, ' + hw.R + ' tours de ' + hw.m + ' donnes, ' + nB() + ' étuis. Les paires et les étuis changent de table.' : 'Howell classique : 3 tables, 5 tours de 5 donnes, 25 étuis. Les paires et les étuis changent de table.');
       return;
     }
     if (isH()) {
-      const S = nSer(), j = route(1).filter(x => !x.bye).length;
-      $('hSum').replaceChildren(el('b', 'Hérédia, ' + j * hw.m + ' donnes jouées'), 'Installez ' + S + ' tables numérotées, avec ' + hw.m + ' étuis fixes sur chacune : ' + nB() + ' étuis en tout. ' + hw.R + ' tours de ' + hw.m + ' donnes' + (hw.n % 2 ? ', chaque paire a un tour de relais' : '') + '. ' + (j === hw.n - 1 ? 'Chaque paire rencontre toutes les autres.' : 'Chaque paire en rencontre ' + j + ' autres sur ' + (hw.n - 1) + '.'));
+      const j = route(1).filter(x => !x.bye).length;
+      $('hSum').replaceChildren(el('b', 'Hérédia, ' + j * hw.m + ' donnes jouées'), nNS() + ' tables et ' + nB() + ' étuis, dupliqués par les joueurs. Les paires et les étuis changent de table. ' + hw.R + ' tours de ' + hw.m + ' donnes' + (hw.n % 2 ? ', chaque paire a un tour de relais' : '') + '. ' + (j === hw.n - 1 ? 'Chaque paire rencontre toutes les autres.' : 'Chaque paire en rencontre ' + j + ' autres sur ' + (hw.n - 1) + '.'));
       return;
     }
     if (isD()) {
-      $('hSum').replaceChildren(el('b', 'Suédois, ' + nB() + ' donnes'), '2 tables, 3 tours de ' + hw.m + ' donnes, ' + nB() + ' étuis. À chaque tour, les deux tables jouent les mêmes étuis et se les échangent, puis les paires changent de place. La paire 4 ne bouge pas. Chaque paire rencontre les trois autres. Marque en IMP.');
+      $('hSum').replaceChildren(el('b', 'Suédois, ' + nB() + ' donnes'), '2 tables, 3 tours de ' + hw.m + ' donnes, ' + nB() + ' étuis. À chaque tour, les deux tables jouent les mêmes étuis et se les échangent, puis les paires changent de place. La paire 1 ne bouge pas. Chaque paire rencontre les trois autres. Marque en IMP.');
       return;
     }
     if (isX()) {
@@ -3088,8 +3127,8 @@ function drawHowell() {
     $('hSum').replaceChildren(el('b', nB() + ' donnes'), 'Environ ' + Math.floor(min / 60) + ' h ' + String(Math.round(min % 60 / 5) * 5 % 60).padStart(2, '0') + '. ' + (full ? 'Howell complet : chaque paire rencontre toutes les autres.' : 'Howell raccourci : chaque paire rencontre ' + hw.R + ' adversaires sur ' + (2 * nT() - 1) + '.'));
     return;
   }
-  $('lSum').replaceChildren(el('b', hw.cur < 0 ? 'Duplication' : 'Tour ' + (hw.cur + 1) + ' sur ' + hw.R), hw.cur < 0 ? 'Chaque paire duplique les étuis de la table qui porte son numéro.' : (isH() ? 'Howell Hérédia, ' + hw.n + ' paires. Les étuis restent sur leur table, seules les paires bougent. ' : (isK() ? 'Howell classique, ' : '') + hw.n + ' paires. ' + (isD() ? 'Suédois : les deux tables s’échangent les mêmes étuis pendant le tour. ' : hw.mode === 'S' ? 'Les mêmes étuis tournent entre les tables pendant le tour. ' : 'Les paires et les étuis changent de table à chaque tour. ')) + 'Touchez une table pour noter ses donnes.');
-  $('rounds').replaceChildren(); choices($('rounds'), [...(isH() ? [[-1, 'Dupl.']] : []), ...seq(0, hw.R - 1).map(r => [r, (r + 1) + (roundDone(r) ? ' ✓' : '')])], r => { hw.cur = r; set({}); }); mark($('rounds'), hw.cur);
+  $('lSum').replaceChildren(el('b', hw.cur < 0 ? 'Duplication' : 'Tour ' + (hw.cur + 1) + ' sur ' + hw.R), hw.cur < 0 ? isM() && kind(hw.n) === 'Hitier' ? 'Chaque paire Est-Ouest duplique une série qu’elle ne jouera pas. Les Nord-Sud sortent.' : 'Chaque paire duplique la série indiquée.' : (isM() ? (kind(hw.n) === 'Mitchell' ? 'Mitchell' : 'Mitchell, ' + kind(hw.n)) + ', ' + hw.n + ' paires. Les Nord-Sud ne bougent pas. ' + (skip() && hw.cur === nT() / 2 - 1 ? 'Saut : les Est-Ouest viennent de monter de deux tables. ' : '') : isH() ? 'Howell Hérédia, ' + hw.n + ' paires. ' + (hw.tv === 2 ? 'Les paires et les étuis changent de table. ' : 'Les étuis restent sur leur table. ') : (isK() ? 'Howell classique, ' : '') + hw.n + ' paires. ' + (isD() ? 'Suédois : les deux tables s’échangent les mêmes étuis pendant le tour. ' : hw.mode === 'S' ? 'Les mêmes étuis tournent entre les tables pendant le tour. ' : 'Les paires et les étuis changent de table à chaque tour. ')) + 'Touchez une table pour noter ses donnes.');
+  $('rounds').replaceChildren(); choices($('rounds'), [...(isH() || isM() ? [[-1, 'Dupl.']] : []), ...seq(0, hw.R - 1).map(r => [r, (r + 1) + (roundDone(r) ? ' ✓' : '')])], r => { hw.cur = r; set({}); }); mark($('rounds'), hw.cur);
   const end = hw.cur === hw.R - 1; $('nextR').textContent = end ? 'Voir le classement' : 'Placer les paires pour le tour ' + (hw.cur + 2);
   if (!$('hStop').dataset.ok) $('hStop').textContent = Object.keys(hw.res).length ? 'Terminer le tournoi' : 'Modifier la préparation';
   const f = hw.fin && hw.fin.r === hw.cur ? seat(hw.fin.r, hw.fin.t) : null; $('next').hidden = !f;
@@ -3098,10 +3137,10 @@ function drawHowell() {
   $('places').replaceChildren(...(pv ? seq(1, hw.n) : []).map(p => { const x = at(p, hw.cur), li = el('li'), l = el('button'); li.append(l); l.disabled = !!x.bye; l.onclick = () => go(x.r, x.t, missing(x)[0] || x.first, 'table'); l.append(el('b', name(p)), el('span', x.bye ? 'Relais' : 'Table ' + (x.t + 1) + (x.ns === p ? ' NS' : ' EO'), 'to'));
     if (!x.bye) l.append(el('small', 'contre ' + name(x.ns === p ? x.eo : x.ns)), el('small', donnes(x))); return li; }));
   const Z = hw.cur >= 0 ? resting(hw.cur) : []; $('rest').hidden = !Z.length;
-  $('rest').replaceChildren(el('h2', 'Étuis au relais pendant ce tour'), ...Z.map(z => el('p', donnes(z).replace('d', 'D') + (z.to && z.to.order ? ' : partagés entre les tables au tour suivant' : z.to ? ' : à la table ' + (z.to.t + 1) + ' au tour suivant' : ''))));
+  $('rest').replaceChildren(el('h2', (isM() && kind(hw.n) === 'guéridon' ? 'Étuis sur le guéridon' : 'Étuis au relais') + ' pendant ce tour'), ...Z.map(z => el('p', donnes(z).replace('d', 'D') + (z.to && z.to.order ? ' : partagés entre les tables au tour suivant' : z.to ? ' : à la table ' + (z.to.t + 1) + ' au tour suivant' : ''))));
   drawCards();
   if (hw.g > hw.n) hw.g = 1;
-  $('gp').replaceChildren(); choices($('gp'), seq(1, hw.n).map(p => [p, p]), p => { hw.g = p; set({}); }); mark($('gp'), hw.g); $('gName').textContent = name(hw.g);
+  $('gp').replaceChildren(); choices($('gp'), seq(1, hw.n).map(p => [p, tag(p)]), p => { hw.g = p; set({}); }); mark($('gp'), hw.g); $('gName').textContent = name(hw.g);
   $('route').replaceChildren(...route(hw.g).map(x => { const l = el('li'), d = el('span'); l.append(el('b', 'Tour ' + (x.r + 1)), d);
     if (x.bye) d.append(el('b', 'Relais')); else d.append(el('b', 'Table ' + (x.t + 1) + ', ' + (x.ns === hw.g ? 'Nord-Sud' : 'Est-Ouest')), el('small', 'contre ' + name(x.ns === hw.g ? x.eo : x.ns) + ', ' + donnes(x))); return l; }));
 }
@@ -3110,7 +3149,8 @@ function drawHwSheet() {
   const all = seq(0, hw.R - 1).reduce((a, r) => a + tablesOf(r).filter(x => !x.bye).length * hw.m, 0), done = Object.keys(hw.res).length;
   $('rInfo').textContent = done === all ? 'Classement final' : 'Classement provisoire, ' + done + ' résultats notés sur ' + all;
   $('rkA').textContent = isD() ? 'IMP' : '%'; $('rkB').textContent = isD() ? 'Donnes' : 'Points';
-  $('rank').replaceChildren(...ranking().map(x => { const tr = el('tr', null, x.rk === 1 && x.pc !== null ? 'one' : ''); tr.append(el('td', x.pc === null ? '' : x.rk), el('td', name(x.p)), el('td', rkVal(x)), el('td', rkPts(x))); return tr; }));
+  $('rank').replaceChildren(...ranking().flatMap((x, i) => { const tr = el('tr', null, x.rk === 1 && x.pc !== null ? 'one' : ''); tr.append(el('td', x.pc === null ? '' : x.rk), el('td', name(x.p)), el('td', rkVal(x)), el('td', rkPts(x)));
+    if (!isM() || i && i !== nNS()) return [tr]; const h = el('tr', null, 'ln'), d = el('td', i ? 'Est-Ouest' : 'Nord-Sud'); d.colSpan = 4; h.append(d); return [h, tr]; }));
   $('dNum').textContent = 'Donne ' + hw.b; $('dInfo').textContent = 'Donneur ' + SEATS[ORDER[(hw.b - 1) % 4]] + ', ' + VULTXT[VUL[(hw.b - 1) % 16]];
   $('dPrev').disabled = hw.b <= 1; $('dNext').disabled = hw.b >= nB();
   const S = scoreBoard(hw.b);
@@ -3175,7 +3215,7 @@ function docOf(id) {
   const o = {}; Object.entries(hw.res).forEach(([k, r]) => { if (k.startsWith(id + '.')) o[k.split('.')[2]] = r; });
   Object.entries(net.gone).forEach(([k, at]) => { if (k.startsWith(id + '.')) o[k.split('.')[2]] = {x: 1, at}; }); return o;
 }
-const cfgObj = () => ({v: 1, mode: hw.mode, n: hw.n, R: hw.R, m: hw.m, p: hw.pl.slice(0, hw.n).map(a => a.map(q => q.n.slice(0, 26)))});
+const cfgObj = () => ({v: 1, tv: hw.tv, mode: hw.mode, n: hw.n, R: hw.R, m: hw.m, p: hw.pl.slice(0, hw.n).map(a => a.map(q => q.n.slice(0, hw.n > 20 ? 18 : 26)))});
 function pubCfg() { if (!net || DEV) return; net.cfg = 1; clearTimeout(cfgT); cfgT = setTimeout(() => soon(0), 800); }
 function soon(ms) { clearTimeout(tickT); tickT = setTimeout(tick, ms); }
 async function tick() {
@@ -3205,7 +3245,7 @@ async function tick() {
   if (net !== me) return;
   ch ? render() : store(); netInfo(); soon(document.hidden ? 20000 : Object.keys(me.dirty).length ? 4000 : 6000);
 }
-function takeCfg(c) { Object.assign(hw, {mode: c.mode, n: c.n, R: c.R, m: c.m}); c.p.forEach((a, i) => hw.pl[i] = a.map(n => ({l: '', n}))); }
+function takeCfg(c) { Object.assign(hw, {tv: c.tv || 1, mode: c.mode, n: c.n, R: c.R, m: c.m}); c.p.forEach((a, i) => hw.pl[i] = a.map(n => ({l: '', n}))); }
 function netInfo() {
   if (!net) return; const w = Object.keys(net.dirty).length;
   const t = net.over ? 'L’organisateur a terminé ce tournoi.' : state === 'ko' ? 'Pas de connexion. Les résultats sont gardés et partiront dès le retour d’internet.' : w ? 'Envoi en cours…' : state === 'ok' ? 'En direct, tout est à jour.' : 'Connexion…';
@@ -3245,10 +3285,10 @@ function drawDev() {
 }
 const orderLine = x => x.order ? [el('p', 'Ordre de jeu : ' + x.order.join(', ') + '. Passez chaque étui joué à la table ' + x.pass + '.')] : [];
 const boardsLine = x => { const l = el('p', 'Étuis ' + x.first + ' à ' + x.last), t = boardsTo(x);
-  l.append(el('b', t.replace('vont à la table', 'À la table').replace('vont au relais', 'Au relais').replace('restent ici', 'Restent ici').replace('ne servent', 'Ne servent'))); return l; };
-let jr = 'p', jn = 0;
+  l.append(el('b', t.replace('vont à la table', 'À la table').replace('vont au', 'Au').replace('restent ici', 'Restent ici').replace('ne servent', 'Ne servent'))); return l; };
+let jr = 'p', jn = 0, jl = '';
 function drawJoin() {
-  mark($('jRole'), jr); $('jNum').replaceChildren(); choices($('jNum'), seq(1, jr === 'p' ? 20 : 10).map(n => [n, n]), n => { jn = n; drawJoin(); }); mark($('jNum'), jn);
+  mark($('jRole'), jr); $('jNum').replaceChildren(); choices($('jNum'), seq(1, jr === 'p' ? 20 : 14).map(n => [n, n]), n => { jn = n; drawJoin(); }); mark($('jNum'), jn); mark($('jLine'), jl); if (jr !== 'p') $('jLineBox').hidden = true;
 }
 async function join() {
   const code = cleanCode($('jCode').value), say = t => $('jMsg').textContent = t;
@@ -3256,9 +3296,10 @@ async function join() {
   say('Connexion…'); $('jGo').disabled = true;
   try {
     const c = await getDoc(code, 'cfg'); if (!c) return say('Aucun tournoi avec ce code. Vérifiez-le auprès de l’organisateur.');
-    hwTmp = {...HNEW(), on: true, mode: c.mode, n: c.n, R: c.R, m: c.m}; c.p.forEach((a, i) => hwTmp.pl[i] = a.map(n => ({l: '', n})));
-    const max = jr === 'p' ? c.n : c.mode === 'H' && HD[c.n] ? HD[c.n][0] : Math.ceil(c.n / 2); if (jn > max) return say('Ce tournoi compte ' + max + (jr === 'p' ? ' paires.' : ' tables.'));
-    localStorage.setItem(DEVKEY, JSON.stringify({st: {...st, l: 4, c: 'P', d: 0, diff: 0, tab: 'howell'}, sheet: [], hw: hwTmp, net: {code, role: jr, n: jn, dirty: {}, gone: {}}})); sessionStorage.setItem('sb-dev', '1');
+    hwTmp = {...HNEW(), on: true, tv: c.tv || 1, mode: c.mode, n: c.n, R: c.R, m: c.m}; c.p.forEach((a, i) => hwTmp.pl[i] = a.map(n => ({l: '', n})));
+    const mit = c.mode === 'M', half = Math.floor(c.n / 2); if (mit && jr === 'p' && !jl) { $('jLineBox').hidden = false; return say('Ce tournoi a deux lignes. Choisissez la vôtre, puis touchez Rejoindre.'); }
+    const max = mit ? (jr === 'p' && jl === 'EO' ? c.n - half : half) : jr === 'p' ? c.n : c.mode === 'H' && c.tv === 2 ? half : c.mode === 'H' && HD[c.n] ? HD[c.n][0] : Math.ceil(c.n / 2); if (jn > max) return say('Ce tournoi compte ' + max + (jr === 'p' ? ' paires.' : ' tables.'));
+    localStorage.setItem(DEVKEY, JSON.stringify({st: {...st, l: 4, c: 'P', d: 0, diff: 0, tab: 'howell'}, sheet: [], hw: hwTmp, net: {code, role: jr, n: mit && jr === 'p' && jl === 'EO' ? half + jn : jn, dirty: {}, gone: {}}})); sessionStorage.setItem('sb-dev', '1');
     history.replaceState(null, '', location.pathname + location.search); location.reload();
   } catch (e) { say('Connexion impossible. Vérifiez internet puis réessayez.'); } finally { $('jGo').disabled = false; }
 }
@@ -3292,6 +3333,7 @@ SUITS.forEach(s => { for (let l = 1; l <= 7; l++) {
 choices($('dbl'), DBL.map((t, i) => [i, t]), d => set({d}));
 choices($('by'), Object.entries(SEATS), by => set({by}));
 choices($('vul'), [[false, 'Non vulnérable'], [true, 'Vulnérable']], vul => set({vul}));
+choices($('jLine'), [['NS', 'Nord-Sud'], ['EO', 'Est-Ouest']], v => { jl = v; drawJoin(); });
 choices($('jRole'), [['p', 'Une paire'], ['t', 'Une table']], v => { jr = v; jn = 0; drawJoin(); });
 $('jCode').oninput = e => { const c = cleanCode(e.target.value); e.target.value = c.length > 4 ? showCode(c) : c; };
 $('jGo').onclick = join;
@@ -3487,11 +3529,11 @@ function copy(txt, ok) {
 const line = r => r.l + suit(r.c).s + ' X'.slice(0, r.d ? 2 : 0) + (r.d === 2 ? 'X' : '') + ' ' + resTxt(r.diff);
 $('copy').onclick = () => copy('Donne ' + st.b + ' : ' + line(st) + ' par ' + SEATS[st.by] + ' (' + (st.vul ? 'vulnérable' : 'non vulnérable') + ') → ' + sg(points(st.l, st.c, st.diff, st.vul, st.d)), 'Résultat copié');
 $('copyMv').onclick = () => copy(seq(0, hw.R - 1).map(r => 'Tour ' + (r + 1) + '\n' + tablesOf(r).map(x => x.bye ? 'Relais : ' + name(x.bye) : 'Table ' + (x.t + 1) + ' : ' + name(x.ns) + ' (NS) contre ' + name(x.eo) + ' (EO), ' + donnes(x) + (boardsTo(x) ? ' ; ensuite les étuis ' + boardsTo(x) : '')).join('\n')).join('\n\n'), 'Déplacements copiés');
-$('copyG').onclick = () => copy(seq(1, hw.n).map(p => name(p) + '\n' + (isH() && p <= nSer() ? 'Duplication : table ' + p + ', donnes ' + ((p - 1) * hw.m + 1) + ' à ' + p * hw.m + '\n' : '') + route(p).map(x => 'Tour ' + (x.r + 1) + ' : ' + (x.bye ? 'relais' : 'table ' + (x.t + 1) + (x.ns === p ? ' NS' : ' EO') + ', contre la paire ' + (x.ns === p ? x.eo : x.ns) + ', ' + donnes(x))).join('\n')).join('\n\n'), 'Fiches copiées');
+$('copyG').onclick = () => copy(seq(1, hw.n).map(p => name(p) + '\n' + (isH() || isM() ? dupli().filter(d => d[2] && d[1].includes(p)).map(([w, , z]) => 'Duplication : ' + (w ? w + ', ' : '') + 'donnes ' + ((z - 1) * hw.m + 1) + ' à ' + z * hw.m + '\n').join('') : '') + route(p).map(x => 'Tour ' + (x.r + 1) + ' : ' + (x.bye ? 'relais' : 'table ' + (x.t + 1) + (x.ns === p ? ' NS' : ' EO') + ', contre la paire ' + tag(x.ns === p ? x.eo : x.ns) + ', ' + donnes(x))).join('\n')).join('\n\n'), 'Fiches copiées');
 // Export lu par le petit programme Windows qui remplit le .bws de FFBClubNet (aucun nom, aucune licence)
 function ffbText() {
   const C = {SA: 'NT', P: 'S', C: 'H', K: 'D', T: 'C'}, L = seq(1, nB()).flatMap(b => scoreBoard(b).map(x => {
-    const r = x.rec; return [x.r + 1, x.t + 1, b, x.ns, x.eo, ...(r.pass ? ['', 'PASS', ''] : [r.by, r.l + ' ' + C[r.c] + (r.d ? ' ' + 'x'.repeat(r.d) : ''), r.diff === 0 ? '=' : r.diff > 0 ? '+' + r.diff : String(r.diff)])].join(';'); }));
+    const r = x.rec; return [x.r + 1, x.t + 1, b, num(x.ns), num(x.eo), ...(r.pass ? ['', 'PASS', ''] : [r.by, r.l + ' ' + C[r.c] + (r.d ? ' ' + 'x'.repeat(r.d) : ''), r.diff === 0 ? '=' : r.diff > 0 ? '+' + r.diff : String(r.diff)])].join(';'); }));
   return ['SCOREBRIDGE;1;' + hw.mode + ';' + hw.n, 'tour;table;donne;NS;EO;declarant;contrat;resultat', ...L].join('\r\n') + '\r\n';
 }
 $('ffb').onclick = () => {

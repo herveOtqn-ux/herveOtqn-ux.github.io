@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Score Bridge</title>
+<title>Séance du jour</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -47,7 +47,7 @@ h2{font:600 19px/1.2 var(--title);margin:0 0 10px}
 .tabs button[aria-selected=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #0003}
 </style>
 <header class="top">
-  <div class="brand"><h1>Score Bridge</h1><button class="btn" id="home">Accueil</button></div>
+  <div class="brand"><h1>Séance du jour</h1><button class="btn" id="home">Accueil</button></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-howell" aria-controls="p-howell">Howell</button>
     <button role="tab" id="t-calcul" aria-controls="p-calcul">Calcul</button>
@@ -3352,7 +3352,7 @@ function newCode() { const u = new Uint8Array(64); crypto.getRandomValues(u); co
   Object.keys(hw.res).forEach(k => net.dirty[k.split('.').slice(0, 2).join('.')] = 1); const now = Date.now(); hw.res = shadow = Object.fromEntries(Object.entries(hw.res).map(([k, r]) => [k, {...r, at: now}])); state = ''; $('phones').open = true; set({}); soon(0); }
 $('mkCode').onclick = newCode;
 $('share').onclick = async () => { const text = 'Tournoi de bridge : touchez ce lien, puis choisissez votre table.', url = link();
-  if (navigator.share) try { return await navigator.share({title: 'Score Bridge', text, url}); } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (navigator.share) try { return await navigator.share({title: 'Séance du jour', text, url}); } catch (e) { if (e && e.name === 'AbortError') return; }
   copy(text + ' ' + url, 'Lien copié : collez-le dans un SMS ou WhatsApp'); };
 $('dBack').onclick = () => { hw.cur--; set({}); soon(0); }; $('dFwd').onclick = () => { hw.cur++; set({}); soon(0); };
 $('dQuit').onclick = () => { const b = $('dQuit'); if (Date.now() - b.dataset.ok < 700) return; if (!b.dataset.ok) { b.dataset.ok = Date.now(); b.textContent = net && Object.keys(net.dirty).length ? 'Des résultats ne sont pas partis. Quitter ?' : 'Confirmer : quitter'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Quitter ce tournoi'; }, 4000); return; }

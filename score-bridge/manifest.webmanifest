@@ -1,6 +1,6 @@
 {
-  "name": "Score Bridge",
-  "short_name": "Score Bridge",
+  "name": "Séance du jour",
+  "short_name": "Séance du jour",
   "description": "Marque au bridge et tournois Howell Hérédia, résultats des tables en direct.",
   "lang": "fr",
   "start_url": "./",

@@ -1,0 +1,17 @@
+{
+ "id": "/plume/",
+ "name": "Plume, correcteur de français",
+ "short_name": "Plume",
+ "description": "Corrige l'orthographe et la grammaire, et met en page. Sans Internet.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#e4eaf0",
+ "theme_color": "#17324d",
+ "icons": [
+  {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icone-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

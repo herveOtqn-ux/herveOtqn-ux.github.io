@@ -394,6 +394,21 @@ footer a{color:#fff}
 @media(max-width:600px){.next li{grid-template-columns:4em minmax(0,1fr)}.time{grid-column:2}.logo{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.c{animation:drop .7s ease-out both}.c2{animation-delay:.15s}.c3{animation-delay:.3s}.c4{animation-delay:.45s}
 @keyframes drop{from{opacity:0;transform:translateY(-30px)}}.page.show{animation:fade .3s ease-out}@keyframes fade{from{opacity:0}}}
+/* ===== Flash info du club (géré dans l'administration du site > Flash info) ===== */
+#flashClub{position:fixed;right:18px;bottom:18px;z-index:9999;width:230px;height:130px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 26px;background:linear-gradient(120deg,#c3272b,#e0573a);box-shadow:0 10px 30px rgba(0,0,0,.3);font-family:inherit;animation:flashClubIn .6s ease-out}
+#flashClub .fc-pas{background:#fff;color:#1b241e;font-weight:800;font-size:11px;border-radius:999px;padding:2px 10px;letter-spacing:.4px}
+#flashClub .fc-titre{font-weight:800;font-size:17px;line-height:1.15;margin:6px 0 5px}
+#flashClub .fc-lire{font-size:11px;font-weight:700;background:#ffffff40;border-radius:999px;padding:2px 10px}
+#flashClub .fc-x{position:absolute;top:6px;right:16px;width:26px;height:26px;border-radius:50%;background:#fff;color:#1b241e;font-size:16px;line-height:26px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#flashClub:hover{transform:scale(1.04)}
+@keyframes flashClubIn{0%{transform:translate(120%,30%) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+#flashClubDlg{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#flashClubDlg[hidden]{display:none}
+#flashClubDlg .fc-box{background:#fff;color:#1b241e;border-radius:22px;max-width:480px;width:100%;padding:24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#flashClubDlg .fc-box h3{margin:8px 0 10px;font-size:24px}
+#flashClubDlg .fc-box p{margin:0 0 16px;line-height:1.55;white-space:pre-line}
+#flashClubDlg .fc-ok{border:0;border-radius:999px;background:#1d5b3a;color:#fff;font-weight:800;font-size:16px;padding:12px 22px;cursor:pointer}
+@media (max-width:600px){#flashClub{width:200px;height:113px;right:10px;bottom:10px}#flashClub .fc-titre{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1403,6 +1418,54 @@ footer a{color:#fff}
 (function(){var f=document.getElementById('gcFen'),c=document.getElementById('gcCadre');
 document.getElementById('gcJouer').onclick=function(){if(!c.src)c.src='grand-chelem-essai.html';f.hidden=false;document.documentElement.style.overflow='hidden';};
 document.getElementById('gcFermer').onclick=function(){f.hidden=true;document.documentElement.style.overflow='';};})();
+</script>
+<script>
+/* Flash info du club : lit l'onglet « Flash » du classeur du site (administration > Flash info). Indépendant du comité. */
+(function () {
+  var CLASSEUR = "1tNczdvrG5UWEbkpcmxz7E_U5tyYYJXH5EJgmfhSBd2s";
+  if (!/^https?:$/.test(location.protocol)) return;
+  function csv(t) { var rows = [], row = [], cell = "", q = false;
+    for (var i = 0; i < t.length; i++) { var c = t[i];
+      if (q) { if (c === '"') { if (t[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true; else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && t[i+1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c; }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(function (r) { return r.map(function (v) { return v.trim(); }); }); }
+  function iso(v) { v = String(v || "").trim(); var m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+    m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : ""; }
+  var d = new Date(), auj = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  fetch("https://docs.google.com/spreadsheets/d/" + CLASSEUR + "/gviz/tq?tqx=out:csv&headers=1&sheet=Flash&t=" + Date.now(), {cache: "no-store"})
+    .then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      if (!t || t.trim().charAt(0) === "<") return;
+      var L = csv(t); if (!L.length || (L[0][0] || "").toLowerCase() !== "titre" || (L[0][1] || "").toLowerCase() !== "message") return;
+      var f = L.slice(1).map(function (l) { return {titre: l[0], message: l[1] || "", deb: iso(l[2]), fin: iso(l[3]) || iso(l[2]), voir: (l[4] || "Oui").toLowerCase() !== "non"}; })
+        .filter(function (x) { return x.titre && x.voir && x.deb && x.deb <= auj && auj <= x.fin; })
+        .sort(function (a, b) { return b.deb.localeCompare(a.deb); })[0];
+      if (!f) return;
+      var cle = f.titre + "|" + f.deb, vu = ""; try { vu = localStorage.getItem("flashClubFerme") || ""; } catch (e) {}
+      if (vu === cle) return;
+      var b = document.createElement("button"); b.type = "button"; b.id = "flashClub"; b.title = f.titre;
+      var x = document.createElement("span"); x.className = "fc-x"; x.textContent = "×"; x.setAttribute("role", "button"); x.setAttribute("aria-label", "Fermer le flash info");
+      var p = document.createElement("span"); p.className = "fc-pas"; p.textContent = "⚡ FLASH INFO";
+      var ti = document.createElement("span"); ti.className = "fc-titre"; ti.textContent = f.titre;
+      var li = document.createElement("span"); li.className = "fc-lire"; li.textContent = "👆 Cliquez pour lire";
+      b.appendChild(x); b.appendChild(p); b.appendChild(ti); b.appendChild(li);
+      var dlg = document.createElement("div"); dlg.id = "flashClubDlg"; dlg.hidden = true;
+      var box = document.createElement("div"); box.className = "fc-box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+      var pp = document.createElement("span"); pp.className = "fc-pas"; pp.style.cssText = "background:#c3272b;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:3px 12px"; pp.textContent = "⚡ FLASH INFO";
+      var h = document.createElement("h3"); h.textContent = f.titre;
+      var m = document.createElement("p"); m.textContent = f.message || "";
+      var ok = document.createElement("button"); ok.type = "button"; ok.className = "fc-ok"; ok.textContent = "J'ai compris";
+      box.appendChild(pp); box.appendChild(h); box.appendChild(m); box.appendChild(ok); dlg.appendChild(box);
+      function fermer() { dlg.hidden = true; }
+      x.addEventListener("click", function (e) { e.stopPropagation(); b.remove(); try { localStorage.setItem("flashClubFerme", cle); } catch (err) {} });
+      b.addEventListener("click", function () { dlg.hidden = false; ok.focus(); });
+      ok.addEventListener("click", fermer); dlg.addEventListener("click", function (e) { if (e.target === dlg) fermer(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermer(); });
+      document.body.appendChild(b); document.body.appendChild(dlg);
+    }).catch(function () {});
+})();
 </script>
 <div id="appliBar" hidden role="dialog" aria-label="Installer l'appli du club">
   <img src="icone-192.png" alt="">

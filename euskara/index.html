@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2F4A3C">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Euskara — Apprends le basque</title>
+<meta name="claude:search" content="Appli pour apprendre le basque (euskara) en français : dix leçons à écouter et répéter avec mini-test, plus de vingt thèmes de vocabulaire en cartes-mémoire avec audio et mode lent, quiz et défis de 10 mots, leçons de grammaire (prononciation, lieux, possessifs, passé et futur) et conjugaison au présent, au passé et au futur, points et niveaux. Style sobre vert, ocre et rouille, pensé pour le téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone: #E7E1D4;
+    --stone-dark: #D9D1BF;
+    --ink: #1E2B27;
+    --forest: #2F4A3C;
+    --forest-light: #3F614F;
+    --rust: #A8412E;
+    --rust-light: #C15C43;
+    --ochre: #D9A441;
+    --card-bg: #FBF9F4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--stone);
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 48px 0;
+  }
+  .ridge{
+    width:100%;
+    display:block;
+    height:64px;
+  }
+  header{
+    padding: 22px 20px 8px 20px;
+    text-align:left;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 2.1rem;
+    letter-spacing: -0.01em;
+    color: var(--forest);
+    line-height:1.05;
+  }
+  .subtitle{
+    font-size: 0.95rem;
+    color: var(--ink);
+    opacity:0.72;
+    margin-top:6px;
+    max-width: 34ch;
+  }
+  main{
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  nav.categories{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding: 18px 0 4px 0;
+    scrollbar-width:none;
+  }
+  nav.categories::-webkit-scrollbar{display:none;}
+
+  .cat-btn{
+    flex: 0 0 auto;
+    background: transparent;
+    border: 1.5px solid var(--stone-dark);
+    color: var(--ink);
+    font-family:'Source Sans 3', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 7px 15px;
+    border-radius: 14px;
+    cursor:pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    white-space:nowrap;
+    text-align:left;
+    line-height:1.15;
+  }
+  .cat-btn .cat-fr{
+    display:block;
+    font-size: 0.68rem;
+    font-weight: 500;
+    opacity: 0.65;
+  }
+  .cat-btn.active .cat-fr{ opacity: 0.85; }
+  .cat-btn.active{
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #F5F2E9;
+  }
+  .mode-row{
+    gap:10px;
+    flex-wrap:wrap;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding: 18px 0 10px 0;
+  }
+  .progress-label{
+    white-space:nowrap;
+    font-size: 0.85rem;
+    color: var(--ink);
+    opacity: 0.65;
+  }
+  .quiz-toggle{
+    background:none;
+    border:none;
+    color: var(--rust);
+    font-weight:700;
+    font-size:0.88rem;
+    cursor:pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Flashcard */
+  .stage{
+    perspective: 1400px;
+    margin: 6px 0 18px 0;
+  }
+  .card{
+    position:relative;
+    width:100%;
+    height: 230px;
+    cursor:pointer;
+  }
+  .card-inner{
+    position:absolute;
+    inset:0;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(.4,.2,.2,1);
+  }
+  .card.flipped .card-inner{
+    transform: rotateY(180deg);
+  }
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    border-radius: 18px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+    text-align:center;
+  }
+  .face.front{
+    background: var(--card-bg);
+    border: 1.5px solid var(--stone-dark);
+  }
+  .face.back{
+    background: var(--forest);
+    color: #F5F2E9;
+    transform: rotateY(180deg);
+  }
+  .eu-word{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 2.05rem;
+    color: var(--forest);
+    line-height:1.1;
+  }
+  .face.back .eu-word{ color: #F5F2E9; }
+  .hint{
+    font-size: 0.85rem;
+    color: var(--ink);
+    opacity:0.55;
+    margin-top: 14px;
+  }
+  .fr-word{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size: 1.6rem;
+  }
+  .pron{
+    font-size: 0.88rem;
+    opacity: 0.75;
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  .controls{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    margin-top: 8px;
+  }
+  .nav-btn{
+    background: none;
+    border: 1.5px solid var(--forest);
+    color: var(--forest);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .nav-btn:active{ background: var(--stone-dark); }
+  .dots{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:center;
+    max-width: 60%;
+  }
+  .dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background: var(--stone-dark);
+  }
+  .dot.seen{ background: var(--ochre); }
+  .dot.current{ background: var(--rust); width:9px; height:9px; }
+
+  .known-btn{
+    display:block;
+    width:100%;
+    margin-top: 14px;
+    background: var(--rust);
+    color: #FBF3EC;
+    border:none;
+    font-family:'Source Sans 3',sans-serif;
+    font-weight:700;
+    font-size: 0.98rem;
+    padding: 13px;
+    border-radius: 12px;
+    cursor:pointer;
+  }
+  .known-btn.done{
+    background: var(--stone-dark);
+    color: var(--ink);
+  }
+
+  /* Quiz */
+  .quiz-box{
+    background: var(--card-bg);
+    border: 1.5px solid var(--stone-dark);
+    border-radius: 18px;
+    padding: 26px 22px;
+    margin: 6px 0 18px 0;
+  }
+  .quiz-prompt-label{
+    font-size: 0.82rem;
+    text-transform: none;
+    color: var(--ink);
+    opacity:0.6;
+  }
+  .quiz-word{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 1.9rem;
+    color: var(--forest);
+    margin: 6px 0 20px 0;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .option{
+    text-align:left;
+    background: var(--stone);
+    border: 1.5px solid var(--stone-dark);
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family:'Source Sans 3',sans-serif;
+    cursor:pointer;
+    color: var(--ink);
+  }
+  .option.correct{
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #F5F2E9;
+  }
+  .option.wrong{
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #FBF3EC;
+  }
+  .quiz-score{
+    text-align:center;
+    font-size: 0.88rem;
+    opacity:0.65;
+    margin-top: 6px;
+  }
+  .quiz-next{
+    display:none;
+    width:100%;
+    margin-top: 16px;
+    background: var(--forest);
+    color: #F5F2E9;
+    border:none;
+    font-weight:700;
+    padding: 13px;
+    border-radius: 12px;
+    cursor:pointer;
+    font-family:'Source Sans 3',sans-serif;
+    font-size:0.98rem;
+  }
+
+  .speak-btn{
+    background: none;
+    border: 1.5px solid var(--forest);
+    color: var(--forest);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top: 14px;
+    flex-shrink:0;
+  }
+  .speak-btn:active{ background: var(--stone-dark); }
+  .speak-btn svg{ width:18px; height:18px; }
+  .face.back .speak-btn{
+    border-color: #F5F2E9;
+    color: #F5F2E9;
+  }
+  .face.back .speak-btn:active{ background: rgba(255,255,255,0.15); }
+  .quiz-word-row{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    margin: 6px 0 20px 0;
+  }
+  .quiz-word-row .quiz-word{ margin:0; }
+  .quiz-word-row .speak-btn{ margin-top:0; width:36px; height:36px; }
+  .quiz-word-row .speak-btn svg{ width:16px; height:16px; }
+
+  .culture-note{
+    background: var(--stone-dark);
+    border-left: 3px solid var(--ochre);
+    border-radius: 4px 10px 10px 4px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--ink);
+    opacity: 0.85;
+    margin: 4px 0 16px 0;
+  }
+  .culture-note b{
+    color: var(--forest);
+  }
+
+  .top-tabs{
+    display:flex;
+    gap:0;
+    margin-top: 14px;
+    border-bottom: 1.5px solid var(--stone-dark);
+  }
+  .top-tab{
+    flex:1;
+    background:none;
+    border:none;
+    padding: 10px 6px 12px 6px;
+    font-family:'Source Sans 3', sans-serif;
+    font-weight:700;
+    font-size: 0.98rem;
+    color: var(--ink);
+    opacity: 0.5;
+    cursor:pointer;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px;
+  }
+  .top-tab span{
+    display:block;
+    font-size: 0.72rem;
+    font-weight:500;
+  }
+  .top-tab.active{
+    opacity: 1;
+    color: var(--forest);
+    border-bottom-color: var(--rust);
+  }
+
+  .grammar-box{
+    background: var(--card-bg);
+    border: 1.5px solid var(--stone-dark);
+    border-radius: 16px;
+    padding: 20px 20px 22px 20px;
+    margin-top: 4px;
+  }
+  .grammar-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 1.35rem;
+    color: var(--forest);
+    margin-bottom: 8px;
+  }
+  .grammar-explain{
+    font-size: 0.92rem;
+    line-height: 1.5;
+    opacity: 0.88;
+    margin-bottom: 16px;
+  }
+  .grammar-example{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    background: var(--stone);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+  }
+  .grammar-example:last-child{ margin-bottom:0; }
+  .grammar-eu{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 1.02rem;
+    color: var(--forest);
+  }
+  .grammar-fr{
+    font-size: 0.85rem;
+    opacity:0.7;
+    margin-top:2px;
+  }
+  .grammar-example .speak-btn{
+    margin-top:0;
+    width:34px;
+    height:34px;
+    flex-shrink:0;
+  }
+  .grammar-example .speak-btn svg{ width:14px; height:14px; }
+
+  .conj-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--stone-dark);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 8px;
+  }
+  .conj-row:last-child{ margin-bottom:0; }
+  .conj-pronoun{
+    font-size: 0.82rem;
+    color: var(--ink);
+    opacity: 0.55;
+    width: 60px;
+    flex-shrink:0;
+  }
+  .conj-mid{ flex:1; min-width:0; }
+  .conj-eu{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 1.1rem;
+    color: var(--forest);
+  }
+  .conj-fr{
+    font-size: 0.85rem;
+    opacity:0.7;
+    margin-top:2px;
+  }
+  .conj-row .speak-btn{
+    margin-top:0;
+    width:36px;
+    height:36px;
+    flex-shrink:0;
+  }
+  .conj-row .speak-btn svg{ width:15px; height:15px; }
+
+  .quiz-opts{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom: 18px;
+  }
+  .seg{
+    flex: 1 1 45%;
+    background: transparent;
+    border: 1.5px solid var(--stone-dark);
+    color: var(--ink);
+    font-family:'Source Sans 3', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 10px;
+    cursor:pointer;
+  }
+  .seg.active{
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #F5F2E9;
+  }
+  .reset-btn{
+    display:block;
+    margin: 10px auto 0 auto;
+    background:none;
+    border:none;
+    color: var(--rust);
+    font-family:'Source Sans 3', sans-serif;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor:pointer;
+  }
+
+  .stats{ display:flex; gap:10px; max-width:520px; margin:6px auto 0 auto; padding:0 20px; }
+  .stat{ background:var(--card-bg); border:1.5px solid var(--stone-dark); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; min-width:64px; }
+  .stat b{ font-family:'Fraunces', serif; font-size:1.15rem; color:var(--forest); line-height:1.1; }
+  .stat span{ font-size:0.7rem; opacity:0.65; }
+  .stat.lvl{ flex:1; }
+  .bar{ height:5px; background:var(--stone-dark); border-radius:3px; margin-top:5px; overflow:hidden; }
+  .bar i{ display:block; height:100%; background:var(--ochre); width:0; transition:width 0.4s; }
+
+  .wotd{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--forest); color:#F5F2E9; border-radius:16px; padding:14px 16px; margin-top:16px; }
+  .wotd small{ font-size:0.72rem; opacity:0.75; display:block; }
+  .wotd-eu{ font-family:'Fraunces', serif; font-weight:600; font-size:1.5rem; line-height:1.15; }
+  .wotd-fr{ font-size:0.88rem; opacity:0.85; }
+  .wotd .speak-btn{ margin-top:0; border-color:#F5F2E9; color:#F5F2E9; width:42px; height:42px; }
+
+  .round-info{ font-size:0.78rem; font-weight:700; color:var(--rust); margin-bottom:6px; }
+  .quiz-feedback{ min-height:30px; margin-top:14px; text-align:center; }
+  .fb-eu{ font-family:'Fraunces', serif; font-weight:600; font-size:1.2rem; color:var(--forest); }
+  .fb-fr{ font-size:0.85rem; opacity:0.7; margin-left:6px; }
+  .fb-bad .fb-eu{ color:var(--rust); }
+  .round-summary{ text-align:center; padding:6px 0 14px 0; }
+  .rs-eu{ font-family:'Fraunces', serif; font-weight:700; font-size:1.8rem; color:var(--forest); }
+  .rs-fr{ font-size:0.9rem; opacity:0.7; }
+
+  .card.enter{ animation: cardIn 0.28s ease-out; }
+  @keyframes cardIn{ from{ opacity:0; transform: translateX(var(--from, 18px)); } to{ opacity:1; transform:none; } }
+  .option{ transition: transform 0.12s; }
+  .option:active{ transform: scale(0.98); }
+  .option.correct{ animation: pulse 0.4s; }
+  .option.shake{ animation: shake 0.35s; }
+  @keyframes pulse{ 0%{ transform:scale(1); } 50%{ transform:scale(1.04); } 100%{ transform:scale(1); } }
+  @keyframes shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+  .confetto{ position:fixed; width:8px; height:8px; border-radius:2px; pointer-events:none; z-index:1000; animation: pop 0.75s ease-out forwards; }
+  @keyframes pop{ from{ transform:translate(0,0) rotate(0); opacity:1; } to{ transform:translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity:0; } }
+  @media (prefers-reduced-motion: reduce){
+    .card.enter, .option.correct, .option.shake, .confetto{ animation:none; }
+  }
+
+  .les-step{ font-size:0.8rem; font-weight:700; color:var(--rust); margin-bottom:4px; }
+  .les-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .les-play, .les-test{ flex:1 1 140px; border:none; border-radius:99px; padding:13px 16px; font:700 1rem 'Source Sans 3',sans-serif; cursor:pointer; }
+  .les-play{ background:var(--forest); color:#F5F2E9; }
+  .les-play.on{ background:var(--rust); }
+  .les-test{ background:var(--ochre); color:var(--ink); }
+  .grammar-example.now{ outline:3px solid var(--ochre); }
+  .les-card{ text-align:center; padding:14px 4px; }
+  .les-q{ font-family:'Fraunces',serif; font-size:1.45rem; color:var(--forest); margin:6px 0 14px; }
+  .les-a{ font-family:'Fraunces',serif; font-size:1.4rem; font-weight:600; color:var(--rust); min-height:1.6em; }
+  .les-pron{ font-style:italic; opacity:0.7; min-height:1.3em; margin-bottom:14px; }
+  footer{
+    text-align:center;
+    font-size: 0.78rem;
+    opacity: 0.5;
+    padding-top: 20px;
+    max-width:520px;
+    margin: 0 auto;
+    padding-left:20px; padding-right:20px;
+  }
+</style>
+</head>
+<body>
+
+<svg class="ridge" viewBox="0 0 500 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="0,64 0,40 60,10 130,34 210,4 290,30 360,14 430,38 500,20 500,64" fill="#2F4A3C" opacity="0.9"/>
+  <polygon points="0,64 0,52 90,26 170,46 250,22 330,44 410,28 500,46 500,64" fill="#A8412E" opacity="0.55"/>
+</svg>
+
+<header>
+  <h1>Euskara</h1>
+  <p class="subtitle">Le basque, une langue sans parente connue, parlée des deux côtés des Pyrénées depuis des millénaires.</p>
+</header>
+
+<div class="stats" id="stats">
+  <div class="stat"><b id="statXp">0</b><span>points</span></div>
+  <div class="stat"><b id="statStreak">0</b><span>🔥 série</span></div>
+  <div class="stat lvl"><b id="statLevel">Hasiberria</b><span id="statLevelFr">Débutant</span><div class="bar"><i id="levelBar"></i></div></div>
+</div>
+
+<main>
+  <nav class="top-tabs" id="topTabs">
+    <button class="top-tab active" id="tabVocab">Hiztegia <span>Vocabulaire</span></button>
+    <button class="top-tab" id="tabGram">Gramatika <span>Grammaire</span></button>
+    <button class="top-tab" id="tabConj">Aditzak <span>Conjugaison</span></button>
+    <button class="top-tab" id="tabLesson">Ikasgaiak <span>Leçons</span></button>
+  </nav>
+
+  <div id="vocabSection">
+    <div class="wotd">
+      <div>
+        <small>Gaurko hitza · Mot du jour</small>
+        <div class="wotd-eu" id="wotdEu">—</div>
+        <div class="wotd-fr" id="wotdFr"></div>
+      </div>
+      <button class="speak-btn" id="wotdSpeak" aria-label="Écouter le mot du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+    </div>
+
+    <nav class="categories" id="categories"></nav>
+
+    <div class="mode-row">
+      <span class="progress-label" id="progressLabel">0 / 0 vues</span>
+      <button class="quiz-toggle" id="autoBtn">🔊 Auto : non</button>
+      <button class="quiz-toggle" id="slowBtn">🐢 Lent : non</button>
+      <button class="quiz-toggle" id="quizToggle">Quiz →</button>
+    </div>
+
+    <div class="culture-note" id="cultureNote"><b>Le saviez-vous ?</b> </div>
+
+    <div id="flashcardView">
+      <div class="stage">
+        <div class="card" id="card">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="eu-word" id="euWord">—</div>
+              <button class="speak-btn" id="speakFront" aria-label="Écouter le mot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              </button>
+              <div class="hint">Touche la carte pour voir la traduction</div>
+            </div>
+            <div class="face back">
+              <div class="fr-word" id="frWord">—</div>
+              <div class="pron" id="pronWord"></div>
+              <button class="speak-btn" id="speakBack" aria-label="Écouter le mot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="nav-btn" id="prevBtn" aria-label="Précédent">←</button>
+        <div class="dots" id="dots"></div>
+        <button class="nav-btn" id="nextBtn" aria-label="Suivant">→</button>
+      </div>
+
+      <button class="known-btn" id="knownBtn">Je connais ce mot</button>
+    </div>
+
+    <div id="quizView" style="display:none;">
+      <div class="quiz-box">
+        <div class="quiz-opts">
+        <button class="seg active" id="dirEuFr">Basque → Français</button>
+        <button class="seg" id="dirFrEu">Français → Basque</button>
+        <button class="seg active" id="scopeCat">Ce thème</button>
+        <button class="seg" id="scopeAll">Tous les thèmes</button>
+      </div>
+      <div class="round-info" id="roundInfo">Défi : 0 / 10</div>
+      <div class="quiz-prompt-label" id="quizPrompt">Que veut dire ce mot ?</div>
+        <div class="quiz-word-row">
+          <div class="quiz-word" id="quizWord">—</div>
+          <button class="speak-btn" id="speakQuiz" aria-label="Écouter le mot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          </button>
+        </div>
+        <div class="options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <button class="quiz-next" id="quizNext">Mot suivant →</button>
+      </div>
+      <div class="quiz-score" id="quizScore">0 bonnes réponses / 0</div>
+    </div>
+  </div>
+
+  <div id="grammarSection" style="display:none;">
+    <nav class="categories" id="grammarTabs"></nav>
+    <div class="grammar-box">
+      <div class="grammar-title" id="grammarTitle">—</div>
+      <div class="grammar-explain" id="grammarExplain"></div>
+      <div id="grammarExamples"></div>
+    </div>
+  </div>
+
+  <div id="conjugationSection" style="display:none;">
+    <nav class="categories" id="verbTabs"></nav>
+    <div class="culture-note" id="verbNote"><b>Le saviez-vous ?</b> </div>
+    <div id="conjTable"></div>
+  </div>
+  <div id="lessonSection" style="display:none;">
+    <nav class="categories" id="lessonTabs"></nav>
+    <div class="grammar-box">
+      <div class="les-step" id="lesStep"></div>
+      <div class="grammar-title" id="lesTitle"></div>
+      <div class="grammar-explain" id="lesExplain"></div>
+      <div class="les-btns">
+        <button class="les-play" id="lesPlay">▶ Écouter et répéter</button>
+        <button class="les-test" id="lesTestBtn">Teste-toi</button>
+      </div>
+      <div id="lesList"></div>
+      <div id="lesTest" style="display:none"></div>
+      <button class="known-btn" id="lesDone">J'ai fini cette leçon</button>
+    </div>
+  </div>
+</main>
+
+<footer><div id="voiceInfo" style="margin-bottom:10px"></div><label style="display:block;margin-bottom:14px;font-size:0.95rem;font-weight:600">Choisir la voix :<br><select id="voiceSel" style="font-size:16px;padding:8px 14px;border-radius:99px;max-width:100%;margin-top:6px"><option value="">Automatique</option></select></label>Progression sauvegardée uniquement sur cet appareil, rien n'est envoyé sur internet.
+  <button class="reset-btn" id="resetBtn">Remettre ma progression à zéro</button>
+</footer>
+
+<script>
+const DATA = {
+  agurrak: {
+    label: "Agurrak", labelFr: "Salutations",
+    note: "L'euskara n'a aucune parenté connue avec le français, l'espagnol ou toute autre langue au monde : c'est une langue isolée, la seule survivante d'avant l'arrivée des langues indo-européennes en Europe occidentale.",
+    words: [
+      {eu:"Kaixo", fr:"Bonjour / Salut", pron:"kaï-cho"},
+      {eu:"Egun on", fr:"Bonjour (le matin)", pron:"é-goun on"},
+      {eu:"Arratsalde on", fr:"Bonsoir (l'après-midi)", pron:"a-rrat-sal-dé on"},
+      {eu:"Gabon", fr:"Bonne nuit", pron:"ga-bon"},
+      {eu:"Agur", fr:"Au revoir", pron:"a-gour"},
+      {eu:"Ikusi arte", fr:"À bientôt", pron:"i-kou-si ar-té"},
+      {eu:"Eskerrik asko", fr:"Merci beaucoup", pron:"ès-ké-rrik as-ko"},
+      {eu:"Ez horregatik", fr:"De rien", pron:"èss o-rré-ga-tik"},
+      {eu:"Mesedez", fr:"S'il vous plaît", pron:"mé-sé-dèss"},
+      {eu:"Barkatu", fr:"Excusez-moi / Pardon", pron:"bar-ka-tou"},
+      {eu:"Bai", fr:"Oui", pron:"baï"},
+      {eu:"Ez", fr:"Non", pron:"èss"}
+    ]
+  },
+  zenbakiak: {
+    label: "Zenbakiak", labelFr: "Nombres",
+    note: "Le basque compte en base vingt (système vigésimal) : 40 se dit \"deux-vingts\" (berrogei), 60 \"trois-vingts\" (hirurogei) — un peu comme le \"quatre-vingts\" du français.",
+    words: [
+      {eu:"Bat", fr:"Un", pron:"bat"},
+      {eu:"Bi", fr:"Deux", pron:"bi"},
+      {eu:"Hiru", fr:"Trois", pron:"i-rou"},
+      {eu:"Lau", fr:"Quatre", pron:"la-ou"},
+      {eu:"Bost", fr:"Cinq", pron:"bost"},
+      {eu:"Sei", fr:"Six", pron:"séï"},
+      {eu:"Zazpi", fr:"Sept", pron:"tsass-pi"},
+      {eu:"Zortzi", fr:"Huit", pron:"tsor-tsi"},
+      {eu:"Bederatzi", fr:"Neuf", pron:"bé-dé-rats-i"},
+      {eu:"Hamar", fr:"Dix", pron:"a-mar"},
+      {eu:"Hogei", fr:"Vingt", pron:"o-guéï"},
+      {eu:"Ehun", fr:"Cent", pron:"é-oun"},
+      {eu:"Hamaika", fr:"Onze", pron:"a-maï-ka"},
+      {eu:"Hamabi", fr:"Douze", pron:"a-ma-bi"},
+      {eu:"Hogeita bat", fr:"Vingt et un", pron:"o-guéï-ta bat"},
+      {eu:"Berrogei", fr:"Quarante (deux-vingts)", pron:"bé-rro-guéï"},
+      {eu:"Hirurogei", fr:"Soixante (trois-vingts)", pron:"i-rou-ro-guéï"},
+      {eu:"Mila", fr:"Mille", pron:"mi-la"}
+    ]
+  },
+  familia: {
+    label: "Familia", labelFr: "Famille",
+    note: "Certains mots basques changent selon le genre de la personne qui parle — par exemple un frère s'appelle \"neba\" quand c'est une sœur qui parle, mais \"anaia\" quand c'est un frère qui parle.",
+    words: [
+      {eu:"Ama", fr:"Mère", pron:"a-ma"},
+      {eu:"Aita", fr:"Père", pron:"aï-ta"},
+      {eu:"Amona", fr:"Grand-mère", pron:"a-mo-na"},
+      {eu:"Aitona", fr:"Grand-père", pron:"aï-to-na"},
+      {eu:"Anaia", fr:"Frère", pron:"a-na-ïa"},
+      {eu:"Arreba", fr:"Sœur", pron:"a-rré-ba"},
+      {eu:"Semea", fr:"Fils", pron:"sé-mé-a"},
+      {eu:"Alaba", fr:"Fille", pron:"a-la-ba"},
+      {eu:"Senarra", fr:"Mari", pron:"sé-na-rra"},
+      {eu:"Emaztea", fr:"Épouse", pron:"é-mas-té-a"},
+      {eu:"Laguna", fr:"Ami(e)", pron:"la-gou-na"}
+    ]
+  },
+  janaria: {
+    label: "Janaria", labelFr: "Nourriture",
+    note: "Le Pays basque est réputé pour sa gastronomie : le piment d'Espelette (Ezpeletako piperra), le fromage de brebis Ossau-Iraty (ardi gazta) et le txakoli, un vin blanc pétillant, en sont des emblèmes.",
+    words: [
+      {eu:"Ogia", fr:"Pain", pron:"o-ji-a"},
+      {eu:"Ura", fr:"Eau", pron:"ou-ra"},
+      {eu:"Ardoa", fr:"Vin", pron:"ar-do-a"},
+      {eu:"Esnea", fr:"Lait", pron:"èss-né-a"},
+      {eu:"Arraina", fr:"Poisson", pron:"a-rraï-na"},
+      {eu:"Okela", fr:"Viande", pron:"o-ké-la"},
+      {eu:"Sagarra", fr:"Pomme", pron:"sa-ga-rra"},
+      {eu:"Gazta", fr:"Fromage", pron:"gas-ta"},
+      {eu:"Piperra", fr:"Piment", pron:"pi-pé-rra"},
+      {eu:"Gatza", fr:"Sel", pron:"gats-a"},
+      {eu:"Eztia", fr:"Miel", pron:"èss-ti-a"},
+      {eu:"Arrautza", fr:"Œuf", pron:"a-rra-out-sa"}
+    ]
+  },
+  koloreak: {
+    label: "Koloreak", labelFr: "Couleurs",
+    note: "Le drapeau basque s'appelle l'Ikurriña. Selon son créateur Sabino Arana, le fond rouge (gorria) évoque le peuple basque, la croix verte (berdea) les anciennes lois, et la croix blanche (zuria) la foi.",
+    words: [
+      {eu:"Gorria", fr:"Rouge", pron:"go-rri-a"},
+      {eu:"Urdina", fr:"Bleu", pron:"our-di-na"},
+      {eu:"Berdea", fr:"Vert", pron:"bèr-dé-a"},
+      {eu:"Horia", fr:"Jaune", pron:"o-ri-a"},
+      {eu:"Zuria", fr:"Blanc", pron:"tsou-ri-a"},
+      {eu:"Beltza", fr:"Noir", pron:"bèl-tsa"},
+      {eu:"Grisa", fr:"Gris", pron:"gri-sa"},
+      {eu:"Marroia", fr:"Marron", pron:"ma-rroï-a"}
+    ]
+  },
+  egunak: {
+    label: "Egunak", labelFr: "Jours",
+    note: "Les noms des premiers jours décrivent leur place dans la semaine : \"astelehen\" (lundi) vient de \"lehen\" (premier), \"astearte\" (mardi) de \"arte\" (entre) et \"asteazken\" (mercredi) de \"azken\" (dernier).",
+    words: [
+      {eu:"Astelehena", fr:"Lundi", pron:"as-té-lé-é-na"},
+      {eu:"Asteartea", fr:"Mardi", pron:"as-té-ar-té-a"},
+      {eu:"Asteazkena", fr:"Mercredi", pron:"as-té-as-ké-na"},
+      {eu:"Osteguna", fr:"Jeudi", pron:"os-té-gou-na"},
+      {eu:"Ostirala", fr:"Vendredi", pron:"os-ti-ra-la"},
+      {eu:"Larunbata", fr:"Samedi", pron:"la-roun-ba-ta"},
+      {eu:"Igandea", fr:"Dimanche", pron:"i-gan-dé-a"}
+    ]
+  },
+  animaliak: {
+    label: "Animaliak", labelFr: "Animaux",
+    note: "Le mouton (ardia) tient une place centrale dans la culture pastorale basque des Pyrénées, et le pottok, un petit poney semi-sauvage, est un autre emblème de la région.",
+    words: [
+      {eu:"Txakurra", fr:"Chien", pron:"tcha-kou-rra"},
+      {eu:"Katua", fr:"Chat", pron:"ka-tou-a"},
+      {eu:"Zaldia", fr:"Cheval", pron:"tsal-di-a"},
+      {eu:"Ardia", fr:"Mouton", pron:"ar-di-a"},
+      {eu:"Behia", fr:"Vache", pron:"bé-i-a"},
+      {eu:"Txoria", fr:"Oiseau", pron:"tcho-ri-a"},
+      {eu:"Otsoa", fr:"Loup", pron:"o-tso-a"},
+      {eu:"Untxia", fr:"Lapin", pron:"oun-tchi-a"}
+    ]
+  },
+  eguraldia: {
+    label: "Eguraldia", labelFr: "Météo",
+    note: "Le climat du Pays basque, ouvert sur l'Atlantique, est réputé humide et changeant — d'où l'expression \"euria ari du\" (\"il pleut\"), l'une des plus utilisées de la langue courante.",
+    words: [
+      {eu:"Eguzkia", fr:"Soleil", pron:"é-gou-tski-a"},
+      {eu:"Euria", fr:"Pluie", pron:"é-ou-ri-a"},
+      {eu:"Elurra", fr:"Neige", pron:"é-lou-rra"},
+      {eu:"Haizea", fr:"Vent", pron:"aï-zé-a"},
+      {eu:"Hodeia", fr:"Nuage", pron:"o-déï-a"},
+      {eu:"Beroa", fr:"Chaleur / chaud", pron:"bé-ro-a"},
+      {eu:"Hotza", fr:"Froid", pron:"ots-a"},
+      {eu:"Lainoa", fr:"Brouillard", pron:"laï-no-a"}
+    ]
+  },
+  gorputza: {
+    label: "Gorputza", labelFr: "Corps",
+    note: "En basque, on ne dit pas littéralement \"j'ai mal à la tête\" : on dit plutôt \"buruko mina dut\", proche de \"j'ai un mal de tête\" — les parties du corps se combinent souvent avec le mot \"min\" (douleur).",
+    words: [
+      {eu:"Burua", fr:"Tête", pron:"bou-rou-a"},
+      {eu:"Eskua", fr:"Main", pron:"ès-kou-a"},
+      {eu:"Oina", fr:"Pied", pron:"oï-na"},
+      {eu:"Begia", fr:"Œil", pron:"bé-ji-a"},
+      {eu:"Belarria", fr:"Oreille", pron:"bé-la-rri-a"},
+      {eu:"Sudurra", fr:"Nez", pron:"sou-dou-rra"},
+      {eu:"Ahoa", fr:"Bouche", pron:"a-o-a"},
+      {eu:"Bihotza", fr:"Cœur", pron:"bi-ots-a"}
+    ]
+  },
+  garraioa: {
+    label: "Garraioa", labelFr: "Transports",
+    note: "Le Pays basque a une forte tradition cycliste : plusieurs grands champions du Tour de France en sont originaires, et le vélo (\"bizikleta\") y est un sport très suivi.",
+    words: [
+      {eu:"Autoa", fr:"Voiture", pron:"a-ou-to-a"},
+      {eu:"Trena", fr:"Train", pron:"tré-na"},
+      {eu:"Hegazkina", fr:"Avion", pron:"é-gats-ki-na"},
+      {eu:"Bizikleta", fr:"Vélo", pron:"bi-zi-klé-ta"},
+      {eu:"Ontzia", fr:"Bateau", pron:"on-tsi-a"},
+      {eu:"Autobusa", fr:"Bus", pron:"a-ou-to-bou-sa"},
+      {eu:"Taxia", fr:"Taxi", pron:"ta-xi-a"}
+    ]
+  },
+  lanbideak: {
+    label: "Lanbideak", labelFr: "Métiers",
+    note: "\"Artzaina\" (le berger) reste une figure centrale de la culture pastorale basque des Pyrénées, où la transhumance des troupeaux entre vallée et estives rythme encore la vie de nombreux villages.",
+    words: [
+      {eu:"Irakaslea", fr:"Enseignant(e)", pron:"i-ra-kas-lé-a"},
+      {eu:"Medikua", fr:"Médecin", pron:"mé-di-kou-a"},
+      {eu:"Sukaldaria", fr:"Cuisinier / cuisinière", pron:"sou-kal-da-ri-a"},
+      {eu:"Arrantzalea", fr:"Pêcheur", pron:"a-rrant-sa-lé-a"},
+      {eu:"Artzaina", fr:"Berger", pron:"art-saï-na"},
+      {eu:"Idazlea", fr:"Écrivain(e)", pron:"i-das-lé-a"},
+      {eu:"Ikaslea", fr:"Étudiant(e)", pron:"i-kas-lé-a"}
+    ]
+  },
+  denbora: {
+    label: "Denbora", labelFr: "Le temps",
+    note: "Trois mots à retenir en priorité : \"gaur\" (aujourd'hui), \"bihar\" (demain) et \"atzo\" (hier). Ils reviennent dans presque toutes les conversations.",
+    words: [
+      {eu:"Gaur", fr:"Aujourd'hui", pron:"ga-our"},
+      {eu:"Bihar", fr:"Demain", pron:"bi-ar"},
+      {eu:"Atzo", fr:"Hier", pron:"at-so"},
+      {eu:"Orain", fr:"Maintenant", pron:"o-raïn"},
+      {eu:"Gero", fr:"Plus tard", pron:"gé-ro"},
+      {eu:"Goizean", fr:"Le matin", pron:"goï-zé-an"},
+      {eu:"Gauean", fr:"La nuit", pron:"ga-ou-é-an"},
+      {eu:"Berandu", fr:"Tard", pron:"bé-ran-dou"}
+    ]
+  },
+  etxea: {
+    label: "Etxea", labelFr: "La maison",
+    note: "L'\"etxe\" (la maison) est un concept central dans la culture basque : traditionnellement, la maison familiale porte un nom propre qui identifie la famille elle-même, plus que le patronyme.",
+    words: [
+      {eu:"Gela", fr:"Chambre / pièce", pron:"gué-la"},
+      {eu:"Sukaldea", fr:"Cuisine", pron:"sou-kal-dé-a"},
+      {eu:"Komuna", fr:"Toilettes / salle de bain", pron:"ko-mou-na"},
+      {eu:"Atea", fr:"Porte", pron:"a-té-a"},
+      {eu:"Leihoa", fr:"Fenêtre", pron:"léï-o-a"},
+      {eu:"Mahaia", fr:"Table", pron:"ma-aï-a"},
+      {eu:"Aulkia", fr:"Chaise", pron:"a-oul-ki-a"},
+      {eu:"Ohea", fr:"Lit", pron:"o-é-a"}
+    ]
+  },
+  arropa: {
+    label: "Arropa", labelFr: "Vêtements",
+    note: "La txapela, le célèbre béret basque, se porte encore pendant les fêtes. Quand un pelotari ou un bertsolari gagne un championnat, on dit qu'il « gagne la txapela ».",
+    words: [
+      {eu:"Txapela", fr:"Béret", pron:"tcha-pé-la"},
+      {eu:"Alkandora", fr:"Chemise", pron:"al-kan-do-ra"},
+      {eu:"Galtzak", fr:"Pantalon", pron:"gal-tsak"},
+      {eu:"Gona", fr:"Jupe", pron:"go-na"},
+      {eu:"Jertsea", fr:"Pull", pron:"yèr-tsé-a"},
+      {eu:"Berokia", fr:"Manteau", pron:"bé-ro-ki-a"},
+      {eu:"Oinetakoak", fr:"Chaussures", pron:"oï-né-ta-ko-ak"},
+      {eu:"Galtzerdiak", fr:"Chaussettes", pron:"gal-tsèr-di-ak"},
+      {eu:"Espartinak", fr:"Espadrilles", pron:"ès-par-ti-nak"}
+    ]
+  },
+  natura: {
+    label: "Natura", labelFr: "Nature",
+    note: "Larrun (la Rhune) est la montagne emblématique du Pays basque côté français : de son sommet, on voit à la fois l'océan et les Pyrénées.",
+    words: [
+      {eu:"Mendia", fr:"Montagne", pron:"mèn-di-a"},
+      {eu:"Itsasoa", fr:"Mer", pron:"it-sa-so-a"},
+      {eu:"Hondartza", fr:"Plage", pron:"on-dar-tsa"},
+      {eu:"Ibaia", fr:"Rivière", pron:"i-baï-a"},
+      {eu:"Basoa", fr:"Forêt", pron:"ba-so-a"},
+      {eu:"Zuhaitza", fr:"Arbre", pron:"sou-aï-tsa"},
+      {eu:"Lorea", fr:"Fleur", pron:"lo-ré-a"},
+      {eu:"Harria", fr:"Pierre", pron:"a-rri-a"},
+      {eu:"Ilargia", fr:"Lune", pron:"i-lar-gui-a"},
+      {eu:"Izarra", fr:"Étoile", pron:"i-sa-rra"}
+    ]
+  },
+  herria: {
+    label: "Herria", labelFr: "En ville",
+    note: "Chaque village basque a son fronton (frontoia), le mur de la pelote, souvent placé tout près de l'église (eliza) et de la mairie (udaletxea).",
+    words: [
+      {eu:"Herria", fr:"Village / pays", pron:"é-rri-a"},
+      {eu:"Kalea", fr:"Rue", pron:"ka-lé-a"},
+      {eu:"Plaza", fr:"Place", pron:"pla-sa"},
+      {eu:"Denda", fr:"Magasin", pron:"dèn-da"},
+      {eu:"Jatetxea", fr:"Restaurant", pron:"ya-té-tché-a"},
+      {eu:"Ostatua", fr:"Auberge / hôtel", pron:"os-ta-tou-a"},
+      {eu:"Geltokia", fr:"Gare", pron:"guèl-to-ki-a"},
+      {eu:"Eliza", fr:"Église", pron:"é-li-sa"},
+      {eu:"Udaletxea", fr:"Mairie", pron:"ou-da-lé-tché-a"},
+      {eu:"Frontoia", fr:"Fronton", pron:"fron-toï-a"},
+      {eu:"Ospitalea", fr:"Hôpital", pron:"os-pi-ta-lé-a"}
+    ]
+  },
+  adjektiboak: {
+    label: "Adjektiboak", labelFr: "Adjectifs",
+    note: "L'adjectif se place après le nom, et c'est lui qui prend l'article : « etxe handia » = la grande maison (mot à mot « maison grande-la »).",
+    words: [
+      {eu:"Handia", fr:"Grand", pron:"an-di-a"},
+      {eu:"Txikia", fr:"Petit", pron:"tchi-ki-a"},
+      {eu:"Ona", fr:"Bon", pron:"o-na"},
+      {eu:"Txarra", fr:"Mauvais", pron:"tcha-rra"},
+      {eu:"Polita", fr:"Joli", pron:"po-li-ta"},
+      {eu:"Berria", fr:"Nouveau", pron:"bé-rri-a"},
+      {eu:"Zaharra", fr:"Vieux", pron:"sa-a-rra"},
+      {eu:"Erraza", fr:"Facile", pron:"é-rra-sa"},
+      {eu:"Zaila", fr:"Difficile", pron:"saï-la"},
+      {eu:"Garestia", fr:"Cher", pron:"ga-rès-ti-a"},
+      {eu:"Merkea", fr:"Bon marché", pron:"mèr-ké-a"},
+      {eu:"Garbia", fr:"Propre", pron:"gar-bi-a"}
+    ]
+  },
+  ekintzak: {
+    label: "Ekintzak", labelFr: "Verbes",
+    note: "Beaucoup de verbes se forment avec « egin » (faire) : lan egin (travailler, mot à mot « faire travail »), lo egin (dormir), hitz egin (parler).",
+    words: [
+      {eu:"Jan", fr:"Manger", pron:"yan"},
+      {eu:"Edan", fr:"Boire", pron:"é-dan"},
+      {eu:"Lo egin", fr:"Dormir", pron:"lo é-guin"},
+      {eu:"Hitz egin", fr:"Parler", pron:"its é-guin"},
+      {eu:"Lan egin", fr:"Travailler", pron:"lan é-guin"},
+      {eu:"Ikusi", fr:"Voir", pron:"i-kou-si"},
+      {eu:"Entzun", fr:"Écouter / entendre", pron:"èn-tsoun"},
+      {eu:"Irakurri", fr:"Lire", pron:"i-ra-kou-rri"},
+      {eu:"Idatzi", fr:"Écrire", pron:"i-dat-si"},
+      {eu:"Ikasi", fr:"Apprendre", pron:"i-ka-si"},
+      {eu:"Erosi", fr:"Acheter", pron:"é-ro-si"},
+      {eu:"Etorri", fr:"Venir", pron:"é-to-rri"},
+      {eu:"Jolastu", fr:"Jouer", pron:"yo-las-tou"}
+    ]
+  },
+  sentimenduak: {
+    label: "Sentimenduak", labelFr: "Émotions",
+    note: "Pour un état passager, on utilise « egon » : « pozik nago » (je suis content). Pour la faim, la soif ou la peur, on emploie « izan » : « gose naiz », « egarri naiz », « beldur naiz ».",
+    words: [
+      {eu:"Pozik nago", fr:"Je suis content(e)", pron:"po-sik na-go"},
+      {eu:"Triste nago", fr:"Je suis triste", pron:"tris-té na-go"},
+      {eu:"Nekatuta nago", fr:"Je suis fatigué(e)", pron:"né-ka-tou-ta na-go"},
+      {eu:"Haserre nago", fr:"Je suis en colère", pron:"a-sé-rré na-go"},
+      {eu:"Gaixorik nago", fr:"Je suis malade", pron:"gaï-cho-rik na-go"},
+      {eu:"Gose naiz", fr:"J'ai faim", pron:"go-sé naïss"},
+      {eu:"Egarri naiz", fr:"J'ai soif", pron:"é-ga-rri naïss"},
+      {eu:"Beldur naiz", fr:"J'ai peur", pron:"bèl-dour naïss"},
+      {eu:"Maite zaitut", fr:"Je t'aime", pron:"maï-té saï-tout"}
+    ]
+  },
+  aisialdia: {
+    label: "Aisialdia", labelFr: "Loisirs",
+    note: "Le mus, jeu de cartes basque à quatre joueurs fait d'annonces et de bluff, se joue dans tous les bars du Pays basque : un lointain cousin des jeux d'enchères comme le bridge !",
+    words: [
+      {eu:"Pilota", fr:"Pelote basque", pron:"pi-lo-ta"},
+      {eu:"Musa", fr:"Le mus (jeu de cartes)", pron:"mou-sa"},
+      {eu:"Kartak", fr:"Les cartes à jouer", pron:"kar-tak"},
+      {eu:"Dantza", fr:"Danse", pron:"dan-tsa"},
+      {eu:"Kantatu", fr:"Chanter", pron:"kan-ta-tou"},
+      {eu:"Musika", fr:"Musique", pron:"mou-si-ka"},
+      {eu:"Igeri egin", fr:"Nager", pron:"i-gué-ri é-guin"},
+      {eu:"Mendira joan", fr:"Aller en montagne", pron:"mèn-di-ra yo-an"},
+      {eu:"Jaia", fr:"La fête", pron:"yaï-a"},
+      {eu:"Bertsolaria", fr:"Poète improvisateur chanté", pron:"bèr-tso-la-ri-a"}
+    ]
+  },
+  esaerak: {
+    label: "Esaerak", labelFr: "Expressions",
+    note: "\"Ongi etorri\" — bienvenue — est l'une des expressions basques les plus visibles, affichée à l'entrée de nombreux villages du Pays basque.",
+    words: [
+      {eu:"Zer moduz?", fr:"Comment ça va ?", pron:"sèr mo-douss"},
+      {eu:"Ongi, eta zu?", fr:"Bien, et toi ?", pron:"on-gui, é-ta sou"},
+      {eu:"Nola deitzen zara?", fr:"Comment tu t'appelles ?", pron:"no-la déï-tsèn sa-ra"},
+      {eu:"Pozten naiz zu ezagutzeaz", fr:"Enchanté(e) de te connaître", pron:"pots-tèn naïss sou é-sa-gou-tsé-ass"},
+      {eu:"Ez dut ulertzen", fr:"Je ne comprends pas", pron:"èss dout ou-lèr-tsèn"},
+      {eu:"Ongi etorri", fr:"Bienvenue", pron:"on-gui é-to-rri"},
+      {eu:"Non dago komuna?", fr:"Où sont les toilettes ?", pron:"non da-go ko-mou-na"},
+      {eu:"Zenbat da?", fr:"Combien ça coûte ?", pron:"zèn-bat da"},
+      {eu:"Lagunduko didazu?", fr:"Tu peux m'aider ?", pron:"la-goun-dou-ko di-da-sou"},
+      {eu:"On egin!", fr:"Bon appétit !", pron:"on é-guin"},
+      {eu:"Zorionak!", fr:"Félicitations / Joyeux anniversaire", pron:"tso-ri-o-nak"}
+    ]
+  }
+};
+
+const GRAMMAR = {
+  izenak: {
+    label: "Izenak", labelFr: "Noms & articles",
+    title: "L'article défini",
+    explain: "En basque, il n'y a pas de mot séparé pour \"le/la/les\" : l'article défini est un suffixe collé directement au nom. On ajoute \"-a\" au singulier et \"-ak\" au pluriel.",
+    examples: [
+      {eu:"etxe", fr:"maison (forme nue, utilisée avec un nombre ou un adjectif indéfini)"},
+      {eu:"etxea", fr:"la maison"},
+      {eu:"etxeak", fr:"les maisons"},
+      {eu:"liburua", fr:"le livre"},
+      {eu:"liburuak", fr:"les livres"}
+    ]
+  },
+  kasuak: {
+    label: "Kasuak", labelFr: "Les cas",
+    title: "Ergatif et absolutif",
+    explain: "Le basque est une langue ergative. Le sujet d'un verbe transitif (qui a un objet) prend le suffixe \"-k\" : c'est le cas ergatif. L'objet, et le sujet d'un verbe intransitif, restent au cas absolutif, sans marque.",
+    examples: [
+      {eu:"Gizona etorri da", fr:"L'homme est venu (sujet absolutif, verbe intransitif)"},
+      {eu:"Gizonak liburua irakurri du", fr:"L'homme a lu le livre (sujet en -k, objet absolutif)"},
+      {eu:"Nire lagunari", fr:"à mon ami (cas datif, suffixe -i)"}
+    ]
+  },
+  galderak: {
+    label: "Galderak", labelFr: "Mots interrogatifs",
+    title: "Poser une question",
+    explain: "Les mots interrogatifs se placent juste devant le verbe, contrairement au français où l'ordre est plus libre.",
+    examples: [
+      {eu:"Nor?", fr:"Qui ?"},
+      {eu:"Zer?", fr:"Quoi ?"},
+      {eu:"Non?", fr:"Où ?"},
+      {eu:"Noiz?", fr:"Quand ?"},
+      {eu:"Nola?", fr:"Comment ?"},
+      {eu:"Zergatik?", fr:"Pourquoi ?"},
+      {eu:"Zenbat?", fr:"Combien ?"}
+    ]
+  },
+  ezeztapena: {
+    label: "Ezeztapena", labelFr: "La négation",
+    title: "Dire non",
+    explain: "La négation se forme avec \"ez\" placé juste avant l'auxiliaire (izan ou ukan). Dans une phrase négative, l'auxiliaire passe généralement devant le verbe principal, alors qu'il le suit dans une phrase affirmative.",
+    examples: [
+      {eu:"Ez naiz etorriko", fr:"Je ne viendrai pas"},
+      {eu:"Ez dut ulertzen", fr:"Je ne comprends pas"},
+      {eu:"Ez da erraza", fr:"Ce n'est pas facile"}
+    ]
+  },
+  adjektiboak: {
+    label: "Adjektiboak", labelFr: "Les adjectifs",
+    title: "Où placer l'adjectif",
+    explain: "À l'inverse du français, l'adjectif se place presque toujours après le nom en basque — et c'est l'adjectif, pas le nom, qui porte souvent le suffixe de l'article.",
+    examples: [
+      {eu:"etxe polita", fr:"jolie maison (littéralement \"maison jolie\")"},
+      {eu:"auto handia", fr:"grande voiture"},
+      {eu:"liburu interesgarria", fr:"livre intéressant"}
+    ]
+  },
+  ahoskera: {
+    label: "Ahoskera", labelFr: "Prononciation",
+    title: "Bien prononcer le basque",
+    explain: "Le basque se lit presque comme il s'écrit. « u » se dit « ou », « e » se dit « é », et toutes les lettres se prononcent. « z » se dit comme le s français, « x » comme « ch », « tx » comme « tch », « tz » et « ts » comme « ts ». Le « j » se dit « y » (ou comme la jota espagnole selon les régions), le « h » est muet au sud et légèrement soufflé côté français, et le « rr » est roulé.",
+    examples: [
+      {eu:"Zazpi", fr:"sept : z = s, donc « sass-pi »"},
+      {eu:"Xabier", fr:"Xavier : x = ch, « cha-bi-èr »"},
+      {eu:"Etxea", fr:"la maison : tx = tch, « é-tché-a »"},
+      {eu:"Hitza", fr:"le mot : tz = ts, « it-sa »"},
+      {eu:"Jauna", fr:"monsieur : j = y, « ya-ou-na »"},
+      {eu:"Euskal Herria", fr:"le Pays basque : rr roulé, « éous-kal é-rri-a »"}
+    ]
+  },
+  lekuak: {
+    label: "Lekuak", labelFr: "Où ? D'où ?",
+    title: "Dire où l'on est, où l'on va",
+    explain: "Pas de préposition comme « à » ou « de » : on colle une terminaison au nom. « -n » (ou « -an ») = dans / à, « -ra » = vers, « -tik » = depuis. Avec l'article, « etxe » devient « etxean », « etxera », « etxetik ».",
+    examples: [
+      {eu:"Etxean nago", fr:"Je suis à la maison"},
+      {eu:"Etxera noa", fr:"Je vais à la maison"},
+      {eu:"Etxetik nator", fr:"Je viens de la maison"},
+      {eu:"Baionan bizi naiz", fr:"J'habite à Bayonne"},
+      {eu:"Donostiara goaz", fr:"Nous allons à Saint-Sébastien"},
+      {eu:"Bilbotik dator", fr:"Il / elle vient de Bilbao"}
+    ]
+  },
+  jabetza: {
+    label: "Jabetza", labelFr: "Possessifs",
+    title: "Mon, ton, notre…",
+    explain: "Le possessif se place devant le nom, et le nom garde son article : « nire etxea » = ma maison (mot à mot « de moi maison-la »).",
+    examples: [
+      {eu:"Nire etxea", fr:"ma maison"},
+      {eu:"Zure ama", fr:"ta mère"},
+      {eu:"Haren autoa", fr:"sa voiture"},
+      {eu:"Gure herria", fr:"notre village"},
+      {eu:"Zuen lagunak", fr:"vos amis"},
+      {eu:"Haien seme-alabak", fr:"leurs enfants"}
+    ]
+  },
+  erakusleak: {
+    label: "Erakusleak", labelFr: "Ce, cette…",
+    title: "Les démonstratifs",
+    explain: "Trois distances : « hau » (ce…-ci, près de moi), « hori » (ce…-là, près de toi), « hura » (ce…-là-bas, loin). Ils se placent après le nom, qui perd alors son article.",
+    examples: [
+      {eu:"Etxe hau", fr:"cette maison-ci"},
+      {eu:"Liburu hori", fr:"ce livre-là (près de toi)"},
+      {eu:"Mendi hura", fr:"cette montagne là-bas"},
+      {eu:"Hau zer da?", fr:"Qu'est-ce que c'est ?"}
+    ]
+  },
+  nahia: {
+    label: "Nahi / behar", labelFr: "Vouloir, devoir",
+    title: "Je veux, je dois, je ne peux pas",
+    explain: "« Nahi » (vouloir), « behar » (avoir besoin, devoir) et « ezin » (ne pas pouvoir) se construisent avec l'auxiliaire « ukan » : nahi dut, behar dut, ezin dut.",
+    examples: [
+      {eu:"Kafe bat nahi dut", fr:"Je veux un café"},
+      {eu:"Etxera joan nahi dut", fr:"Je veux rentrer à la maison"},
+      {eu:"Ura behar dut", fr:"J'ai besoin d'eau"},
+      {eu:"Lan egin behar dut", fr:"Je dois travailler"},
+      {eu:"Ezin dut etorri", fr:"Je ne peux pas venir"}
+    ]
+  },
+  denborak: {
+    label: "Denborak", labelFr: "Passé, futur",
+    title: "Parler du passé et du futur",
+    explain: "Le verbe principal change de forme et l'auxiliaire (izan ou ukan) porte la personne. Passé récent : participe seul (etorri, jan). Futur : on ajoute « -ko » ou « -go » (etorriko, jango). Habitude : « -tzen » ou « -ten » (etortzen, jaten).",
+    examples: [
+      {eu:"Etorri naiz", fr:"Je suis venu(e)"},
+      {eu:"Etorriko naiz", fr:"Je viendrai"},
+      {eu:"Jan dut", fr:"J'ai mangé"},
+      {eu:"Jango dut", fr:"Je mangerai"},
+      {eu:"Egunero jaten dut", fr:"Je mange tous les jours"},
+      {eu:"Atzo etorri nintzen", fr:"Je suis venu(e) hier"}
+    ]
+  },
+  rekin: {
+    label: "-rekin / -rentzat", labelFr: "Avec, pour",
+    title: "Avec quelqu'un, pour quelqu'un",
+    explain: "« -rekin » veut dire « avec » et « -rentzat » veut dire « pour ». Ils se collent au nom ou au pronom.",
+    examples: [
+      {eu:"Lagunarekin", fr:"avec l'ami(e)"},
+      {eu:"Zurekin", fr:"avec toi"},
+      {eu:"Amarentzat", fr:"pour maman"},
+      {eu:"Zuretzat da", fr:"C'est pour toi"},
+      {eu:"Nirekin etorri nahi duzu?", fr:"Tu veux venir avec moi ?"}
+    ]
+  }
+};
+
+let currentGrammar = "izenak";
+
+const VERBS = {
+  izan: {
+    label: "Izan", labelFr: "être",
+    note: "\"Izan\" est le verbe \"être\" pour l'identité ou une qualité (\"je suis fatigué\"). C'est l'un des deux verbes auxiliaires du basque.",
+    rows: [
+      {pron:"Ni", eu:"naiz", fr:"je suis"},
+      {pron:"Zu", eu:"zara", fr:"tu es"},
+      {pron:"Hura", eu:"da", fr:"il / elle est"},
+      {pron:"Gu", eu:"gara", fr:"nous sommes"},
+      {pron:"Zuek", eu:"zarete", fr:"vous êtes"},
+      {pron:"Haiek", eu:"dira", fr:"ils / elles sont"}
+    ]
+  },
+  ukan: {
+    label: "Ukan", labelFr: "avoir",
+    note: "\"Ukan\" (avoir) est l'autre grand auxiliaire du basque, utilisé notamment avec les verbes transitifs.",
+    rows: [
+      {pron:"Nik", eu:"dut", fr:"j'ai"},
+      {pron:"Zuk", eu:"duzu", fr:"tu as"},
+      {pron:"Hark", eu:"du", fr:"il / elle a"},
+      {pron:"Guk", eu:"dugu", fr:"nous avons"},
+      {pron:"Zuek", eu:"duzue", fr:"vous avez"},
+      {pron:"Haiek", eu:"dute", fr:"ils / elles ont"}
+    ]
+  },
+  egon: {
+    label: "Egon", labelFr: "être / se trouver",
+    note: "Le basque distingue \"izan\" (être, de nature) et \"egon\" (être, dans un état ou un lieu) — un peu comme \"ser\" et \"estar\" en espagnol.",
+    rows: [
+      {pron:"Ni", eu:"nago", fr:"je suis (là)"},
+      {pron:"Zu", eu:"zaude", fr:"tu es (là)"},
+      {pron:"Hura", eu:"dago", fr:"il / elle est (là)"},
+      {pron:"Gu", eu:"gaude", fr:"nous sommes (là)"},
+      {pron:"Zuek", eu:"zaudete", fr:"vous êtes (là)"},
+      {pron:"Haiek", eu:"daude", fr:"ils / elles sont (là)"}
+    ]
+  },
+  joan: {
+    label: "Joan", labelFr: "aller",
+    note: "\"Joan\" (aller) suit le même schéma que \"izan\" : pas de suffixe particulier sur le sujet, comme pour la plupart des verbes de mouvement.",
+    rows: [
+      {pron:"Ni", eu:"noa", fr:"je vais"},
+      {pron:"Zu", eu:"zoaz", fr:"tu vas"},
+      {pron:"Hura", eu:"doa", fr:"il / elle va"},
+      {pron:"Gu", eu:"goaz", fr:"nous allons"},
+      {pron:"Zuek", eu:"zoazte", fr:"vous allez"},
+      {pron:"Haiek", eu:"doaz", fr:"ils / elles vont"}
+    ]
+  },
+  etorri: {
+    label: "Etorri", labelFr: "venir",
+    note: "« Etorri » (venir) se conjugue comme « joan » : nator (je viens) répond à noa (je vais).",
+    rows: [
+      {pron:"Ni", eu:"nator", fr:"je viens"},
+      {pron:"Zu", eu:"zatoz", fr:"tu viens"},
+      {pron:"Hura", eu:"dator", fr:"il / elle vient"},
+      {pron:"Gu", eu:"gatoz", fr:"nous venons"},
+      {pron:"Zuek", eu:"zatozte", fr:"vous venez"},
+      {pron:"Haiek", eu:"datoz", fr:"ils / elles viennent"}
+    ]
+  },
+  jakin: {
+    label: "Jakin", labelFr: "savoir",
+    note: "« Ez dakit » (je ne sais pas) est l'une des phrases les plus utiles quand on débute ! Le sujet prend « -k » : nik, zuk, hark.",
+    rows: [
+      {pron:"Nik", eu:"dakit", fr:"je sais"},
+      {pron:"Zuk", eu:"dakizu", fr:"tu sais"},
+      {pron:"Hark", eu:"daki", fr:"il / elle sait"},
+      {pron:"Guk", eu:"dakigu", fr:"nous savons"},
+      {pron:"Zuek", eu:"dakizue", fr:"vous savez"},
+      {pron:"Haiek", eu:"dakite", fr:"ils / elles savent"}
+    ]
+  },
+  eduki: {
+    label: "Eduki", labelFr: "avoir, posséder",
+    note: "« Eduki » sert à dire ce que l'on a ou ce que l'on tient : « bi seme daukat » = j'ai deux fils. Il est surtout employé au sud du Pays basque.",
+    rows: [
+      {pron:"Nik", eu:"daukat", fr:"j'ai"},
+      {pron:"Zuk", eu:"daukazu", fr:"tu as"},
+      {pron:"Hark", eu:"dauka", fr:"il / elle a"},
+      {pron:"Guk", eu:"daukagu", fr:"nous avons"},
+      {pron:"Zuek", eu:"daukazue", fr:"vous avez"},
+      {pron:"Haiek", eu:"daukate", fr:"ils / elles ont"}
+    ]
+  },
+  ibili: {
+    label: "Ibili", labelFr: "marcher, être en train de",
+    note: "« Ibili » veut dire marcher, se déplacer, mais aussi « être en train de » : « lanean nabil » = je suis en train de travailler.",
+    rows: [
+      {pron:"Ni", eu:"nabil", fr:"je marche"},
+      {pron:"Zu", eu:"zabiltza", fr:"tu marches"},
+      {pron:"Hura", eu:"dabil", fr:"il / elle marche"},
+      {pron:"Gu", eu:"gabiltza", fr:"nous marchons"},
+      {pron:"Zuek", eu:"zabiltzate", fr:"vous marchez"},
+      {pron:"Haiek", eu:"dabiltza", fr:"ils / elles marchent"}
+    ]
+  },
+  izanLehen: {
+    label: "Izan · iragana", labelFr: "être, au passé",
+    note: "Le passé de « izan » sert aussi d'auxiliaire : « atzo etorri nintzen » = je suis venu hier.",
+    rows: [
+      {pron:"Ni", eu:"nintzen", fr:"j'étais"},
+      {pron:"Zu", eu:"zinen", fr:"tu étais"},
+      {pron:"Hura", eu:"zen", fr:"il / elle était"},
+      {pron:"Gu", eu:"ginen", fr:"nous étions"},
+      {pron:"Zuek", eu:"zineten", fr:"vous étiez"},
+      {pron:"Haiek", eu:"ziren", fr:"ils / elles étaient"}
+    ]
+  },
+  ukanLehen: {
+    label: "Ukan · iragana", labelFr: "avoir, au passé",
+    note: "Avec un participe, il forme le passé des verbes transitifs : « atzo liburu bat erosi nuen » = hier j'ai acheté un livre.",
+    rows: [
+      {pron:"Nik", eu:"nuen", fr:"j'avais"},
+      {pron:"Zuk", eu:"zenuen", fr:"tu avais"},
+      {pron:"Hark", eu:"zuen", fr:"il / elle avait"},
+      {pron:"Guk", eu:"genuen", fr:"nous avions"},
+      {pron:"Zuek", eu:"zenuten", fr:"vous aviez"},
+      {pron:"Haiek", eu:"zuten", fr:"ils / elles avaient"}
+    ]
+  },
+  jan: {
+    label: "Jan · orainaldia", labelFr: "manger, au présent",
+    note: "La plupart des verbes se conjuguent en deux morceaux : le verbe (jaten = en mangeant) puis l'auxiliaire qui change selon la personne (dut, duzu, du…).",
+    rows: [
+      {pron:"Nik", eu:"jaten dut", fr:"je mange"},
+      {pron:"Zuk", eu:"jaten duzu", fr:"tu manges"},
+      {pron:"Hark", eu:"jaten du", fr:"il / elle mange"},
+      {pron:"Guk", eu:"jaten dugu", fr:"nous mangeons"},
+      {pron:"Zuek", eu:"jaten duzue", fr:"vous mangez"},
+      {pron:"Haiek", eu:"jaten dute", fr:"ils / elles mangent"}
+    ]
+  },
+  joanGero: {
+    label: "Joan · geroa", labelFr: "aller, au futur",
+    note: "Pour le futur, on ajoute « -go » ou « -ko » au verbe et on garde l'auxiliaire du présent : joango naiz = j'irai.",
+    rows: [
+      {pron:"Ni", eu:"joango naiz", fr:"j'irai"},
+      {pron:"Zu", eu:"joango zara", fr:"tu iras"},
+      {pron:"Hura", eu:"joango da", fr:"il / elle ira"},
+      {pron:"Gu", eu:"joango gara", fr:"nous irons"},
+      {pron:"Zuek", eu:"joango zarete", fr:"vous irez"},
+      {pron:"Haiek", eu:"joango dira", fr:"ils / elles iront"}
+    ]
+  }
+};
+
+let currentVerb = "izan";
+
+let currentCat = "agurrak";
+let currentIndex = 0;
+let seen = {}; // key: cat -> Set of known indices
+let quizMode = false;
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let quizOrder = [];
+
+const catsEl = document.getElementById('categories');
+const cultureNoteEl = document.getElementById('cultureNote');
+const cardEl = document.getElementById('card');
+const euWordEl = document.getElementById('euWord');
+const frWordEl = document.getElementById('frWord');
+const pronWordEl = document.getElementById('pronWord');
+const dotsEl = document.getElementById('dots');
+const progressLabel = document.getElementById('progressLabel');
+const knownBtn = document.getElementById('knownBtn');
+const quizToggle = document.getElementById('quizToggle');
+const flashcardView = document.getElementById('flashcardView');
+const quizView = document.getElementById('quizView');
+const quizWordEl = document.getElementById('quizWord');
+const quizOptionsEl = document.getElementById('quizOptions');
+const quizScoreEl = document.getElementById('quizScore');
+const quizNextBtn = document.getElementById('quizNext');
+
+const STORE_KEY = 'euskara-progress';
+
+function cleanSeen(obj){
+  const out = {};
+  if(!obj || typeof obj !== 'object') return out;
+  Object.keys(DATA).forEach(k=>{
+    if(Array.isArray(obj[k])){
+      const max = DATA[k].words.length;
+      out[k] = obj[k].filter(i=>Number.isInteger(i) && i>=0 && i<max);
+    }
+  });
+  return out;
+}
+
+async function loadProgress(){
+  let raw = null;
+  try{ raw = window.localStorage.getItem(STORE_KEY); }catch(e){}
+  if(raw === null){
+    try{
+      if(window.storage){
+        const res = await window.storage.get(STORE_KEY);
+        raw = res && res.value ? res.value : null;
+      }
+    }catch(e){}
+  }
+  if(!raw) return;
+  try{
+    const parsed = JSON.parse(raw);
+    seen = cleanSeen(parsed.seen);
+    quizScore = Number.isInteger(parsed.quizScore) && parsed.quizScore > 0 ? parsed.quizScore : 0;
+    quizAnsweredTotal = Number.isInteger(parsed.quizTotal) && parsed.quizTotal > 0 ? parsed.quizTotal : 0;
+    xp = Number.isInteger(parsed.xp) && parsed.xp > 0 ? parsed.xp : 0;
+    bestStreak = Number.isInteger(parsed.bestStreak) && parsed.bestStreak > 0 ? parsed.bestStreak : 0;
+    autoPlay = parsed.auto === true;
+    slowMode = parsed.slow === true;
+  }catch(e){}
+}
+
+async function saveProgress(){
+  const raw = JSON.stringify({ seen, quizScore, quizTotal: quizAnsweredTotal, xp, bestStreak, auto: autoPlay, slow: slowMode });
+  try{ window.localStorage.setItem(STORE_KEY, raw); }catch(e){}
+  try{ if(window.storage){ await window.storage.set(STORE_KEY, raw); } }catch(e){}
+}
+
+let quizAnsweredTotal = 0;
+let xp = 0, streak = 0, bestStreak = 0, autoPlay = false, slowMode = false;
+let cardDir = 1, swipedAt = 0;
+let roundDone = 0, roundCorrect = 0;
+const ROUND_SIZE = 10;
+const LEVELS = [
+  {n:0,   eu:'Hasiberria', fr:'Débutant'},
+  {n:100, eu:'Ikaslea',    fr:'Élève'},
+  {n:300, eu:'Hiztuna',    fr:'Locuteur'},
+  {n:600, eu:'Euskalduna', fr:'Bascophone'}
+];
+
+// Text-to-speech: Basque isn't always available as a system voice, so we
+// prefer an 'eu' voice if the device has one, and fall back to Spanish
+// (closest widely-available phonetics for Basque) or French.
+const ttsSupported = typeof window.speechSynthesis !== 'undefined';
+let voicesCache = [];
+
+function refreshVoices(){
+  if(ttsSupported){ voicesCache = window.speechSynthesis.getVoices() || []; }
+  try{ showVoiceInfo(); }catch(e){}
+}
+if(ttsSupported){
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+
+function pickVoice(){
+  // Priorité : vraie voix basque, puis la plus naturelle des voix espagnoles d'Espagne
+  // (la plus proche du basque), puis toute voix espagnole, puis française.
+  const L = v => String(v.lang||'').toLowerCase().replace('_','-');
+  const good = /google|natural|neural|premium|enhanced|online|monica|mónica|paulina|elvira|alvaro|álvaro|lucia|lucía|jorge|marisol/i;
+  let chosenName = null; try{ chosenName = localStorage.getItem('euskara-voice'); }catch(e){}
+  if(chosenName){ const c = voicesCache.find(v=>v.name===chosenName); if(c) return c; }
+  const isEuV = v => L(v).startsWith('eu') || L(v).startsWith('baq') || /euskar|basque|vasco|maider|antton/i.test(v.name);
+  return voicesCache.find(isEuV)
+      || voicesCache.find(v=>L(v)==='es-es' && good.test(v.name))
+      || voicesCache.find(v=>L(v)==='es-es')
+      || voicesCache.find(v=>L(v).startsWith('es') && good.test(v.name))
+      || voicesCache.find(v=>L(v).startsWith('es'))
+      || voicesCache.find(v=>L(v).startsWith('fr'))
+      || voicesCache[0]
+      || null;
+}
+
+function fillVoiceSelect(){
+  const sel = document.getElementById('voiceSel');
+  if(!sel || !ttsSupported) return;
+  const e = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let chosen = ''; try{ chosen = localStorage.getItem('euskara-voice') || ''; }catch(err){}
+  sel.innerHTML = ['<option value="">Automatique</option>'].concat(voicesCache.map(v=>'<option value="'+e(v.name)+'"'+(v.name===chosen?' selected':'')+'>'+e(v.name)+' ('+e(v.lang)+')</option>')).join('');
+  sel.onchange = ()=>{
+    try{ if(sel.value) localStorage.setItem('euskara-voice', sel.value); else localStorage.removeItem('euskara-voice'); }catch(err){}
+    showVoiceInfo();
+    speakEu('Kaixo, zer moduz?');
+  };
+}
+
+function showVoiceInfo(){
+  const el = document.getElementById('voiceInfo');
+  if(!el) return;
+  try{ fillVoiceSelect(); }catch(e){}
+  if(!ttsSupported){ el.textContent = 'Voix : non disponible dans ce navigateur.'; return; }
+  const v = pickVoice();
+  if(!v){ el.textContent = 'Voix : en cours de chargement…'; return; }
+  const isEu = /^(eu|baq)/i.test(String(v.lang)) || /euskar|basque|vasco|maider|antton/i.test(v.name);
+  el.textContent = isEu
+    ? '🔊 Voix basque utilisée : ' + v.name
+    : '🔊 Voix utilisée : ' + v.name + ', réglée pour imiter l\'accent basque. Si ton téléphone propose une voix basque dans ses réglages de synthèse vocale, l\'appli la prendra toute seule.';
+}
+
+function showToast(msg){
+  let el = document.getElementById('ttsToast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'ttsToast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E2B27;color:#F5F2E9;padding:10px 16px;border-radius:100px;font-family:"Source Sans 3",sans-serif;font-size:0.85rem;z-index:999;opacity:0;transition:opacity 0.2s;max-width:85%;text-align:center;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.style.opacity = '0'; }, 2600);
+}
+
+function toSpanishPhonetic(t){
+  return t.toLowerCase()
+    .replace(/h/g, '')
+    .replace(/tx/g, 'ch').replace(/x/g, 'ch')
+    .replace(/tz/g, 'ts').replace(/z/g, 's')
+    .replace(/j/g, 'y')
+    .replace(/g([ei])/g, 'gu$1');
+}
+
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+function burst(el, n){
+  n = n || 14;
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const colors = ['#A8412E','#D9A441','#2F4A3C','#C15C43','#3F614F'];
+    for(let i=0;i<n;i++){
+      const d = document.createElement('i');
+      d.className = 'confetto';
+      const ang = Math.random()*Math.PI*2, dist = 40 + Math.random()*70;
+      d.style.left = (r.left + r.width/2) + 'px';
+      d.style.top = (r.top + r.height/2) + 'px';
+      d.style.background = colors[i % colors.length];
+      d.style.setProperty('--dx', Math.cos(ang)*dist + 'px');
+      d.style.setProperty('--dy', (Math.sin(ang)*dist - 20) + 'px');
+      d.style.setProperty('--rot', Math.floor(Math.random()*360) + 'deg');
+      document.body.appendChild(d);
+      setTimeout(()=>d.remove(), 800);
+    }
+  }catch(e){}
+}
+
+function levelOf(x){
+  let idx = 0;
+  LEVELS.forEach((l,k)=>{ if(x >= l.n) idx = k; });
+  return idx;
+}
+
+function renderStats(){
+  const i = levelOf(xp), l = LEVELS[i], nxt = LEVELS[i+1];
+  document.getElementById('statXp').textContent = xp;
+  document.getElementById('statStreak').textContent = streak;
+  document.getElementById('statLevel').textContent = l.eu;
+  document.getElementById('statLevelFr').textContent = l.fr + (nxt ? ' · prochain niveau à ' + nxt.n + ' pts' : ' · niveau maximum');
+  document.getElementById('levelBar').style.width = (nxt ? Math.min(100, (xp - l.n)/(nxt.n - l.n)*100) : 100) + '%';
+}
+
+function addXp(k){
+  const before = levelOf(xp);
+  xp += k;
+  renderStats();
+  if(levelOf(xp) > before){
+    showToast('🎉 Niveau ' + LEVELS[levelOf(xp)].eu + ' !');
+    burst(document.getElementById('statLevel'), 26);
+  }
+  saveProgress();
+}
+
+function renderWotd(){
+  const all = Object.keys(DATA).flatMap(k=>DATA[k].words);
+  const day = Math.floor(new Date().setHours(0,0,0,0) / 86400000);
+  const w = all[day % all.length];
+  document.getElementById('wotdEu').textContent = w.eu;
+  document.getElementById('wotdFr').textContent = w.fr;
+  document.getElementById('wotdSpeak').onclick = ()=>speakEu(w.eu);
+}
+
+function updateAutoBtn(){
+  document.getElementById('autoBtn').textContent = '🔊 Auto : ' + (autoPlay ? 'oui' : 'non');
+  document.getElementById('slowBtn').textContent = '🐢 Lent : ' + (slowMode ? 'oui' : 'non');
+}
+
+function speakEu(text, onDone){
+  if(!ttsSupported){
+    showToast("La lecture audio n'est pas disponible dans ce navigateur.");
+    return;
+  }
+  try{
+    window.speechSynthesis.cancel();
+    refreshVoices();
+    const voice = pickVoice();
+    const lang = voice ? voice.lang.toLowerCase() : 'es-es';
+    // Voix basque : texte tel quel. Voix espagnole : on réécrit le basque comme
+    // l'espagnol le lit correctement (x -> ch, tz -> ts, z -> s, h muet...).
+    const euVoice = voice && (/^(eu|baq)/i.test(String(voice.lang)) || /euskar|basque|vasco|maider|antton/i.test(voice.name));
+  const spoken = !euVoice && (lang.startsWith('es') || !voice) ? toSpanishPhonetic(text) : text;
+    const utter = new SpeechSynthesisUtterance(spoken);
+    if(voice){ utter.voice = voice; utter.lang = voice.lang; }
+    else { utter.lang = 'es-ES'; }
+    utter.rate = slowMode ? 0.55 : 0.85;
+    utter.pitch = 1;
+    utter.onerror = ()=>{ showToast("Impossible de lire le son sur cet appareil."); };
+    utter.onstart = ()=>{ showToast("🔊 " + text); };
+    utter.onend = ()=>{ if(onDone) onDone(); };
+    // Some browsers (notably Chrome) drop the first speak() call right
+    // after cancel(); a short delay makes it reliable.
+    setTimeout(()=>{
+      try{ window.speechSynthesis.speak(utter); }
+      catch(e){ showToast("Impossible de lire le son sur cet appareil."); }
+    }, 60);
+  }catch(err){
+    showToast("Impossible de lire le son sur cet appareil.");
+  }
+}
+
+function buildCategoryNav(){
+  catsEl.innerHTML = '';
+  Object.keys(DATA).forEach(key=>{
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (key===currentCat ? ' active' : '');
+    btn.innerHTML = DATA[key].label + '<span class="cat-fr">' + DATA[key].labelFr + '</span>';
+    btn.onclick = ()=>{
+      currentCat = key;
+      currentIndex = 0;
+      cardEl.classList.remove('flipped');
+      buildCategoryNav();
+      renderCard();
+      if(quizMode){ startQuizCategory(); }
+    };
+    catsEl.appendChild(btn);
+  });
+}
+
+function renderCard(){
+  cultureNoteEl.innerHTML = '<b>Le saviez-vous ?</b> ' + DATA[currentCat].note;
+  const words = DATA[currentCat].words;
+  const w = words[currentIndex];
+  euWordEl.textContent = w.eu;
+  frWordEl.textContent = w.fr;
+  pronWordEl.textContent = "se prononce à peu près : " + w.pron;
+  cardEl.classList.remove('flipped');
+  cardEl.style.setProperty('--from', (cardDir * 22) + 'px');
+  cardEl.classList.remove('enter'); void cardEl.offsetWidth; cardEl.classList.add('enter');
+
+  const seenSet = seen[currentCat] || [];
+  progressLabel.textContent = seenSet.length + " / " + words.length + " connus";
+
+  dotsEl.innerHTML = '';
+  words.forEach((_, i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot' + (seenSet.includes(i) ? ' seen' : '') + (i===currentIndex ? ' current' : '');
+    dotsEl.appendChild(d);
+  });
+
+  knownBtn.textContent = seenSet.includes(currentIndex) ? "Mot déjà connu ✓" : "Je connais ce mot";
+  knownBtn.classList.toggle('done', seenSet.includes(currentIndex));
+}
+
+cardEl.addEventListener('click', (e)=>{
+  if(e.target.closest('.speak-btn')) return;
+  if(Date.now() - swipedAt < 400) return;
+  cardEl.classList.toggle('flipped');
+});
+
+let touchX = null;
+cardEl.addEventListener('touchstart', (e)=>{ touchX = e.changedTouches[0].clientX; }, {passive:true});
+cardEl.addEventListener('touchend', (e)=>{
+  if(touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if(Math.abs(dx) > 55){ swipedAt = Date.now(); if(dx < 0) goNext(); else goPrev(); }
+}, {passive:true});
+
+document.getElementById('speakFront').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  speakEu(DATA[currentCat].words[currentIndex].eu);
+});
+document.getElementById('speakBack').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  speakEu(DATA[currentCat].words[currentIndex].eu);
+});
+document.getElementById('speakQuiz').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  if(currentQ) speakEu(currentQ.eu);
+});
+
+function goNext(){
+  const words = DATA[currentCat].words;
+  currentIndex = (currentIndex + 1) % words.length;
+  cardDir = 1; renderCard();
+  if(autoPlay) speakEu(words[currentIndex].eu);
+}
+function goPrev(){
+  const words = DATA[currentCat].words;
+  currentIndex = (currentIndex - 1 + words.length) % words.length;
+  cardDir = -1; renderCard();
+  if(autoPlay) speakEu(words[currentIndex].eu);
+}
+document.getElementById('prevBtn').onclick = goPrev;
+document.getElementById('nextBtn').onclick = goNext;
+document.getElementById('autoBtn').onclick = ()=>{ autoPlay = !autoPlay; updateAutoBtn(); saveProgress(); };
+document.getElementById('slowBtn').onclick = ()=>{ slowMode = !slowMode; updateAutoBtn(); saveProgress(); speakEu(DATA[currentCat].words[currentIndex].eu); };
+
+knownBtn.onclick = ()=>{
+  if(!seen[currentCat]) seen[currentCat] = [];
+  const set = seen[currentCat];
+  const idx = set.indexOf(currentIndex);
+  if(idx === -1){
+    set.push(currentIndex);
+    addXp(5); burst(knownBtn);
+  } else {
+    set.splice(idx,1);
+  }
+  saveProgress();
+  renderCard();
+};
+
+// Quiz logic
+function shuffledIndices(n){
+  const arr = Array.from({length:n}, (_,i)=>i);
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+let quizDir = 'eu-fr';   // eu-fr : on voit le basque ; fr-eu : on voit le français
+let quizScope = 'cat';   // cat : le thème courant ; all : tous les thèmes
+let quizPool = [];
+const quizPromptEl = document.getElementById('quizPrompt');
+const speakQuizBtn = document.getElementById('speakQuiz');
+let currentQ = null;
+
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuizCategory(){
+  quizPool = quizScope === 'all'
+    ? Object.keys(DATA).flatMap(k=>DATA[k].words)
+    : DATA[currentCat].words;
+  quizIndex = 0;
+  quizOrder = shuffledIndices(quizPool.length);
+  renderQuiz();
+}
+
+function renderQuiz(){
+  quizAnswered = false;
+  quizNextBtn.style.display = 'none';
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('roundInfo').textContent = 'Défi : ' + roundDone + ' / ' + ROUND_SIZE;
+  const correct = quizPool[quizOrder[quizIndex]];
+  currentQ = correct;
+  const askEu = quizDir === 'eu-fr';
+  const promptKey = askEu ? 'eu' : 'fr';
+  const answerKey = askEu ? 'fr' : 'eu';
+
+  quizPromptEl.textContent = askEu ? 'Que veut dire ce mot ?' : 'Comment dit-on en basque ?';
+  quizWordEl.textContent = correct[promptKey];
+  speakQuizBtn.style.display = askEu ? 'flex' : 'none';
+
+  // 3 mauvaises réponses distinctes + la bonne
+  const wrong = [];
+  shuffleArray(quizPool).forEach(w=>{
+    const a = w[answerKey];
+    if(a !== correct[answerKey] && !wrong.includes(a) && wrong.length < 3) wrong.push(a);
+  });
+  const options = shuffleArray([...wrong, correct[answerKey]]);
+
+  quizOptionsEl.innerHTML = '';
+  options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = ()=>{
+      if(quizAnswered) return;
+      quizAnswered = true;
+      quizAnsweredTotal++;
+      roundDone++;
+      document.getElementById('roundInfo').textContent = 'Défi : ' + roundDone + ' / ' + ROUND_SIZE;
+      const ok = opt === correct[answerKey];
+      if(ok){
+        quizScore++; roundCorrect++; streak++;
+        if(streak > bestStreak) bestStreak = streak;
+        addXp(10 + (streak >= 3 ? 5 : 0));
+        burst(btn); buzz(25);
+      } else {
+        streak = 0; renderStats();
+        btn.classList.add('shake'); buzz([60,40,60]);
+      }
+      showQuizFeedback(ok);
+      Array.from(quizOptionsEl.children).forEach(c=>{
+        if(c.textContent === correct[answerKey]) c.classList.add('correct');
+        else if(c === btn) c.classList.add('wrong');
+      });
+      quizScoreEl.textContent = quizScore + " bonnes réponses / " + quizAnsweredTotal;
+      quizNextBtn.style.display = 'block';
+      if(!askEu) speakQuizBtn.style.display = 'flex'; // on peut écouter la réponse
+      saveProgress();
+    };
+    quizOptionsEl.appendChild(btn);
+  });
+
+  quizScoreEl.textContent = quizScore + " bonnes réponses / " + quizAnsweredTotal;
+}
+
+quizNextBtn.onclick = ()=>{
+  if(roundDone >= ROUND_SIZE){ showRoundSummary(); return; }
+  quizIndex = (quizIndex + 1) % quizOrder.length;
+  if(quizIndex === 0) quizOrder = shuffledIndices(quizPool.length);
+  renderQuiz();
+};
+
+const PRAISE = [['Ederki!','Bien !'],['Bikain!','Excellent !'],['Oso ondo!','Très bien !'],['Zorionak!','Félicitations !']];
+function showQuizFeedback(ok){
+  const el = document.getElementById('quizFeedback');
+  let eu, fr;
+  if(ok){
+    const pr = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    eu = pr[0];
+    fr = pr[1] + ' +' + (streak >= 3 ? 15 : 10) + ' points' + (streak >= 3 ? ' · série de ' + streak + ' 🔥' : '');
+  } else {
+    eu = 'Hurrengoan hobeto!'; fr = 'Ce sera mieux la prochaine fois !';
+  }
+  el.className = 'quiz-feedback' + (ok ? '' : ' fb-bad');
+  el.innerHTML = '<span class="fb-eu"></span><span class="fb-fr"></span>';
+  el.firstChild.textContent = eu;
+  el.lastChild.textContent = fr;
+}
+
+function showRoundSummary(){
+  let eu, fr;
+  if(roundCorrect >= 9){ eu = 'Bikain!'; fr = 'Excellent !'; }
+  else if(roundCorrect >= 7){ eu = 'Oso ondo!'; fr = 'Très bien !'; }
+  else if(roundCorrect >= 5){ eu = 'Ederki!'; fr = 'Bien joué !'; }
+  else { eu = 'Saiatu berriro!'; fr = 'Essaie encore !'; }
+  if(roundCorrect >= 7) addXp(20);
+  quizPromptEl.textContent = 'Défi terminé';
+  quizWordEl.textContent = roundCorrect + ' / ' + ROUND_SIZE;
+  speakQuizBtn.style.display = 'none';
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('roundInfo').textContent = roundCorrect >= 7 ? 'Bonus : +20 points' : '';
+  quizOptionsEl.innerHTML = '';
+  const msg = document.createElement('div');
+  msg.className = 'round-summary';
+  msg.innerHTML = '<div class="rs-eu"></div><div class="rs-fr"></div>';
+  msg.firstChild.textContent = eu;
+  msg.lastChild.textContent = fr;
+  const again = document.createElement('button');
+  again.className = 'option correct';
+  again.textContent = 'Nouveau défi de 10 mots';
+  again.onclick = ()=>{ roundDone = 0; roundCorrect = 0; startQuizCategory(); };
+  quizOptionsEl.appendChild(msg);
+  quizOptionsEl.appendChild(again);
+  quizNextBtn.style.display = 'none';
+  if(roundCorrect >= 7) burst(again, 26);
+}
+
+function setSeg(onId, offId){
+  document.getElementById(onId).classList.add('active');
+  document.getElementById(offId).classList.remove('active');
+}
+document.getElementById('dirEuFr').onclick = ()=>{ quizDir='eu-fr'; setSeg('dirEuFr','dirFrEu'); startQuizCategory(); };
+document.getElementById('dirFrEu').onclick = ()=>{ quizDir='fr-eu'; setSeg('dirFrEu','dirEuFr'); startQuizCategory(); };
+document.getElementById('scopeCat').onclick = ()=>{ quizScope='cat'; setSeg('scopeCat','scopeAll'); startQuizCategory(); };
+document.getElementById('scopeAll').onclick = ()=>{ quizScope='all'; setSeg('scopeAll','scopeCat'); startQuizCategory(); };
+
+quizToggle.onclick = ()=>{
+  quizMode = !quizMode;
+  flashcardView.style.display = quizMode ? 'none' : 'block';
+  quizView.style.display = quizMode ? 'block' : 'none';
+  quizToggle.textContent = quizMode ? "← Cartes" : "Quiz →";
+  if(quizMode){ roundDone = 0; roundCorrect = 0; startQuizCategory(); }
+};
+
+// Grammar module
+const tabVocab = document.getElementById('tabVocab');
+const tabGram = document.getElementById('tabGram');
+const vocabSection = document.getElementById('vocabSection');
+const grammarSection = document.getElementById('grammarSection');
+const grammarTabsEl = document.getElementById('grammarTabs');
+const grammarTitleEl = document.getElementById('grammarTitle');
+const grammarExplainEl = document.getElementById('grammarExplain');
+const grammarExamplesEl = document.getElementById('grammarExamples');
+
+function buildGrammarTabs(){
+  grammarTabsEl.innerHTML = '';
+  Object.keys(GRAMMAR).forEach(key=>{
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (key===currentGrammar ? ' active' : '');
+    btn.innerHTML = GRAMMAR[key].label + '<span class="cat-fr">' + GRAMMAR[key].labelFr + '</span>';
+    btn.onclick = ()=>{
+      currentGrammar = key;
+      buildGrammarTabs();
+      renderGrammar();
+    };
+    grammarTabsEl.appendChild(btn);
+  });
+}
+
+function renderGrammar(){
+  const g = GRAMMAR[currentGrammar];
+  grammarTitleEl.textContent = g.title;
+  grammarExplainEl.textContent = g.explain;
+  grammarExamplesEl.innerHTML = '';
+  g.examples.forEach(ex=>{
+    const el = document.createElement('div');
+    el.className = 'grammar-example';
+    el.innerHTML =
+      '<span><span class="grammar-eu">' + ex.eu + '</span>' +
+      '<span class="grammar-fr">' + ex.fr + '</span></span>' +
+      '<button class="speak-btn" aria-label="Écouter">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>' +
+      '</button>';
+    el.querySelector('.speak-btn').addEventListener('click', ()=>{
+      speakEu(ex.eu);
+    });
+    grammarExamplesEl.appendChild(el);
+  });
+}
+
+tabVocab.onclick = ()=>{
+  tabVocab.classList.add('active');
+  tabGram.classList.remove('active');
+  tabConj.classList.remove('active');
+  vocabSection.style.display = 'block';
+  grammarSection.style.display = 'none';
+  conjugationSection.style.display = 'none';
+};
+tabGram.onclick = ()=>{
+  tabGram.classList.add('active');
+  tabVocab.classList.remove('active');
+  tabConj.classList.remove('active');
+  vocabSection.style.display = 'none';
+  grammarSection.style.display = 'block';
+  conjugationSection.style.display = 'none';
+};
+
+// Conjugation module (simple)
+const tabConj = document.getElementById('tabConj');
+const conjugationSection = document.getElementById('conjugationSection');
+const verbTabsEl = document.getElementById('verbTabs');
+const verbNoteEl = document.getElementById('verbNote');
+const conjTableEl = document.getElementById('conjTable');
+
+function buildVerbTabs(){
+  verbTabsEl.innerHTML = '';
+  Object.keys(VERBS).forEach(key=>{
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (key===currentVerb ? ' active' : '');
+    btn.innerHTML = VERBS[key].label + '<span class="cat-fr">' + VERBS[key].labelFr + '</span>';
+    btn.onclick = ()=>{
+      currentVerb = key;
+      buildVerbTabs();
+      renderConjugation();
+    };
+    verbTabsEl.appendChild(btn);
+  });
+}
+
+function renderConjugation(){
+  const verb = VERBS[currentVerb];
+  verbNoteEl.innerHTML = '<b>Le saviez-vous ?</b> ' + verb.note;
+  conjTableEl.innerHTML = '';
+  verb.rows.forEach(row=>{
+    const el = document.createElement('div');
+    el.className = 'conj-row';
+    el.innerHTML =
+      '<span class="conj-pronoun">' + row.pron + '</span>' +
+      '<span class="conj-mid"><span class="conj-eu">' + row.eu + '</span>' +
+      '<span class="conj-fr">' + row.fr + '</span></span>' +
+      '<button class="speak-btn" aria-label="Écouter">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>' +
+      '</button>';
+    el.querySelector('.speak-btn').addEventListener('click', ()=>{
+      speakEu(row.pron + " " + row.eu);
+    });
+    conjTableEl.appendChild(el);
+  });
+}
+
+tabConj.onclick = ()=>{
+  tabConj.classList.add('active');
+  tabVocab.classList.remove('active');
+  tabGram.classList.remove('active');
+  vocabSection.style.display = 'none';
+  grammarSection.style.display = 'none';
+  conjugationSection.style.display = 'block';
+};
+
+// ---------- Leçons à écouter ----------
+const LESSONS = [
+  {label:"1 · Kaixo!", fr:"Mots indispensables", title:"Les mots indispensables",
+   explain:"Huit mots pour te débrouiller dès le premier jour. Rappel : « u » se dit « ou » et « e » se dit « é ». Appuie sur « Écouter et répéter » : chaque mot est dit deux fois, et tu le répètes à voix haute pendant les silences.",
+   items:[{eu:"Kaixo", fr:"Bonjour / salut", pron:"kaï-cho"},{eu:"Agur", fr:"Au revoir", pron:"a-gour"},{eu:"Bai", fr:"Oui", pron:"baï"},{eu:"Ez", fr:"Non", pron:"èss"},{eu:"Mesedez", fr:"S'il te plaît", pron:"mé-sé-dèss"},{eu:"Eskerrik asko", fr:"Merci beaucoup", pron:"ès-ké-rrik as-ko"},{eu:"Barkatu", fr:"Pardon", pron:"bar-ka-tou"},{eu:"Ongi", fr:"Bien", pron:"on-gui"}]},
+  {label:"2 · Ni naiz", fr:"Je suis…", title:"Dire qui l'on est",
+   explain:"« Naiz » veut dire « je suis ». En basque, le verbe se place à la fin de la phrase : « Ni Hervé naiz », mot à mot « moi Hervé suis ».",
+   items:[{eu:"Ni Hervé naiz", fr:"Je suis Hervé", pron:"ni èr-vé naïss"},{eu:"Hervé deitzen naiz", fr:"Je m'appelle Hervé", pron:"èr-vé déï-tsèn naïss"},{eu:"Ni frantsesa naiz", fr:"Je suis français", pron:"ni fran-tsé-sa naïss"},{eu:"Ni irakaslea naiz", fr:"Je suis professeur", pron:"ni i-ra-kas-lé-a naïss"},{eu:"Nola deitzen zara?", fr:"Comment t'appelles-tu ?", pron:"no-la déï-tsèn sa-ra"},{eu:"Zu nor zara?", fr:"Qui es-tu ?", pron:"sou nor sa-ra"},{eu:"Pozten naiz", fr:"Enchanté", pron:"pots-tèn naïss"}]},
+  {label:"3 · Zer moduz?", fr:"Ça va ?", title:"Demander comment ça va",
+   explain:"« Zer moduz? » est la façon la plus courante de demander « comment ça va ? ». On répond avec « ongi » (bien), et on renvoie la question avec « eta zu? » (et toi ?).",
+   items:[{eu:"Zer moduz?", fr:"Comment ça va ?", pron:"sèr mo-douss"},{eu:"Ongi, eskerrik asko", fr:"Bien, merci", pron:"on-gui, ès-ké-rrik as-ko"},{eu:"Oso ongi", fr:"Très bien", pron:"o-so on-gui"},{eu:"Nahiko ongi", fr:"Assez bien", pron:"na-i-ko on-gui"},{eu:"Gaizki", fr:"Mal", pron:"gaïss-ki"},{eu:"Eta zu?", fr:"Et toi ?", pron:"é-ta sou"}]},
+  {label:"4 · Non bizi?", fr:"Où j'habite", title:"Dire où l'on habite",
+   explain:"« Bizi naiz » = j'habite. Pour dire « à » une ville, on colle « -n » ou « -en » au nom : Paris → Parisen, Viry-Châtillon → Viry-Châtillonen. Pour un pays : Frantzia → Frantzian.",
+   items:[{eu:"Non bizi zara?", fr:"Où habites-tu ?", pron:"non bi-si sa-ra"},{eu:"Viry-Châtillonen bizi naiz", fr:"J'habite à Viry-Châtillon", pron:"vi-ri cha-ti-yo-nèn bi-si naïss"},{eu:"Parisen bizi naiz", fr:"J'habite à Paris", pron:"pa-ri-sèn bi-si naïss"},{eu:"Frantzian bizi naiz", fr:"J'habite en France", pron:"fran-tsi-an bi-si naïss"},{eu:"Euskal Herria polita da", fr:"Le Pays basque est beau", pron:"éous-kal é-rri-a po-li-ta da"}]},
+  {label:"5 · Bat, bi, hiru", fr:"Compter", title:"Compter de 1 à 10",
+   explain:"Les dix premiers nombres. Astuce : « zazpi » (7) et « zortzi » (8) commencent par un z qui se dit comme un s français.",
+   items:[{eu:"Bat", fr:"1", pron:"bat"},{eu:"Bi", fr:"2", pron:"bi"},{eu:"Hiru", fr:"3", pron:"i-rou"},{eu:"Lau", fr:"4", pron:"la-ou"},{eu:"Bost", fr:"5", pron:"bost"},{eu:"Sei", fr:"6", pron:"séï"},{eu:"Zazpi", fr:"7", pron:"sass-pi"},{eu:"Zortzi", fr:"8", pron:"sor-tsi"},{eu:"Bederatzi", fr:"9", pron:"bé-dé-rat-si"},{eu:"Hamar", fr:"10", pron:"a-mar"}]},
+  {label:"6 · Tabernan", fr:"Au café", title:"Commander au café",
+   explain:"Pour commander, on dit simplement la chose, « bat » (un) et « mesedez » : « Kafe bat, mesedez ». Le nombre se place après le nom.",
+   items:[{eu:"Kafe bat, mesedez", fr:"Un café, s'il vous plaît", pron:"ka-fé bat, mé-sé-dèss"},{eu:"Ur bat, mesedez", fr:"Une eau, s'il vous plaît", pron:"our bat, mé-sé-dèss"},{eu:"Garagardo bat, mesedez", fr:"Une bière, s'il vous plaît", pron:"ga-ra-gar-do bat"},{eu:"Zenbat da?", fr:"C'est combien ?", pron:"sèn-bat da"},{eu:"Kontua, mesedez", fr:"L'addition, s'il vous plaît", pron:"kon-tou-a, mé-sé-dèss"},{eu:"On egin!", fr:"Bon appétit !", pron:"on é-guin"}]},
+  {label:"7 · Galderak", fr:"Questions utiles", title:"Les phrases de survie",
+   explain:"Les phrases qui sauvent quand on ne comprend pas. « Poliki, mesedez » (lentement, s'il vous plaît) est ta meilleure amie !",
+   items:[{eu:"Ez dut ulertzen", fr:"Je ne comprends pas", pron:"èss dout ou-lèr-tsèn"},{eu:"Poliki, mesedez", fr:"Lentement, s'il vous plaît", pron:"po-li-ki, mé-sé-dèss"},{eu:"Berriro, mesedez", fr:"Encore une fois, s'il vous plaît", pron:"bé-rri-ro, mé-sé-dèss"},{eu:"Nola esaten da euskaraz?", fr:"Comment dit-on en basque ?", pron:"no-la é-sa-tèn da éous-ka-rass"},{eu:"Zer da hau?", fr:"Qu'est-ce que c'est ?", pron:"sèr da a-ou"},{eu:"Non dago komuna?", fr:"Où sont les toilettes ?", pron:"non da-go ko-mou-na"}]},
+  {label:"8 · Familia", fr:"La famille", title:"Parler de sa famille",
+   explain:"« Nire » = mon / ma, placé devant le nom. « Dut » = j'ai (une chose), « ditut » = j'ai (plusieurs choses).",
+   items:[{eu:"Nire familia", fr:"Ma famille", pron:"ni-ré fa-mi-li-a"},{eu:"Ezkonduta nago", fr:"Je suis marié", pron:"èss-kon-dou-ta na-go"},{eu:"Seme bat dut", fr:"J'ai un fils", pron:"sé-mé bat dout"},{eu:"Bi seme-alaba ditut", fr:"J'ai deux enfants", pron:"bi sé-mé a-la-ba di-tout"},{eu:"Hau nire ama da", fr:"Voici ma mère", pron:"a-ou ni-ré a-ma da"},{eu:"Nire aita", fr:"Mon père", pron:"ni-ré aï-ta"}]},
+  {label:"9 · Eguraldia", fr:"La météo", title:"Parler du temps qu'il fait",
+   explain:"Pour la pluie et la neige, on dit qu'elles « sont en train de faire » : « euria ari du ». Pour le froid et le chaud : « hotz egiten du », « bero egiten du ».",
+   items:[{eu:"Eguraldi ona dago", fr:"Il fait beau", pron:"é-gou-ral-di o-na da-go"},{eu:"Euria ari du", fr:"Il pleut", pron:"é-ou-ri-a a-ri dou"},{eu:"Elurra ari du", fr:"Il neige", pron:"é-lou-rra a-ri dou"},{eu:"Hotz egiten du", fr:"Il fait froid", pron:"ots é-gui-tèn dou"},{eu:"Bero egiten du", fr:"Il fait chaud", pron:"bé-ro é-gui-tèn dou"},{eu:"Haize handia dago", fr:"Il y a beaucoup de vent", pron:"aï-sé an-di-a da-go"}]},
+  {label:"10 · Agur", fr:"Au revoir", title:"Se dire au revoir",
+   explain:"« Arte » veut dire « jusqu'à » : « bihar arte » = à demain (jusqu'à demain), « gero arte » = à plus tard.",
+   items:[{eu:"Agur", fr:"Au revoir", pron:"a-gour"},{eu:"Ikusi arte", fr:"À bientôt", pron:"i-kou-si ar-té"},{eu:"Bihar arte", fr:"À demain", pron:"bi-ar ar-té"},{eu:"Gero arte", fr:"À plus tard", pron:"gué-ro ar-té"},{eu:"Gabon", fr:"Bonne nuit", pron:"ga-bon"},{eu:"Ondo pasa!", fr:"Amuse-toi bien !", pron:"on-do pa-sa"}]}
+];
+const SPK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+let currentLesson = 0, lesToken = 0, lesDoneSet = [], lesOrder = [], lesTi = 0;
+try{ lesDoneSet = JSON.parse(localStorage.getItem('euskara-lessons') || '[]'); if(!Array.isArray(lesDoneSet)) lesDoneSet = []; }catch(e){ lesDoneSet = []; }
+const tabLesson = document.getElementById('tabLesson');
+const lessonSection = document.getElementById('lessonSection');
+const lesPlayBtn = document.getElementById('lesPlay');
+const lesListEl = document.getElementById('lesList');
+const lesTestEl = document.getElementById('lesTest');
+
+function buildLessonTabs(){
+  const el = document.getElementById('lessonTabs');
+  el.innerHTML = '';
+  LESSONS.forEach((L, i)=>{
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (i===currentLesson ? ' active' : '');
+    b.innerHTML = L.label + (lesDoneSet.includes(i) ? ' ✓' : '') + '<span class="cat-fr">' + L.fr + '</span>';
+    b.onclick = ()=>{ currentLesson = i; buildLessonTabs(); renderLesson(); };
+    el.appendChild(b);
+  });
+}
+function stopLesson(){
+  lesToken++;
+  lesPlayBtn.textContent = '▶ Écouter et répéter';
+  lesPlayBtn.classList.remove('on');
+  lesListEl.querySelectorAll('.now').forEach(n=>n.classList.remove('now'));
+  try{ if(ttsSupported) window.speechSynthesis.cancel(); }catch(e){}
+}
+function renderLesson(){
+  stopLesson();
+  const L = LESSONS[currentLesson];
+  document.getElementById('lesStep').textContent = 'Leçon ' + (currentLesson+1) + ' sur ' + LESSONS.length + (lesDoneSet.includes(currentLesson) ? ' · terminée ✓' : '');
+  document.getElementById('lesTitle').textContent = L.title;
+  document.getElementById('lesExplain').textContent = L.explain;
+  lesTestEl.style.display = 'none';
+  lesListEl.style.display = 'block';
+  lesListEl.innerHTML = '';
+  L.items.forEach((it)=>{
+    const row = document.createElement('div');
+    row.className = 'grammar-example';
+    row.innerHTML = '<span><span class="grammar-eu"></span><span class="grammar-fr" style="display:block"></span></span><button class="speak-btn" aria-label="Écouter">' + SPK_SVG + '</button>';
+    row.querySelector('.grammar-eu').textContent = it.eu;
+    row.querySelector('.grammar-fr').textContent = it.fr + ' · ' + it.pron;
+    row.querySelector('.speak-btn').onclick = ()=>{ stopLesson(); speakEu(it.eu); };
+    lesListEl.appendChild(row);
+  });
+  const done = lesDoneSet.includes(currentLesson);
+  const db = document.getElementById('lesDone');
+  db.textContent = done ? 'Leçon terminée ✓ · passer à la suivante' : "J'ai fini cette leçon";
+  db.classList.toggle('done', done);
+}
+function playFrom(i, tok){
+  if(tok !== lesToken) return;
+  const L = LESSONS[currentLesson], rows = lesListEl.children;
+  if(i >= L.items.length){ stopLesson(); showToast('Ederki! Leçon écoutée en entier.'); return; }
+  Array.from(rows).forEach((r,k)=>r.classList.toggle('now', k===i));
+  try{ rows[i].scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
+  const word = L.items[i].eu;
+  speakEu(word, ()=>{
+    setTimeout(()=>{
+      if(tok !== lesToken) return;
+      speakEu(word, ()=>{ setTimeout(()=>playFrom(i+1, tok), 2800); });
+    }, 2800);
+  });
+}
+lesPlayBtn.onclick = ()=>{
+  if(lesPlayBtn.classList.contains('on')){ stopLesson(); return; }
+  stopLesson();
+  if(lesTestEl.style.display !== 'none'){ lesTestEl.style.display = 'none'; lesListEl.style.display = 'block'; }
+  const tok = lesToken;
+  lesPlayBtn.textContent = '■ Arrêter';
+  lesPlayBtn.classList.add('on');
+  playFrom(0, tok);
+};
+function renderTestCard(){
+  const L = LESSONS[currentLesson];
+  lesTestEl.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'les-card';
+  if(lesTi >= lesOrder.length){
+    card.innerHTML = '<div class="les-q">Bikain! Test terminé 🎉</div>';
+    const again = document.createElement('button'); again.className = 'les-test'; again.textContent = 'Recommencer';
+    again.onclick = startLessonTest;
+    const back = document.createElement('button'); back.className = 'les-play'; back.textContent = 'Retour à la leçon'; back.style.marginTop = '8px';
+    back.onclick = ()=>{ lesTestEl.style.display = 'none'; lesListEl.style.display = 'block'; };
+    card.appendChild(again); card.appendChild(document.createElement('br')); card.appendChild(back);
+    lesTestEl.appendChild(card);
+    return;
+  }
+  const it = L.items[lesOrder[lesTi]];
+  card.innerHTML = '<div class="les-step"></div><div class="grammar-explain" style="margin:0">Comment dit-on en basque :</div><div class="les-q"></div><div class="les-a"></div><div class="les-pron"></div>';
+  card.querySelector('.les-step').textContent = 'Question ' + (lesTi+1) + ' sur ' + lesOrder.length;
+  card.querySelector('.les-q').textContent = '« ' + it.fr + ' »';
+  const btn = document.createElement('button');
+  btn.className = 'les-play';
+  btn.textContent = 'Dis-le à voix haute, puis touche ici';
+  btn.onclick = ()=>{
+    if(card.querySelector('.les-a').textContent){ lesTi++; renderTestCard(); return; }
+    card.querySelector('.les-a').textContent = it.eu;
+    card.querySelector('.les-pron').textContent = 'se dit : ' + it.pron;
+    speakEu(it.eu);
+    btn.textContent = 'Question suivante →';
+  };
+  card.appendChild(btn);
+  lesTestEl.appendChild(card);
+}
+function startLessonTest(){
+  stopLesson();
+  lesOrder = shuffleArray(LESSONS[currentLesson].items.map((_,i)=>i));
+  lesTi = 0;
+  lesListEl.style.display = 'none';
+  lesTestEl.style.display = 'block';
+  renderTestCard();
+}
+document.getElementById('lesTestBtn').onclick = startLessonTest;
+document.getElementById('lesDone').onclick = function(){
+  if(!lesDoneSet.includes(currentLesson)){
+    lesDoneSet.push(currentLesson);
+    try{ localStorage.setItem('euskara-lessons', JSON.stringify(lesDoneSet)); }catch(e){}
+    addXp(15); burst(this, 22);
+    buildLessonTabs(); renderLesson();
+    return;
+  }
+  if(currentLesson < LESSONS.length - 1){ currentLesson++; buildLessonTabs(); renderLesson(); window.scrollTo({top:0, behavior:'smooth'}); }
+};
+function hideLesson(){ stopLesson(); lessonSection.style.display = 'none'; tabLesson.classList.remove('active'); }
+[tabVocab, tabGram, tabConj].forEach(t=>t.addEventListener('click', hideLesson));
+tabLesson.onclick = ()=>{
+  [tabVocab, tabGram, tabConj].forEach(t=>t.classList.remove('active'));
+  tabLesson.classList.add('active');
+  vocabSection.style.display = 'none';
+  grammarSection.style.display = 'none';
+  conjugationSection.style.display = 'none';
+  lessonSection.style.display = 'block';
+};
+buildLessonTabs();
+renderLesson();
+
+let resetArmed = false;
+document.getElementById('resetBtn').onclick = function(){
+  if(!resetArmed){
+    resetArmed = true;
+    this.textContent = "Touche encore une fois pour confirmer";
+    setTimeout(()=>{ resetArmed = false; this.textContent = "Remettre ma progression à zéro"; }, 4000);
+    return;
+  }
+  resetArmed = false;
+  seen = {}; quizScore = 0; quizAnsweredTotal = 0; xp = 0; streak = 0; bestStreak = 0; roundDone = 0; roundCorrect = 0; renderStats();
+  saveProgress();
+  this.textContent = "Remettre ma progression à zéro";
+  renderCard();
+  if(quizMode) renderQuiz();
+};
+
+(async function init(){
+  await loadProgress();
+  renderStats();
+  renderWotd();
+  updateAutoBtn();
+  buildCategoryNav();
+  renderCard();
+  buildGrammarTabs();
+  renderGrammar();
+  buildVerbTabs();
+  renderConjugation();
+})();
+</script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>

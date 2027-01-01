@@ -156,7 +156,7 @@ header{position:sticky;top:0;z-index:20;color:var(--onfelt);box-shadow:0 2px 12p
 .fil{display:flex;align-items:stretch;background:linear-gradient(90deg,#1b4d34,#22603f 50%,#1b4d34);border-top:2px solid #f6c950;border-bottom:2px solid #f6c950;font-size:17px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .fil[hidden]{display:none}
 .fil-tag{flex:none;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e0313d,#b3141f);color:#fff;font-weight:900;letter-spacing:.5px;text-transform:uppercase;font-size:15px;padding:10px 20px 10px 16px;text-decoration:none;z-index:1;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
-.fil-tag::before{content:"";width:10px;height:10px;border-radius:50%;background:#f6c950;box-shadow:0 0 0 0 rgba(246,201,80,.8);animation:filPouls 1.6s infinite}
+.fil-tag::before{content:"";width:10px;height:10px;border-radius:50%;background:#f6c950;box-shadow:0 0 0 0 rgba(246,201,80,.8)}
 @keyframes filPouls{70%{box-shadow:0 0 0 9px rgba(246,201,80,0)}100%{box-shadow:0 0 0 0 rgba(246,201,80,0)}}
 .fil-piste{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
 .fil-rail{display:inline-flex;align-items:center;white-space:nowrap;animation:filDefile var(--duree,40s) linear infinite;padding:10px 0}
@@ -164,7 +164,7 @@ header{position:sticky;top:0;z-index:20;color:var(--onfelt);box-shadow:0 2px 12p
 .fil-rail a{color:#fff;text-decoration:none;padding:0 8px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
 .fil-rail a:hover,.fil-rail a:focus-visible{color:#f6c950}
 .fil-rail time{background:#f6c950;color:#1b241e;font-weight:900;font-size:14px;padding:2px 10px;border-radius:999px}
-.fil-rail .neuf{background:#e0313d;color:#fff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;animation:filClin 1.2s ease-in-out infinite alternate}
+.fil-rail .neuf{background:#e0313d;color:#fff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px}
 @keyframes filClin{from{transform:scale(1)}to{transform:scale(1.12)}}
 .fil-rail .sep{font-size:20px;padding:0 18px}
 .fil-rail .sep.r{color:#ff6b74}.fil-rail .sep.n{color:#fff}
@@ -489,6 +489,12 @@ footer a{color:#fff}
       </div>
     </div>
   </section>
+  <section class="band">
+    <div class="wrap duo">
+      <div><h2>Cette semaine au club</h2><ul class="next" data-next="4"></ul><p style="margin-top:14px"><a href="#calendrier" style="color:var(--red);font-weight:700">Tout le calendrier</a> · <a href="#covoiturage" style="color:var(--red);font-weight:700">🚗 Covoiturage</a></p></div>
+      <div><h2>Les dernières actualités</h2><ul class="news-mini" id="newsMini"></ul><p style="margin-top:14px"><a href="#actualites" style="color:var(--red);font-weight:700">Toutes les actualités</a></p></div>
+    </div>
+  </section>
   <section class="band essai" id="essayer">
     <div class="wrap essai-in">
       <div class="essai-cartes" aria-hidden="true"><span>&#9824;&#xFE0E;</span><span class="r">&#9829;&#xFE0E;</span><span class="r">&#9830;&#xFE0E;</span><span>&#9827;&#xFE0E;</span></div>
@@ -507,16 +513,10 @@ footer a{color:#fff}
   <section class="band" id="aLaUne" style="padding-bottom:0">
     <div class="wrap"><h2>À la une</h2><div class="encarts" id="encarts"></div></div>
   </section>
-  <section class="band" id="donneBloc" style="padding-bottom:0">
+  <section class="band" id="donneBloc">
     <div class="wrap">
       <h2>La donne de la semaine</h2>
       <div id="donne"></div>
-    </div>
-  </section>
-  <section class="band">
-    <div class="wrap duo">
-      <div><h2>Cette semaine au club</h2><ul class="next" data-next="4"></ul><p style="margin-top:14px"><a href="#calendrier" style="color:var(--red);font-weight:700">Tout le calendrier</a> · <a href="#covoiturage" style="color:var(--red);font-weight:700">🚗 Covoiturage</a></p></div>
-      <div><h2>Les dernières actualités</h2><ul class="news-mini" id="newsMini"></ul><p style="margin-top:14px"><a href="#actualites" style="color:var(--red);font-weight:700">Toutes les actualités</a></p></div>
     </div>
   </section>
 </div>
@@ -1017,7 +1017,7 @@ footer a{color:#fff}
       const seps = ["♠","♥","♦","♣"], recent = d => d && (new Date() - new Date(d)) < 14 * 864e5;
       const items = pourBandeau.sort((x, y) => (x.date || "").localeCompare(y.date || "")).map((a, k) => `<a href="#actualites" data-actu="${a.cle}">${recent(a.date) ? '<span class="neuf">NOUVEAU</span>' : ""}<time>${fmt(a.date)}</time>${esc(a.titre)}</a><span class="sep ${k % 4 === 1 || k % 4 === 2 ? "r" : "n"}" aria-hidden="true">${seps[k % 4]}\uFE0E</span>`).join("");
       $("filRail").innerHTML = items + items.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
-      $("filRail").style.setProperty("--duree", Math.max(25, pourBandeau.length * 9) + "s");
+      $("filRail").style.setProperty("--duree", Math.max(50, pourBandeau.length * 18) + "s");
       $("filActus").hidden = false;
     } else $("filActus").hidden = true;
     /* Accueil : les 4 dernières actualités */

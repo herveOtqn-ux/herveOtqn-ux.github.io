@@ -139,6 +139,7 @@ header{position:sticky;top:0;z-index:20;color:var(--onfelt);box-shadow:0 2px 12p
 .noms{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;color:var(--ink);padding:2px 2px 0}
 .noms span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .noms .plus{color:var(--soft);font-style:italic}
+#mSeance[hidden]{display:none!important}
 .nomsl{display:block;font-size:14px;color:var(--ink);margin-top:4px}
 .ev .nomsl b,.nomsl b{display:inline;font-size:14px;color:var(--felt2)}
 .ffb{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin-top:14px}
@@ -901,11 +902,14 @@ footer a{color:#fff}
     return res.slice(0, n);
   };
   const ferme = k => agenda.some(e => e.type === "Fermeture" && e.date && k >= e.date && k <= (e.fin || e.date));
+  /* « Inscriptions fermées » (onglet Agenda) : le tournoi reste affiché, sans bouton S'inscrire */
+  const estInscrFermee = e => /^inscriptions? ferm/i.test(String(e.type || "").trim());
+  const inscrFermees = k => agenda.some(e => estInscrFermee(e) && e.date && k >= e.date && k <= (e.fin || e.date));
   const duJour = x => {
     const k = iso(x);
     const liste = ferme(k) ? [] : programme.filter(p => p.jour === x.getDay())
       .map(p => ({heure:p.heure, nom:p.nom, info:p.info, type:p.type === "Cours" ? "k-c" : "k-t"}));
-    agenda.filter(e => e.type !== "Fermeture" && e.date && k >= e.date && k <= (e.fin || e.date))
+    agenda.filter(e => e.type !== "Fermeture" && !estInscrFermee(e) && e.date && k >= e.date && k <= (e.fin || e.date))
       .forEach(e => liste.push({heure:e.heure, nom:e.nom, info:"Événement du club", type:"k-e"}));
     return liste;
   };
@@ -970,7 +974,7 @@ footer a{color:#fff}
     document.querySelectorAll("[data-next]").forEach(ul => {
       ul.innerHTML = av.slice(0, +ul.dataset.next).map(p =>
         `<li><div class="day">${p.jour.getDate()}<small>${jours[p.jour.getDay()]} ${mois[p.jour.getMonth()]}</small></div>
-         <div class="ev"><b>${esc(p.nom)}</b><span>${esc(p.info)}</span>${inscriptible(iso(p.jour), p) ? nomsLigne(iso(p.jour), p.nom) : ""}${inscriptible(iso(p.jour), p) ? `<br><button type="button" class="insc insc-lien"${bulle(iso(p.jour), p.nom)} data-d="${iso(p.jour)}" data-s="${esc(p.nom)}" data-h="${esc(p.heure)}">S'inscrire${txtNb(iso(p.jour), p.nom)}</button>` : ""}</div><div class="time">${esc(p.heure)}</div></li>`).join("")
+         <div class="ev"><b>${esc(p.nom)}</b><span>${esc(p.info)}</span>${seanceAVenir(iso(p.jour), p) ? nomsLigne(iso(p.jour), p.nom) : ""}${closes(iso(p.jour), p) ? `<span class="nomsl"><b>Inscriptions fermées</b></span>` : ""}${inscriptible(iso(p.jour), p) ? `<br><button type="button" class="insc insc-lien"${bulle(iso(p.jour), p.nom)} data-d="${iso(p.jour)}" data-s="${esc(p.nom)}" data-h="${esc(p.heure)}">S'inscrire${txtNb(iso(p.jour), p.nom)}</button>` : ""}</div><div class="time">${esc(p.heure)}</div></li>`).join("")
         || `<li class="vide" style="display:block">Rien de prévu pour le moment.</li>`;
     });
 
@@ -1059,13 +1063,13 @@ footer a{color:#fff}
       const cls = (x.getMonth() !== m ? " hors" : "") + (iso(x) === auj ? " today" : "");
       h += `<div class="cell${cls}" data-jour="${iso(x)}" role="button" tabindex="0" aria-label="${x.getDate()} ${moisLong[x.getMonth()]}"><span class="num">${x.getDate()}</span>${duJour(x).map(e => { const k = iso(x), t = `${esc(e.heure)} ${esc(e.nom)}`;
         const n = nbJoueurs(k, e.nom);
-        return inscriptible(k, e) ? `<span class="e1 ${e.type}">${t}${n ? `<span class="nb"${bulle(k, e.nom)}>${txtCompte(k, e.nom, true)}</span>` : ""}</span><button type="button" class="mini-insc insc"${bulle(k, e.nom)} data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire</button>` : `<span class="e1 ${e.type}">${t}</span>`; }).join("")}</div>`;
+        return inscriptible(k, e) ? `<span class="e1 ${e.type}">${t}${n ? `<span class="nb"${bulle(k, e.nom)}>${txtCompte(k, e.nom, true)}</span>` : ""}</span><button type="button" class="mini-insc insc"${bulle(k, e.nom)} data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire</button>` : `<span class="e1 ${e.type}">${t}${closes(k, e) ? `<span class="nb"${bulle(k, e.nom)}>${n ? txtCompte(k, e.nom, true) + "<br>" : ""}Inscriptions fermées</span>` : ""}</span>`; }).join("")}</div>`;
     }
     $("grille").innerHTML = h;
     let l = "";
     for (let j = 1; j <= new Date(an, m + 1, 0).getDate(); j++) {
       const x = new Date(an, m, j);
-      duJour(x).forEach(e => { const k = iso(x); l += `<li><div class="day">${j}<small>${jours[x.getDay()]}</small></div><div class="ev"><b><i class="pt ${e.type}"></i>${esc(e.nom)}</b>${inscriptible(k, e) ? `<button type="button" class="insc"${bulle(k, e.nom)} data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire${txtNb(k, e.nom)}</button>` : ""}</div><div class="time">${esc(e.heure)}</div></li>`; });
+      duJour(x).forEach(e => { const k = iso(x); l += `<li><div class="day">${j}<small>${jours[x.getDay()]}</small></div><div class="ev"><b><i class="pt ${e.type}"></i>${esc(e.nom)}</b>${inscriptible(k, e) ? `<button type="button" class="insc"${bulle(k, e.nom)} data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">S'inscrire${txtNb(k, e.nom)}</button>` : ""}${closes(k, e) ? `${nomsLigne(k, e.nom)}<span class="nomsl"><b>Inscriptions fermées</b></span>` : ""}</div><div class="time">${esc(e.heure)}</div></li>`; });
     }
     $("agliste").innerHTML = l || `<li class="vide">Rien de prévu ce mois-ci.</li>`;
   };
@@ -1074,7 +1078,9 @@ footer a{color:#fff}
   $("auj").addEventListener("click", () => { vue = new Date(); vue.setDate(1); dessine(); });
 
   /* ----- Inscriptions aux tournois ----- */
-  const inscriptible = (k, e) => (e.type === "k-t" || e.type === "k-e" || e.type === "Tournoi") && k >= iso(new Date());
+  const seanceAVenir = (k, e) => (e.type === "k-t" || e.type === "k-e" || e.type === "Tournoi") && k >= iso(new Date());
+  const inscriptible = (k, e) => seanceAVenir(k, e) && !inscrFermees(k);
+  const closes = (k, e) => seanceAVenir(k, e) && inscrFermees(k);
   const deLaSeance = (k, s) => inscrits.filter(i => i.date === k && i.seance === s);
   const nbJoueurs = (k, s) => deLaSeance(k, s).length;
   const txtPaires = n => n + (n > 1 ? " paires inscrites" : " paire inscrite");
@@ -1118,7 +1124,7 @@ footer a{color:#fff}
     seanceOuverte = null;
     $("mTitre").textContent = `${jours[d.getDay()]} ${j} ${moisLong[mo - 1]} ${a}`.replace(/^./, c => c.toUpperCase());
     $("mSous").textContent = ev.length ? "Au programme ce jour-là :" : "";
-    $("mJour").innerHTML = ev.length ? ev.map(e => `<li><span><b>${esc(e.nom)}</b><br><span style="color:var(--soft)">${esc(e.heure)}${inscriptible(k, e) && nbJoueurs(k, e.nom) ? " · " + txtCompte(k, e.nom) : ""}</span></span>${inscriptible(k, e) ? `<button type="button" class="btn vert insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">Voir les inscrits / S'inscrire</button>` : (e.type === "k-c" ? `<a class="btn vert" href="#ecole">Le cours</a>` : "")}</li>`).join("")
+    $("mJour").innerHTML = ev.length ? ev.map(e => `<li><span><b>${esc(e.nom)}</b><br><span style="color:var(--soft)">${esc(e.heure)}${inscriptible(k, e) && nbJoueurs(k, e.nom) ? " · " + txtCompte(k, e.nom) : ""}${closes(k, e) ? " · Inscriptions fermées" : ""}</span>${closes(k, e) ? nomsLigne(k, e.nom) : ""}</span>${inscriptible(k, e) ? `<button type="button" class="btn vert insc" data-d="${k}" data-s="${esc(e.nom)}" data-h="${esc(e.heure)}">Voir les inscrits / S'inscrire</button>` : (e.type === "k-c" ? `<a class="btn vert" href="#ecole">Le cours</a>` : "")}</li>`).join("")
       : `<li>Pas de tournoi ni de cours ce jour-là.</li>`;
     $("mJour").hidden = false; $("mSeance").hidden = true; $("mNote").hidden = true;
     $("modal").hidden = false; setTimeout(() => $("mClose").focus(), 50);

@@ -945,9 +945,11 @@ footer::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:56
   /* « Inscriptions fermées » (onglet Agenda) : le tournoi reste affiché, sans bouton S'inscrire */
   const estInscrFermee = e => /^inscriptions? ferm/i.test(String(e.type || "").trim());
   const inscrFermees = k => agenda.some(e => estInscrFermee(e) && e.date && k >= e.date && k <= (e.fin || e.date));
+  /* « Interclubs » (onglet Agenda) : ils remplacent le tournoi habituel du jour ; les cours restent */
+  const jourInterclubs = k => agenda.some(e => /^interclub/i.test(String(e.type || "").trim()) && e.date && k >= e.date && k <= (e.fin || e.date));
   const duJour = x => {
     const k = iso(x);
-    const liste = ferme(k) ? [] : programme.filter(p => p.jour === x.getDay())
+    const liste = ferme(k) ? [] : programme.filter(p => p.jour === x.getDay() && (p.type === "Cours" || !jourInterclubs(k)))
       .map(p => ({heure:p.heure, nom:p.nom, info:p.info, type:p.type === "Cours" ? "k-c" : "k-t"}));
     agenda.filter(e => e.type !== "Fermeture" && !estInscrFermee(e) && e.date && k >= e.date && k <= (e.fin || e.date))
       .forEach(e => liste.push({heure:e.heure, nom:e.nom, info:"Événement du club", type:"k-e"}));
